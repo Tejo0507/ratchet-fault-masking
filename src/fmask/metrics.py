@@ -20,16 +20,19 @@ METRICS = [
     "auroc",
     "auprc",
     "masking_score",
+    "false_alarms_per_1000_ref",
+    "masking_score_slow",
+    "alarm_rate_slow",
 ]
 
 
 def load_labels(path) -> pd.DataFrame:
-    return pd.read_csv(path)[["cycle_id", "task_id", "label", "order"]]
+    return pd.read_csv(path)
 
 
 def join_labels(run: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
-    lab = labels[["cycle_id", "label", "order"]]
-    df = run.drop(columns=[c for c in ("label", "order") if c in run.columns]).merge(
+    lab = labels.drop(columns=[c for c in ("task_id",) if c in labels.columns])
+    df = run.drop(columns=[c for c in lab.columns if c in run.columns and c != "cycle_id"]).merge(
         lab, on="cycle_id", how="inner"
     )
     return df.sort_values("order", kind="stable").reset_index(drop=True)
@@ -46,7 +49,34 @@ def _safe_div(a, b):
     return 1000.0 * a / b if b > 0 else NAN
 
 
-def run_metrics(df: pd.DataFrame, onset=None) -> dict:
+def _range_mask(df: pd.DataFrame, rng) -> np.ndarray:
+    col, lo, hi = rng
+    v = df[col].to_numpy(dtype=float)
+    m = np.ones(len(df), bool)
+    if lo is not None:
+        m &= v >= lo
+    if hi is not None:
+        m &= v < hi
+    return m
+
+
+def reference_mask(df: pd.DataFrame, onset, ref="label0") -> np.ndarray:
+    if ref is None or ref == "label0":
+        return (df["label"] == 0).to_numpy()
+    if ref == "pre":
+        if onset is None:
+            return np.zeros(len(df), bool)
+        return ((df["label"] == 0) & (df["order"] < onset)).to_numpy()
+    return _range_mask(df, ref)
+
+
+def slow_mask(df: pd.DataFrame, slow) -> np.ndarray:
+    if slow is None:
+        return np.zeros(len(df), bool)
+    return _range_mask(df, slow) & (df["label"] != 1).to_numpy()
+
+
+def run_metrics(df: pd.DataFrame, onset=None, ref="label0", slow=None) -> dict:
     onset = find_onset(df, onset)
     order = df["order"].to_numpy()
     label = df["label"].to_numpy()
@@ -70,6 +100,10 @@ def run_metrics(df: pd.DataFrame, onset=None) -> dict:
     l0 = label == 0
     out["false_alarms_per_1000"] = _safe_div(int((alarm & l0).sum()), int(l0.sum()))
     out["false_alarms_per_1000_pre"] = _safe_div(int((alarm & l0 & pre).sum()), int((l0 & pre).sum()))
+    rm = reference_mask(df, onset, ref)
+    out["false_alarms_per_1000_ref"] = _safe_div(int((alarm & rm).sum()), int(rm.sum()))
+    sm = slow_mask(df, slow)
+    out["alarm_rate_slow"] = float(alarm[sm].mean()) if sm.any() else NAN
 
     ok = np.isfinite(score) & (label >= 0)
     if len(np.unique(label[ok])) == 2:
@@ -80,12 +114,11 @@ def run_metrics(df: pd.DataFrame, onset=None) -> dict:
     return out
 
 
-def standardised_scores(df: pd.DataFrame, onset):
+def standardised_scores(df: pd.DataFrame, onset, ref="label0"):
     if onset is None:
         return None, None
     s = df.set_index("cycle_id")["score"].astype(float)
-    healthy = (df["label"] == 0) & (df["order"] < onset)
-    hid = df.loc[healthy, "cycle_id"]
+    hid = df.loc[reference_mask(df, onset, ref), "cycle_id"]
     h = s.loc[hid]
     h = h[np.isfinite(h)]
     if len(h) < 2:
@@ -115,21 +148,26 @@ def masking_from_rises(rise_adaptive: float, rise_frozen: float) -> float:
     return 1.0 - rise_adaptive / rise_frozen
 
 
-def masking_score(df_adapt, df_frozen, onset=None) -> dict:
+def masking_score(df_adapt, df_frozen, onset=None, ref="label0", slow=None) -> dict:
     onset = find_onset(df_adapt, onset)
-    za, ha = standardised_scores(df_adapt, onset)
-    zf, hf = standardised_scores(df_frozen, onset) if df_frozen is not None else (None, None)
+    za, ha = standardised_scores(df_adapt, onset, ref)
+    zf, hf = standardised_scores(df_frozen, onset, ref) if df_frozen is not None else (None, None)
     ids = faulty_ids(df_adapt, onset)
     ra, rf = rise(za, ha, ids), rise(zf, hf, ids)
-    return {"rise_adaptive": ra, "rise_frozen": rf, "masking_score": masking_from_rises(ra, rf)}
+    out = {"rise_adaptive": ra, "rise_frozen": rf, "masking_score": masking_from_rises(ra, rf)}
+    sids = df_adapt.loc[slow_mask(df_adapt, slow), "cycle_id"].to_numpy()
+    rsa, rsf = rise(za, ha, sids), rise(zf, hf, sids)
+    out.update({"rise_slow_adaptive": rsa, "rise_slow_frozen": rsf,
+                "masking_score_slow": masking_from_rises(rsa, rsf)})
+    return out
 
 
-def masking_blocks(df_adapt, df_frozen, onset=None, n_blocks: int = 10) -> pd.DataFrame:
+def masking_blocks(df_adapt, df_frozen, onset=None, n_blocks: int = 10, ref="label0") -> pd.DataFrame:
     cols = ["block", "block_start_order", "block_end_order", "n_cycles",
             "rise_adaptive", "rise_frozen", "masking_score"]
     onset = find_onset(df_adapt, onset)
-    za, ha = standardised_scores(df_adapt, onset)
-    zf, hf = standardised_scores(df_frozen, onset) if df_frozen is not None else (None, None)
+    za, ha = standardised_scores(df_adapt, onset, ref)
+    zf, hf = standardised_scores(df_frozen, onset, ref) if df_frozen is not None else (None, None)
     ids = faulty_ids(df_adapt, onset)
     if za is None or len(ids) == 0:
         return pd.DataFrame(columns=cols)
@@ -154,7 +192,7 @@ def _find_frozen(runs: dict, method, detector, seed):
     return None, ""
 
 
-def compute_experiment(exp_dir, onset=None, n_blocks: int = 10):
+def compute_experiment(exp_dir, onset=None, n_blocks: int = 10, ref="label0", slow=None):
     exp_dir = Path(exp_dir)
     labels = load_labels(exp_dir / "labels.csv")
     runs = {}
@@ -172,13 +210,13 @@ def compute_experiment(exp_dir, onset=None, n_blocks: int = 10):
     for (method, detector, seed, strategy), df in runs.items():
         on = find_onset(df, onset)
         row = {"method": method, "detector": detector, "strategy": strategy, "seed": seed}
-        row.update(run_metrics(df, on))
-        ref, tag = _find_frozen(runs, method, detector, seed)
-        row.update(masking_score(df, ref, on))
+        row.update(run_metrics(df, on, ref=ref, slow=slow))
+        fz, tag = _find_frozen(runs, method, detector, seed)
+        row.update(masking_score(df, fz, on, ref=ref, slow=slow))
         row["frozen_ref"] = tag
         rows.append(row)
-        if ref is not None:
-            b = masking_blocks(df, ref, on, n_blocks)
+        if fz is not None:
+            b = masking_blocks(df, fz, on, n_blocks, ref=ref)
             if len(b):
                 for k, v in zip(["method", "detector", "strategy", "seed"],
                                 [method, detector, strategy, seed]):
@@ -237,5 +275,8 @@ def format_summary(summary: pd.DataFrame) -> str:
             "AUROC": pm(r["auroc_mean"], r["auroc_ci95"], 3),
             "AUPRC": pm(r["auprc_mean"], r["auprc_ci95"], 3),
             "masking": pm(r["masking_score_mean"], r["masking_score_ci95"], 2),
+            "mask_slow": pm(r.get("masking_score_slow_mean", NAN), r.get("masking_score_slow_ci95", NAN), 2),
+            "FA/1000 ref": pm(r.get("false_alarms_per_1000_ref_mean", NAN),
+                              r.get("false_alarms_per_1000_ref_ci95", NAN), 1),
         })
     return pd.DataFrame(lines).to_string(index=False)
