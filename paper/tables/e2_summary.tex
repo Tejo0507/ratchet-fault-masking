@@ -1,0 +1,29 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+Strategy & FA/1000 & \multicolumn{5}{c}{Delay in cycles (missed seeds of 5 in brackets) at ramp speed} \\
+\cmidrule(lr){3-7}
+& & 0.02 & 0.01 & 0.005 & 0.002 & 0.001 \\
+\midrule
+\multicolumn{7}{l}{\emph{With task changes} (autoencoder)}\\
+frozen & 667 $\pm$ 0 & 7 $\pm$ 1 & 16 $\pm$ 0 & 22 $\pm$ 8 & 40 $\pm$ 0 & 40 $\pm$ 0 \\
+conformal & 667 $\pm$ 0 & 9 $\pm$ 0 & 17 $\pm$ 2 & 35 $\pm$ 3 & 40 $\pm$ 0 & 40 $\pm$ 0 \\
+conformal\_adaptive & 37 $\pm$ 6 & 34 $\pm$ 2 & 40 $\pm$ 0 & 40 $\pm$ 0 & 41 $\pm$ 1 & 42 $\pm$ 1 \\
+adabn & 667 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 \\
+adabn\_recal & 333 $\pm$ 0 & 6 $\pm$ 0 & 10 $\pm$ 3 & 16 $\pm$ 2 & 27 $\pm$ 14 & 32 $\pm$ 14 \\
+finetune & 667 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 & 0 $\pm$ 0 \\
+finetune\_recal & 667 $\pm$ 0 & 7 $\pm$ 0 & 15 $\pm$ 0 & 18 $\pm$ 2 & 23 $\pm$ 12 & 32 $\pm$ 14 \\
+guard & 0 $\pm$ 0 & 9 $\pm$ 0 & 16 $\pm$ 0 & 24 $\pm$ 1 & 59 $\pm$ 4 & 126 $\pm$ 9 \\
+guard\_v2 & 0 $\pm$ 0 & 20 $\pm$ 1 & 24 $\pm$ 2 & 32 $\pm$ 2 & 51 $\pm$ 3 & 93 $\pm$ 7 \\
+\midrule
+\multicolumn{7}{l}{\emph{Without task changes} (autoencoder)}\\
+frozen & 12 $\pm$ 6 & 7 $\pm$ 1 & 16 $\pm$ 0 & 22 $\pm$ 8 & 73 $\pm$ 2 & 138 $\pm$ 22 \\
+conformal & 0 $\pm$ 0 & 9 $\pm$ 0 & 17 $\pm$ 2 & 35 $\pm$ 4 & 77 $\pm$ 7 & 157 $\pm$ 14 \\
+conformal\_adaptive & 17 $\pm$ 0 & 8 $\pm$ 1 & 16 $\pm$ 0 & 31 $\pm$ 8 & 73 $\pm$ 2 & 119 $\pm$ 12 \\
+adabn & 13 $\pm$ 6 & 8 $\pm$ 1 & 16 $\pm$ 0 & 19 $\pm$ 0 & -- (5/5) & -- (5/5) \\
+adabn\_recal & 10 $\pm$ 9 & 9 $\pm$ 1 & 17 $\pm$ 2 & 19 $\pm$ 0 (2/5) & -- (5/5) & -- (5/5) \\
+finetune & 12 $\pm$ 6 & 8 $\pm$ 1 & 16 $\pm$ 0 & 22 $\pm$ 8 & 112 $\pm$ 65 & -- (5/5) \\
+finetune\_recal & 10 $\pm$ 5 & 8 $\pm$ 1 & 16 $\pm$ 1 & 19 $\pm$ 0 & 56 $\pm$ 79 (2/5) & -- (5/5) \\
+guard & 0 $\pm$ 0 & 11 $\pm$ 1 & 18 $\pm$ 1 & 25 $\pm$ 1 & 54 $\pm$ 5 & 93 $\pm$ 8 \\
+guard\_v2 & 0 $\pm$ 0 & 20 $\pm$ 1 & 24 $\pm$ 2 & 32 $\pm$ 2 & 52 $\pm$ 3 & 88 $\pm$ 7 \\
+\bottomrule
+\end{tabular}
