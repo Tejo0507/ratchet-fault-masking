@@ -9,4 +9,4 @@ results/
 *.npy
 *.pt
 *.ckpt
-data/
+/data/
