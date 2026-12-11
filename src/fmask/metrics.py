@@ -71,7 +71,7 @@ def run_metrics(df: pd.DataFrame, onset=None) -> dict:
     out["false_alarms_per_1000"] = _safe_div(int((alarm & l0).sum()), int(l0.sum()))
     out["false_alarms_per_1000_pre"] = _safe_div(int((alarm & l0 & pre).sum()), int((l0 & pre).sum()))
 
-    ok = np.isfinite(score)
+    ok = np.isfinite(score) & (label >= 0)
     if len(np.unique(label[ok])) == 2:
         out["auroc"] = float(roc_auc_score(label[ok], score[ok]))
         out["auprc"] = float(average_precision_score(label[ok], score[ok]))
