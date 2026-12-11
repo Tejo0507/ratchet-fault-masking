@@ -59,6 +59,19 @@ def test_dataset_faulty_last50_and_table():
     assert (lab == 0).sum() == 70
 
 
+def test_dataset_mid_labels():
+    cs = m.load_stream(ops=["3100"], labels="dataset_mid", channels=["tau3_torque"],
+                       n_stream_healthy=25)
+    assert {c.label for c in cs if c.meta["split"] != "stream"} == {0}
+    cs = [c for c in cs if c.meta["split"] == "stream"]
+    lab = np.array([c.label for c in cs])
+    tk = np.array([c.meta["time_key"] for c in cs])
+    assert (lab == 1).sum() == 50 and (lab[-50:] == 1).all()
+    assert ((lab == 0) == ((tk >= m.MID_LO) & (tk < m.MID_HI))).all()
+    assert (lab[:25] == -1).all()
+    assert (lab == 0).sum() > 100
+
+
 def test_changepoint_onset_inside_stream():
     cp = m.changepoint_onset()
     assert 0.0 < cp["time_key"] < 1.0

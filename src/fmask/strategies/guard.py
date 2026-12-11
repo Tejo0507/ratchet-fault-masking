@@ -72,31 +72,66 @@ class GuardStrategy(Strategy):
         n = len(stream)
         m = np.zeros(n)
         hold = np.zeros(n, bool)
-        zR = self._z(self.R.score(stream)) if self.signal == "gap" else None
-        anchors = {self.train_task: self.R}
-        U_task = self.train_task
+        tasks = np.array([c.task_id for c in stream])
+        idx_of = {t: np.flatnonzero(tasks == t) for t in dict.fromkeys(tasks.tolist())}
+        if self.signal == "snapshot":
+            anchors = {self.train_task: self.R}
+            if self.use_update:
+                ev = sorted((idx[self.K - 1] if len(idx) >= self.K else n + int(idx[-1]), t)
+                            for t, idx in idx_of.items() if t != self.train_task)
+                for _, t in ev:
+                    idx = idx_of[t]
+                    hold[idx[:self.K]] = True
+                    if len(idx) < self.K:
+                        continue
+                    ad = idx[:self.K]
+                    if len(ad) >= 2:
+                        self.U.partial_update([stream[i] for i in ad], self.adapt_mode)
+                    anchors[t] = copy.deepcopy(self.U)
+            else:
+                for t in idx_of:
+                    anchors[t] = self.R
+            for t, idx in idx_of.items():
+                mon = idx[~hold[idx]]
+                if t in anchors and len(mon):
+                    m[mon] = self._z(anchors[t].score([stream[i] for i in mon]))
+            self.anchors = anchors
+            return m, hold
+        zR = self._z(self.R.score(stream))
+        if not self.use_update:
+            return m, hold
+        Uj = {self.train_task: self.R}
+        pending: dict = {}
+        visited: set = set()
         for (s, e, task) in segs:
-            adapt = self.use_update and task != U_task
-            a = min(e, s + self.K) if adapt else s
-            first = task not in anchors
-            if a > s:
-                if self.signal == "gap" or first:
+            t0 = s
+            if task in Uj and task in visited:
+                if e - s >= self.K:
+                    a = s + self.K
                     hold[s:a] = True
-                if self.signal == "gap":
-                    m[s:a] = zR[s:a] - self._z(self.U.score(stream[s:a]))
-                elif not first:
-                    m[s:a] = self._z(anchors[task].score(stream[s:a]))
-            if adapt and a - s >= 2:
-                self.U.partial_update(stream[s:a], self.adapt_mode)
-                U_task = task
-            if first:
-                anchors[task] = copy.deepcopy(self.U) if self.use_update else self.R
-            if a < e:
-                if self.signal == "gap":
-                    m[a:e] = zR[a:e] - self._z(self.U.score(stream[a:e]))
-                else:
-                    m[a:e] = self._z(anchors[task].score(stream[a:e]))
-        self.anchors = anchors
+                    m[s:a] = zR[s:a] - self._z(Uj[task].score(stream[s:a]))
+                    U = copy.deepcopy(Uj[task])
+                    U.partial_update(stream[s:a], self.adapt_mode)
+                    Uj[task] = U
+                    t0 = a
+            elif task not in Uj:
+                buf = pending.setdefault(task, [])
+                need = self.K - len(buf)
+                a = min(e, s + need)
+                hold[s:a] = True
+                buf.extend(range(s, a))
+                if len(buf) >= self.K:
+                    U = copy.deepcopy(self.U)
+                    U.partial_update([stream[i] for i in buf], self.adapt_mode)
+                    self.U = U
+                    Uj[task] = copy.deepcopy(U)
+                    del pending[task]
+                t0 = a
+            if task in Uj:
+                visited.add(task)
+                if t0 < e:
+                    m[t0:e] = zR[t0:e] - self._z(Uj[task].score(stream[t0:e]))
+        self.anchors = Uj
         return m, hold
 
     def run(self, stream):
@@ -106,47 +141,48 @@ class GuardStrategy(Strategy):
         self.m = m
         scores = np.zeros(n)
         alarms = np.zeros(n, int)
-        S = 0.0
-        buf: list[float] = []
+        S: dict = {}
+        bufs: dict = {}
+        base: dict = {}
         ref: dict = {}
-        for (s, e, task) in segs:
-            t = s
-            while t < e and hold[t]:
-                scores[t] = S
-                t += 1
+        for t in range(n):
+            task = stream[t].task_id
+            s_j = S.get(task, 0.0)
+            if hold[t]:
+                scores[t] = s_j
+                continue
             key = task if self.use_reset else "global"
             if key not in ref:
-                b_end = min(e, t + self.Kb)
-                if b_end - t >= 3:
-                    mb = m[t:b_end]
+                b = base.setdefault(key, [])
+                b.append(m[t])
+                if len(b) >= self.Kb:
+                    mb = np.asarray(b)
                     ref[key] = (float(mb.mean()), max(float(mb.std(ddof=1)), self.sigma0))
-                scores[t:b_end] = S
-                t = b_end
-            if key not in ref:
-                scores[t:e] = S
+                scores[t] = s_j
                 continue
             beta, sig = ref[key]
-            for t in range(t, e):
-                d = (m[t] - beta) / sig
-                S = max(0.0, S + d - self.k)
-                buf.append(d)
-                if len(buf) > self.mk_window:
-                    buf.pop(0)
-                mk_flag = False
-                if self.use_mk and len(buf) >= self.mk_min:
-                    r = mk.original_test(np.asarray(buf))
-                    mk_flag = (r.trend == "increasing") and (r.p < self.mk_alpha)
-                scores[t] = S
-                if self.use_cusum and self.use_mk:
-                    alarm = S > self.h and mk_flag
-                elif self.use_cusum:
-                    alarm = S > self.h
-                else:
-                    alarm = mk_flag
-                if alarm:
-                    alarms[t] = 1
-                    S = 0.0
-                    buf.clear()
+            d = (m[t] - beta) / sig
+            s_j = max(0.0, s_j + d - self.k)
+            buf = bufs.setdefault(task, [])
+            buf.append(d)
+            if len(buf) > self.mk_window:
+                buf.pop(0)
+            mk_flag = False
+            if self.use_mk and len(buf) >= self.mk_min:
+                r = mk.original_test(np.asarray(buf))
+                mk_flag = (r.trend == "increasing") and (r.p < self.mk_alpha)
+            scores[t] = s_j
+            if self.use_cusum and self.use_mk:
+                alarm = s_j > self.h and mk_flag
+            elif self.use_cusum:
+                alarm = s_j > self.h
+            else:
+                alarm = mk_flag
+            if alarm:
+                alarms[t] = 1
+                s_j = 0.0
+                buf.clear()
+            S[task] = s_j
         self.ref = ref
         return scores, alarms
 
