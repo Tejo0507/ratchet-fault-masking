@@ -74,3 +74,19 @@ def test_guard_ignores_task_steps_but_catches_ramp(synth_data, small_ae_kwargs):
                    offset_std=2.0)
     a, _ = _guard_alarms(ramp, small_ae_kwargs)
     assert a.sum() > 0 and np.flatnonzero(a)[0] >= onset
+
+
+def test_guard_interleaved_round_robin_tasks(synth_data, small_ae_kwargs):
+    steps = prepare(synth_data, task_segment=1, n_tasks=3, offset_std=2.0)
+    assert len({c.task_id for c in steps.stream[:3]}) == 3
+    a, strat = _guard_alarms(steps, small_ae_kwargs)
+    assert a.sum() == 0, f"false alarms on interleaved task steps: {np.flatnonzero(a)}"
+    assert set(strat.ref) == {0, 1, 2}
+    onset = 60
+    ramp = prepare(synth_data, ramp_slope=0.02, ramp_onset=onset, task_segment=1, n_tasks=3,
+                   offset_std=2.0)
+    a, _ = _guard_alarms(ramp, small_ae_kwargs)
+    assert a.sum() > 0 and np.flatnonzero(a)[0] >= onset
+    for st in ("guard_nocusum", "guard_nomk", "guard_noreset", "guard_noupdate", "guard_gap"):
+        df, *_ = run_one(ramp, "ae", st, 0, "x", det_kwargs=small_ae_kwargs, write=False)
+        assert len(df) == len(ramp.stream) and np.isfinite(df.score).all(), st

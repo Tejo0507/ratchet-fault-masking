@@ -41,6 +41,32 @@ def joined(labels, run):
     return M.join_labels(run, labels)
 
 
+def test_mid_reference_and_slow_phase():
+    n = 200
+    order = np.arange(n)
+    lab = pd.DataFrame({"cycle_id": order + 1000, "task_id": 0, "label": -1, "order": order,
+                        "time_key": order / n})
+    lab.loc[(order >= 20) & (order < 80), "label"] = 0
+    lab.loc[order >= 150, "label"] = 1
+    rng = np.random.default_rng(0)
+    fz = rng.normal(0, 1, n) + np.where(order >= 80, 3.0, 0.0) + np.where(order >= 150, 5.0, 0.0)
+    ad = fz.copy()
+    ad[:20] += 50.0
+    ad[80:150] -= 3.0
+    alarm = np.zeros(n, int)
+    alarm[[30, 40, 160]] = 1
+    jf, ja = joined(lab, run_df(lab, fz)), joined(lab, run_df(lab, ad, alarm, strategy="finetune"))
+    slow = ("time_key", 0.40, None)
+    ms = M.masking_score(ja, jf, slow=slow)
+    assert abs(ms["masking_score"]) < 1e-9
+    assert ms["masking_score_slow"] == pytest.approx(1.0, abs=0.15)
+    r = M.run_metrics(ja, slow=slow)
+    assert r["false_alarms_per_1000_ref"] == pytest.approx(1000 * 2 / 60)
+    assert r["alarm_rate_slow"] == 0.0 and r["detection_delay"] == 10
+    assert M.reference_mask(ja, 150, ("order", 20, 80)).sum() == 60
+    assert M.reference_mask(ja, 150, "pre").sum() == 60
+
+
 def test_delay_and_missed():
     lab = labels_df()
     alarm = np.zeros(200, int)
