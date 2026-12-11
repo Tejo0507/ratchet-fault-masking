@@ -70,6 +70,7 @@ def sudden_check(cfg: MVTFlowConfig, seeds, channels: str) -> list[dict]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", default="voraus", help="name for fmask.stream.load_dataset (voraus, nist, me_ad)")
+    ap.add_argument("--dataset-kwargs", default="{}", help="JSON dict passed to fmask.stream.load_dataset, e.g. {\"labels\":\"dataset_mid\",\"n_stream_healthy\":25}")
     ap.add_argument("--experiment")
     ap.add_argument("--ramp-slope", type=float, default=0.0)
     ap.add_argument("--ramp-onset", type=int, default=0)
@@ -90,7 +91,7 @@ def main(argv=None) -> int:
         return 0
     if not a.experiment:
         ap.error("--experiment is required in stream mode")
-    data = prepare(load_dataset(a.dataset), a.ramp_slope, a.ramp_onset,
+    data = prepare(load_dataset(a.dataset, **json.loads(a.dataset_kwargs)), a.ramp_slope, a.ramp_onset,
                    task_segment=a.task_segment, n_tasks=a.n_tasks)
     print(f"{a.dataset}: train {len(data.train)} calib {len(data.calib)} stream {len(data.stream)} "
           f"channels {len(data.channel_names)} device {cfg.device}", flush=True)
