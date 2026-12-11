@@ -26,6 +26,10 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default="results", help="results root (relative paths resolve against the repo root)")
     ap.add_argument("--onset", type=int, default=None, help="explicit fault onset (stream order); default: first label-1 cycle")
     ap.add_argument("--blocks", type=int, default=10, help="number of blocks for time-resolved masking")
+    ap.add_argument("--ref", choices=["label0", "pre"], default="label0",
+                    help="healthy reference: all label-0 cycles (default) or label-0 cycles before onset")
+    ap.add_argument("--slow-time", nargs=2, type=float, metavar=("LO", "HI"), default=None,
+                    help="slow phase = LO <= time_key < HI, label != 1 (needs a time_key column in labels.csv)")
     a = ap.parse_args(argv)
 
     M = _load_metrics()
@@ -37,7 +41,13 @@ def main(argv=None) -> int:
         print(f"error: {exp_dir / 'labels.csv'} not found", file=sys.stderr)
         return 1
 
-    per_run, blocks = M.compute_experiment(exp_dir, onset=a.onset, n_blocks=a.blocks)
+    slow = None
+    if a.slow_time is not None:
+        if "time_key" not in M.load_labels(exp_dir / "labels.csv").columns:
+            print(f"error: --slow-time needs a time_key column in {exp_dir / 'labels.csv'}", file=sys.stderr)
+            return 1
+        slow = ("time_key", a.slow_time[0], a.slow_time[1])
+    per_run, blocks = M.compute_experiment(exp_dir, onset=a.onset, n_blocks=a.blocks, ref=a.ref, slow=slow)
     if per_run.empty:
         print(f"error: no method CSVs in {exp_dir}", file=sys.stderr)
         return 1
