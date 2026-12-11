@@ -32,7 +32,8 @@ EXTRA_CONTROL = ALL_CHANNELS[24:30]
 EXTRA_RESPONSE = ALL_CHANNELS[30:36]
 TAU3 = ALL_CHANNELS.index("tau3_torque")
 
-LABEL_SCHEMES = ("dataset", "progressive", "changepoint")
+LABEL_SCHEMES = ("dataset", "progressive", "changepoint", "dataset_mid")
+MID_LO, MID_HI = 0.50, 0.80
 HEALTHY_END = 70
 FAULTY_LAST = 50
 CP_BIN = 100
@@ -206,6 +207,11 @@ def _labels(tab, split: np.ndarray, scheme: str) -> np.ndarray:
     elif scheme == "changepoint":
         on = changepoint_onset()["time_key"]
         lab[st & ~healthy & (tab.time_key.values >= on)] = 1
+    elif scheme == "dataset_mid":
+        tk = tab.time_key.values
+        lab[st] = -1
+        lab[st & (tk >= MID_LO) & (tk < MID_HI) & ~faulty] = 0
+        lab[st & faulty] = 1
     else:
         raise ValueError(f"labels must be one of {LABEL_SCHEMES}")
     return lab
