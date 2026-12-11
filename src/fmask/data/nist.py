@@ -54,7 +54,8 @@ def _cut(a: np.ndarray, mode: str, window: int, stride: int) -> list[np.ndarray]
 
 
 def load_split(train_condition: int = 0, window: int = 250, train_stride: int = 63,
-               mode: str = "window", groups: Sequence[str] = DEFAULT_GROUPS) -> StreamData:
+               mode: str = "window", groups: Sequence[str] = DEFAULT_GROUPS,
+               calib_stride: int | None = None) -> StreamData:
     root = data_root() / "nist"
     cid = [0]
 
@@ -68,11 +69,12 @@ def load_split(train_condition: int = 0, window: int = 250, train_stride: int = 
         return out
 
     train = make(train_condition, 1, train_stride, "train")
-    calib = make(train_condition, 2, window, "calib")
+    calib = make(train_condition, 2, calib_stride or window, "calib")
     stream = make(train_condition, 3, window, "stream")
     others = [c for c in range(len(CONDITIONS)) if c != train_condition]
     for rep in (1, 2, 3):
         for c in others:
             stream += make(c, rep, window, "stream")
     return StreamData.from_parts("nist", train, calib, stream, channel_names(groups),
-                                 train_condition=train_condition, window=window, mode=mode)
+                                 train_condition=train_condition, window=window, mode=mode,
+                                 calib_stride=calib_stride or window)
