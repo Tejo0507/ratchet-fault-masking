@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fmask"
+version = "0.1.0"
+description = "Fault masking in self-updating anomaly detectors for industrial robots"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy==2.4.6",
+  "pandas==3.1.2",
+  "scipy==1.17.1",
+  "scikit-learn==1.7.2",
+  "torch==2.11.0",
+  "pymannkendall==1.4.3",
+  "pyarrow==26.0.1",
+  "openpyxl==3.1.5",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

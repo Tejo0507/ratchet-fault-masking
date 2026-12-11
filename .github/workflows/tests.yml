@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    env:
+      FMASK_DEVICE: cpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU PyTorch
+        run: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Install requirements
+        run: |
+          grep -v '^torch' requirements.txt > /tmp/req.txt
+          pip install -r /tmp/req.txt
+      - name: Run tests
+        run: |
+          python -m pytest -q || [ $? -eq 5 ]
