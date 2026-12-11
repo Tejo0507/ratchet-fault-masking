@@ -30,6 +30,7 @@ MAIN = ["frozen", "finetune", "finetune_recal", "adabn", "adabn_recal", "conform
         "conformal_adaptive", "guard"]
 ABLATIONS = ["guard_nocusum", "guard_nomk", "guard_noreset", "guard_noupdate", "guard_gap"]
 SEEDS = [0, 1, 2, 3, 4]
+EXTRA = ["guard_v2"]
 
 
 def skip_reason(det, st):
@@ -148,12 +149,12 @@ def cmd_clear_locks(a):
 
 
 def cmd_metrics(a):
-    (METRICS / "E2_ramp").mkdir(parents=True, exist_ok=True)
+    (METRICS / ROOT.name).mkdir(parents=True, exist_ok=True)
     frames = []
     for d in sorted(p for p in ROOT.iterdir() if p.is_dir()):
         if not any(d.glob("core__*.csv")):
             continue
-        exp = f"E2_ramp/{d.name}"
+        exp = f"{ROOT.name}/{d.name}"
         subprocess.run([sys.executable, str(REPO / "scripts" / "compute_metrics.py"), "--experiment", exp,
                         "--ref", "label0"], check=True, stdout=subprocess.DEVNULL)
         pr = pd.read_csv(METRICS / f"{exp}_per_run.csv")
@@ -162,8 +163,8 @@ def cmd_metrics(a):
         pr.insert(0, "condition", cond)
         frames.append(pr)
     allpr = pd.concat(frames, ignore_index=True)
-    allpr.to_csv(METRICS / "E2_ramp_per_run.csv", index=False)
-    print(f"metrics: {len(allpr)} runs in {len(frames)} sets -> results/metrics/E2_ramp_per_run.csv")
+    allpr.to_csv(METRICS / f"{ROOT.name}_per_run.csv", index=False)
+    print(f"metrics: {len(allpr)} runs in {len(frames)} sets -> results/metrics/{ROOT.name}_per_run.csv")
 
 
 def _fmt(x, dp):
@@ -267,7 +268,12 @@ def main(argv=None):
     p.add_argument("--strategies", nargs="+", default=None)
     p.add_argument("--seeds", nargs="+", type=int, default=SEEDS)
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--out", default="E2_ramp",
+                   help="experiment folder results/csv/OUT/ (default E2_ramp); e.g. E2_guardv2 with "
+                        "--strategies guard_v2 (guard_v2 is in EXTRA, not in the default job list)")
     a = p.parse_args(argv)
+    global ROOT
+    ROOT = REPO / "results" / "csv" / a.out
     dict(plan=cmd_plan, run=cmd_run, metrics=cmd_metrics, report=cmd_report,
          **{"clear-locks": cmd_clear_locks})[a.stage](a)
 

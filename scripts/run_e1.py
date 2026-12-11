@@ -47,19 +47,25 @@ def skip_reason(det, st):
     return None
 
 
-def jobs(streams, detectors):
+EXTRA = ["guard_v2"]
+OUT_ROOT = None
+
+
+def jobs(streams, detectors, strategies=None):
     out = []
     for stream in streams:
         dets = detectors if stream == "all16" else [d for d in detectors if d == "ae"]
         for det in dets:
             for seed in SEEDS:
-                for st in MAIN + ABLATIONS:
+                for st in strategies or MAIN + ABLATIONS:
                     if skip_reason(det, st) is None:
                         out.append((stream, det, st, seed))
     return out
 
 
 def exp_dir(stream, scheme):
+    if OUT_ROOT:
+        return CSV / OUT_ROOT / f"{stream}_{scheme}"
     return CSV / f"{STREAMS[stream][0]}_{scheme}"
 
 
@@ -112,7 +118,7 @@ def cmd_labels(a):
 
 
 def cmd_plan(a):
-    js = jobs(a.streams, a.detectors)
+    js = jobs(a.streams, a.detectors, a.strategies)
     todo = [j for j in js if not (exp_dir(j[0], "mid") / csv_name(*j[1:])).exists()]
     est = sum(SEC_PER_1000[d][s] * N_STREAM[st] / 1000 for st, d, s, _ in todo)
     print(f"jobs {len(js)}, todo {len(todo)}, estimated {est / 3600:.1f} GPU-hours (pilot rates)")
@@ -135,9 +141,9 @@ def _claim(path: Path) -> bool:
 
 def cmd_run(a):
     from fmask.stream import run_one
-    js = jobs(a.streams, a.detectors)
+    js = jobs(a.streams, a.detectors, a.strategies)
     cache = {}
-    rt_path = REPO / "results" / "metrics" / "E1_runtime.csv"; rt_path.parent.mkdir(parents=True, exist_ok=True)
+    rt_path = REPO / "results" / "metrics" / f"{OUT_ROOT or 'E1'}_runtime.csv"; rt_path.parent.mkdir(parents=True, exist_ok=True)
     for stream, det, st, seed in js:
         out = exp_dir(stream, "mid") / csv_name(det, st, seed)
         if out.exists() or not _claim(out):
@@ -156,7 +162,8 @@ def cmd_run(a):
             for scheme in ("dataset", "changepoint"):
                 if scheme == "changepoint" and st not in CP_STRATEGIES:
                     continue
-                shutil.copy(out, exp_dir(stream, scheme) / out.name)
+                if exp_dir(stream, scheme).exists():
+                    shutil.copy(out, exp_dir(stream, scheme) / out.name)
             row = pd.DataFrame([dict(stream=stream, detector=det, strategy=st, seed=seed, seconds=sec,
                                      n_stream=len(data.stream), sec_per_1000=1000 * sec / len(data.stream),
                                      device=os.environ.get("FMASK_DEVICE", "auto"))])
@@ -305,7 +312,13 @@ def main(argv=None):
     p.add_argument("--streams", nargs="+", default=["all16", "f1"], choices=list(STREAMS))
     p.add_argument("--detectors", nargs="+", default=DETECTORS)
     p.add_argument("--experiments", nargs="+", default=["E1_mid"])
+    p.add_argument("--strategies", nargs="+", default=None,
+                   help="override the job list (default MAIN + ABLATIONS); e.g. guard_v2")
+    p.add_argument("--out", default=None,
+                   help="write to results/csv/OUT/<stream>_<scheme>/ instead of E1*_<scheme>/")
     a = p.parse_args(argv)
+    global OUT_ROOT
+    OUT_ROOT = a.out
     dict(labels=cmd_labels, plan=cmd_plan, run=cmd_run, metrics=cmd_metrics, report=cmd_report, perop=cmd_perop,
          **{"clear-locks": cmd_clear_locks})[a.stage](a)
 

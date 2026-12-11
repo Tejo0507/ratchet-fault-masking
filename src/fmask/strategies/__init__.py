@@ -4,6 +4,7 @@ from .adaptive import AdaBNStrategy, FinetuneStrategy, TAADStrategy
 from .base import FrozenStrategy, Strategy
 from .conformal import AdaptiveConformalStrategy, ConformalStrategy
 from .guard import GUARD_VARIANTS, GuardStrategy, guard_variant
+from .guard_v2 import GuardV2Strategy
 
 STRATEGIES = {
     "frozen": FrozenStrategy,
@@ -13,6 +14,7 @@ STRATEGIES = {
     "conformal": ConformalStrategy,
     "conformal_adaptive": AdaptiveConformalStrategy,
     **{n: guard_variant(n) for n in GUARD_VARIANTS},
+    "guard_v2": GuardV2Strategy,
 }
 
 
