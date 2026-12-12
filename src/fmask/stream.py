@@ -24,6 +24,9 @@ def load_dataset(name: str, **kw) -> StreamData:
     if name == "me_ad":
         from .data import me_ad
         return StreamData.from_module(me_ad, name="me_ad", **kw)
+    if name == "kuka":
+        from .data import kuka
+        return kuka.load_split(**kw)
     raise ValueError(name)
 
 

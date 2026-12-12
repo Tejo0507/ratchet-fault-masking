@@ -46,13 +46,32 @@ def load_nist():
     return d, specs, "E3_owa_nist", REPO / "results/csv/E3_nist/labels.csv"
 
 
-DATASETS = {"me_ad_f1": load_me_ad_f1, "nist": load_nist}
+KUKA_FILTER = True
+
+
+def load_kuka():
+    from fmask.data import kuka
+    d = kuka.load_split(filter=KUKA_FILTER, stride=1, with_signals=False)
+    return d, None, "E4_kuka_owa" + ("" if KUKA_FILTER else "_nofilter"), kuka.labels_table(d.stream)
+
+
+DATASETS = {"me_ad_f1": load_me_ad_f1, "nist": load_nist, "kuka": load_kuka}
+SIGN_FLIP = {"me_ad_f1": True, "nist": True, "kuka": False}
 
 
 def indicators(name, loader):
     CACHE.mkdir(parents=True, exist_ok=True)
     p = CACHE / f"{name}_{INDICATOR}{'' if FIXED else '_refit'}.npz"
     d, specs, exp, labels_src = loader()
+    if name == "kuka":
+        from fmask.data import kuka
+        fit = list(d.train) + list(d.calib)
+        h_fit, h_str = kuka.wear_indicators(fit), kuka.wear_indicators(d.stream)
+        assert not SIGN_FLIP[name]
+        t_fit = np.array([c.task_id for c in fit])
+        t_str = np.array([c.task_id for c in d.stream])
+        cid = np.array([c.cycle_id for c in d.stream])
+        return d, exp, labels_src, h_fit, t_fit, h_str, t_str, cid
     if p.exists():
         z = np.load(p)
         return d, exp, labels_src, z["h_fit"], z["t_fit"], z["h_str"], z["t_str"], z["cid"]
@@ -68,7 +87,7 @@ def indicators(name, loader):
     else:
         h_fit = robot_friction_indicators(fit, specs)
         h_str = robot_friction_indicators(d.stream, specs)
-    sign = np.sign(np.nanmean(h_fit, 0))
+    sign = np.sign(np.nanmean(h_fit, 0)) if SIGN_FLIP[name] else np.ones(h_fit.shape[1])
     sign[sign == 0] = 1
     h_fit, h_str = h_fit * sign, h_str * sign
     t_fit = np.array([c.task_id for c in fit])
@@ -83,14 +102,19 @@ def main():
     ap.add_argument("--dataset", required=True, choices=list(DATASETS))
     ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2, 3, 4])
     ap.add_argument("--modes", nargs="*", default=MODES)
+    ap.add_argument("--no-filter", action="store_true", help="kuka: sensitivity analysis without the temperature filter")
     ap.add_argument("--pool-tasks", action="store_true", help="ignore task ids (one reference)")
     a = ap.parse_args()
+    global KUKA_FILTER
+    KUKA_FILTER = not a.no_filter
     d, exp, labels_src, h_fit, t_fit, h_str, t_str, cid = indicators(a.dataset, DATASETS[a.dataset])
     if a.pool_tasks:
         t_fit, t_str, exp = np.zeros_like(t_fit), np.zeros_like(t_str), exp + "_pooled"
     out = CSV / exp
     out.mkdir(parents=True, exist_ok=True)
-    if labels_src is not None and Path(labels_src).exists():
+    if isinstance(labels_src, pd.DataFrame):
+        labels_src.to_csv(out / "labels.csv", index=False)
+    elif labels_src is not None and Path(labels_src).exists():
         shutil.copy(labels_src, out / "labels.csv")
     for mode in a.modes:
         for seed in a.seeds:
