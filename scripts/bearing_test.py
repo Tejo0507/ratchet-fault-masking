@@ -573,14 +573,35 @@ def order_frame(df):
                      _s=df.strategy.map(so)).sort_values(["_b", "_d", "_s"]).drop(columns=["_b", "_d", "_s"])
 
 
+PRED1_CSV = MET / "bearing_prediction1_runs.csv"
+PRED2_CSV = MET / "bearing_prediction2.csv"
+
+
+def _same(new, path):
+    if not path.exists():
+        new.to_csv(path, index=False)
+        return "written"
+    old = pd.read_csv(path)
+    new = pd.read_csv(pd.io.common.StringIO(new.to_csv(index=False)))
+    if list(old.columns) != list(new.columns) or old.shape != new.shape:
+        return "DIFFERENT SHAPE"
+    for c in old.columns:
+        if old[c].dtype.kind in "fi":
+            if not np.allclose(old[c].to_numpy(float), new[c].to_numpy(float), equal_nan=True, rtol=1e-9, atol=1e-12):
+                return f"DIFFERENT in {c}"
+        elif not (old[c].astype(str) == new[c].astype(str)).all():
+            return f"DIFFERENT in {c}"
+    return "identical to committed file"
+
+
 def cmd_predict(a):
     MET.mkdir(parents=True, exist_ok=True)
     p1 = order_frame(prediction1())
-    p1.to_csv(MET / "bearing_prediction1_runs.csv", index=False)
+    print(f"prediction 1 recomputed: {_same(p1, PRED1_CSV)}", file=sys.stderr)
     po = probe_outcomes()
     po.to_csv(MET / "bearing_probe_runs.csv", index=False)
     p2 = order_frame(prediction2(po))
-    p2.to_csv(MET / "bearing_prediction2.csv", index=False)
+    print(f"prediction 2 recomputed: {_same(p2, PRED2_CSV)}", file=sys.stderr)
     blocks = ["## Phases\n" + table_phases(),
               "## Frozen inputs\n" + table_inputs(p1),
               "## Prediction 1\n" + table_p1(p1),
@@ -600,18 +621,294 @@ def cmd_check(a):
         print("  ", ln)
 
 
+def observed_runs():
+    from fmask import metrics as M
+    rows = []
+    for b in BEARINGS:
+        p = phase_info(b)
+        d = real_dir(b)
+        lab = M.load_labels(d / "labels.csv")
+        slow = ("time_key", p["slow_lo"], None)
+        runs = {}
+        for f in sorted(d.glob("core__*.csv")):
+            raw = pd.read_csv(f)
+            r0 = raw.iloc[0]
+            runs[(str(r0.detector), str(r0.strategy), int(r0.seed))] = M.join_labels(raw, lab)
+        for (det, st, seed), df in runs.items():
+            on = M.find_onset(df, None)
+            row = dict(method="core", bearing=b, detector=det, strategy=st, seed=seed)
+            row.update(M.run_metrics(df, on, ref="label0", slow=slow))
+            row.update(M.masking_score(df, runs.get((det, "frozen", seed)), on, ref="label0", slow=slow))
+            if st == "guard":
+                for k in ("rise_adaptive", "rise_frozen", "masking_score", "rise_slow_adaptive",
+                          "rise_slow_frozen", "masking_score_slow"):
+                    row[k] = np.nan
+            row["obs_missed_slow"] = float(row["alarm_rate_slow"] == 0)
+            row["obs_missed_final"] = float(row["missed"])
+            rows.append(row)
+    df = pd.DataFrame(rows)
+    o = {b: i for i, b in enumerate(BEARINGS)}
+    so = {s: i for i, s in enumerate(STRATS["ae"])}
+    return df.assign(_b=df.bearing.map(o), _d=df.detector.map({"ae": 0, "iforest": 1}), _s=df.strategy.map(so)) \
+        .sort_values(["_b", "_d", "_s", "seed"], kind="mergesort").drop(columns=["_b", "_d", "_s"]) \
+        .reset_index(drop=True)
+
+
+def _conf(pm, om):
+    pm, om = np.asarray(pm) > 0.5, np.asarray(om) > 0.5
+    return int((pm & om).sum()), int((pm & ~om).sum()), int((~pm & om).sum()), int((~pm & ~om).sum())
+
+
+def _hit_row(name, unit, pm_s, om_s, pm_f, om_f):
+    cells = []
+    tot_h = tot_n = 0
+    for pm, om in ((pm_s, om_s), (pm_f, om_f)):
+        pm, om = np.asarray(pm, float), np.asarray(om, float)
+        ok = np.isfinite(pm) & np.isfinite(om)
+        mm, md, dm, dd = _conf(pm[ok], om[ok])
+        h, n = mm + dd, int(ok.sum())
+        tot_h += h
+        tot_n += n
+        cells.append(f"{h}/{n} = {h / n:.2f} | {mm} / {md} / {dm} / {dd}")
+    return f"| {name} | {unit} | " + " | ".join(cells) + f" | {tot_h}/{tot_n} = {tot_h / tot_n:.2f} |"
+
+
+def scoring():
+    obs = observed_runs()
+    p1 = pd.read_csv(PRED1_CSV)
+    p2 = pd.read_csv(PRED2_CSV)
+    key = ["bearing", "detector", "strategy", "seed"]
+    ad = obs[obs.strategy != "frozen"]
+    fz = obs[obs.strategy == "frozen"][["bearing", "detector", "seed", "obs_missed_slow", "obs_missed_final"]] \
+        .rename(columns={"obs_missed_slow": "fz_missed_slow", "obs_missed_final": "fz_missed_final"})
+    r = ad.merge(p1[key + ["p1_missed_slow", "p1_missed_final", "p1a_missed_slow", "p1a_missed_final",
+                           "p1_masking_slow", "p1_masking_final"]], on=key, how="left") \
+          .merge(p2[["bearing", "detector", "strategy", "p2_missed_slow", "p2_missed_final"]],
+                 on=["bearing", "detector", "strategy"], how="left") \
+          .merge(fz, on=["bearing", "detector", "seed"], how="left")
+    assert len(r) == len(ad) and r.p1_missed_final.notna().all() and r.p2_missed_final.notna().all()
+    r.to_csv(MET / "bearing_scored_runs.csv", index=False)
+    return obs, r
+
+
+def group_frame(r):
+    g = r.groupby(["bearing", "detector", "strategy"], sort=False)
+    out = g.agg(n=("seed", "size"), obs_s=("obs_missed_slow", "sum"), obs_f=("obs_missed_final", "sum"),
+                p1_s=("p1_missed_slow", "sum"), p1_f=("p1_missed_final", "sum"),
+                p1a_s=("p1a_missed_slow", "sum"), p1a_f=("p1a_missed_final", "sum"),
+                p2_s=("p2_missed_slow", "first"), p2_f=("p2_missed_final", "first"),
+                mask_obs_s=("masking_score_slow", "median"), mask_obs_f=("masking_score", "median"),
+                mask_p1_s=("p1_masking_slow", "median"), mask_p1_f=("p1_masking_final", "median")).reset_index()
+    for ph in ("s", "f"):
+        out[f"obsG_{ph}"] = (out[f"obs_{ph}"] >= 3).astype(float)
+        out[f"p1G_{ph}"] = (out[f"p1_{ph}"] >= 3).astype(float)
+        out[f"p1aG_{ph}"] = (out[f"p1a_{ph}"] >= 3).astype(float)
+    return out
+
+
+def table_hits(r, gr):
+    out = ["| prediction | unit | slow: hits / n = rate | slow: pred missed & obs missed / pred missed, obs detected / "
+           "pred detected, obs missed / both detected | final: hits / n = rate | final: confusion (same order) | "
+           "both phases |", "|---|---|---|---|---|---|---|"]
+    ng = r[r.strategy != "guard"]
+    out.append(_hit_row("1 replay (primary)", "runs, all adaptive", r.p1_missed_slow, r.obs_missed_slow,
+                        r.p1_missed_final, r.obs_missed_final))
+    out.append(_hit_row("1 replay", "runs, without guard", ng.p1_missed_slow, ng.obs_missed_slow,
+                        ng.p1_missed_final, ng.obs_missed_final))
+    out.append(_hit_row("1a ratio rule", "runs, without guard", ng.p1a_missed_slow, ng.obs_missed_slow,
+                        ng.p1a_missed_final, ng.obs_missed_final))
+    out.append(_hit_row("2 stress test", "runs, all adaptive", r.p2_missed_slow, r.obs_missed_slow,
+                        r.p2_missed_final, r.obs_missed_final))
+    out.append(_hit_row("baseline: copy frozen's outcome", "runs, all adaptive", r.fz_missed_slow, r.obs_missed_slow,
+                        r.fz_missed_final, r.obs_missed_final))
+    z = np.zeros(len(r))
+    out.append(_hit_row("baseline: 'never missed'", "runs, all adaptive", z, r.obs_missed_slow, z, r.obs_missed_final))
+    out.append(_hit_row("1 replay", "groups (≥3/5)", gr.p1G_s, gr.obsG_s, gr.p1G_f, gr.obsG_f))
+    out.append(_hit_row("2 stress test", "groups (≥3/5)", gr.p2_s, gr.obsG_s, gr.p2_f, gr.obsG_f))
+    out.append(_hit_row("baseline: 'never missed'", "groups (≥3/5)", np.zeros(len(gr)), gr.obsG_s,
+                        np.zeros(len(gr)), gr.obsG_f))
+    return "\n".join(out)
+
+
+def table_per_bearing(r):
+    out = ["| bearing | adaptive runs × 2 phases | 1 replay hits | 2 stress test hits | 'never missed' hits | "
+           "observed missed (slow / final) |", "|---|---|---|---|---|---|"]
+    for b, g in r.groupby("bearing", sort=False):
+        n = 2 * len(g)
+        h1 = int(((g.p1_missed_slow > .5) == (g.obs_missed_slow > .5)).sum() + ((g.p1_missed_final > .5) == (g.obs_missed_final > .5)).sum())
+        h2 = int(((g.p2_missed_slow > .5) == (g.obs_missed_slow > .5)).sum() + ((g.p2_missed_final > .5) == (g.obs_missed_final > .5)).sum())
+        h0 = int((g.obs_missed_slow < .5).sum() + (g.obs_missed_final < .5).sum())
+        out.append(f"| {b} | {n} | {h1} ({h1 / n:.2f}) | {h2} ({h2 / n:.2f}) | {h0} ({h0 / n:.2f}) | "
+                   f"{int(g.obs_missed_slow.sum())}/{len(g)} / {int(g.obs_missed_final.sum())}/{len(g)} |")
+    return "\n".join(out)
+
+
+def _call(x):
+    return "missed" if x > 0.5 else "detected"
+
+
+def table_groups(gr):
+    out = ["| bearing | detector | strategy | phase | observed missed | 1 replay missed | 1 ok? | 2 call | 2 ok? | "
+           "masking obs / pred (median) |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for _, x in gr.iterrows():
+        for ph, nm in (("s", "slow"), ("f", "final")):
+            ok1 = "yes" if x[f"p1G_{ph}"] == x[f"obsG_{ph}"] else "**no**"
+            ok2 = "yes" if x[f"p2_{ph}"] == x[f"obsG_{ph}"] else "**no**"
+            mo, mp = x[f"mask_obs_{ph}"], x[f"mask_p1_{ph}"]
+            ms = "n/a" if x.strategy == "guard" else f"{f3(mo, 2)} / {f3(mp, 2)}"
+            out.append(f"| {x.bearing} | {x.detector} | {x.strategy} | {nm} | {int(x[f'obs_{ph}'])}/{int(x.n)} | "
+                       f"{int(x[f'p1_{ph}'])}/{int(x.n)} | {ok1} | {_call(x[f'p2_{ph}'])} | {ok2} | {ms} |")
+    return "\n".join(out)
+
+
+def table_disagreements(r):
+    out = ["| bearing | detector | strategy | phase | seeds where 1 disagrees (pred→obs) | "
+           "seeds where 2 disagrees (pred→obs) |", "|---|---|---|---|---|---|"]
+    n = 0
+    for (b, det, st), g in r.groupby(["bearing", "detector", "strategy"], sort=False):
+        for ph in ("slow", "final"):
+            o = g[f"obs_missed_{ph}"] > .5
+            d1 = g[(g[f"p1_missed_{ph}"] > .5) != o]
+            d2 = g[(g[f"p2_missed_{ph}"] > .5) != o]
+            if len(d1) == 0 and len(d2) == 0:
+                continue
+            n += len(d1) + len(d2)
+
+            def fmt(d):
+                return ", ".join(f"s{int(s.seed)} {_call(s[f'p1_missed_{ph}'] if d is d1 else s[f'p2_missed_{ph}'])}"
+                                 f"→{_call(s[f'obs_missed_{ph}'])}" for _, s in d.iterrows()) or "–"
+            out.append(f"| {b} | {det} | {st} | {ph} | {fmt(d1)} | {fmt(d2)} |")
+    return "\n".join(out), n
+
+
+def table_masking_sign(r):
+    out = ["| subset | phase | runs with observed masking defined | observed masking > 0 (prediction 1: > 0 in all) | "
+           "median observed | median predicted |", "|---|---|---|---|---|---|"]
+    ng = r[r.strategy != "guard"]
+    for det in ("ae", "iforest", "all"):
+        g = ng if det == "all" else ng[ng.detector == det]
+        for ph, oc, pc in (("slow", "masking_score_slow", "p1_masking_slow"), ("final", "masking_score", "p1_masking_final")):
+            ok = g[oc].notna() & g[pc].notna()
+            pos_pred = int((g.loc[ok, pc] > 0).sum())
+            pos = int((g.loc[ok, oc] > 0).sum())
+            out.append(f"| {det} | {ph} | {int(ok.sum())} | {pos} (pred > 0: {pos_pred}) | "
+                       f"{f3(g.loc[ok, oc].median(), 2)} | {f3(g.loc[ok, pc].median(), 2)} |")
+    return "\n".join(out)
+
+
+def table_frozen(obs):
+    out = ["| bearing | detector | slow missed | final missed | final delay (median, cycles) | FA/1000 ref (mean) | "
+           "alarm rate slow (mean) | AUROC ref vs final (mean) |", "|---|---|---|---|---|---|---|---|"]
+    for (b, det), g in obs[obs.strategy == "frozen"].groupby(["bearing", "detector"], sort=False):
+        out.append(f"| {b} | {det} | {int(g.obs_missed_slow.sum())}/5 | {int(g.obs_missed_final.sum())}/5 | "
+                   f"{f3(g.detection_delay.median(), 1)} | {g.false_alarms_per_1000_ref.mean():.0f} | "
+                   f"{g.alarm_rate_slow.mean():.2f} | {g.auroc.mean():.2f} |")
+    return "\n".join(out)
+
+
+def table_observed(obs):
+    out = ["| bearing | detector | strategy | missed slow | missed final | final delay (median) | FA/1000 ref | "
+           "alarm rate slow | AUROC | masking slow / final (median) |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for (b, det, st), g in obs.groupby(["bearing", "detector", "strategy"], sort=False):
+        ms = "n/a" if st == "guard" else ("0 / 0" if st == "frozen" else
+                                          f"{f3(g.masking_score_slow.median(), 2)} / {f3(g.masking_score.median(), 2)}")
+        out.append(f"| {b} | {det} | {st} | {int(g.obs_missed_slow.sum())}/5 | {int(g.obs_missed_final.sum())}/5 | "
+                   f"{f3(g.detection_delay.median(), 1)} | {g.false_alarms_per_1000_ref.mean():.0f} | "
+                   f"{g.alarm_rate_slow.mean():.2f} | {g.auroc.mean():.2f} | {ms} |")
+    return "\n".join(out)
+
+
+def make_figure(obs, r, gr, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig = plt.figure(figsize=(13, 9))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.35, 1])
+    ax = fig.add_subplot(gs[0, :])
+    labels = [f"{x.bearing} {x.detector} {x.strategy}" for _, x in gr.iterrows()]
+    M = np.vstack([gr.obs_s / gr.n, gr.obs_f / gr.n])
+    ax.imshow(M, aspect="auto", cmap="Reds", vmin=0, vmax=1)
+    for j, (_, x) in enumerate(gr.iterrows()):
+        for i, ph in enumerate(("s", "f")):
+            t1 = "1" if x[f"p1G_{ph}"] == x[f"obsG_{ph}"] else "1✗"
+            t2 = "2" if x[f"p2_{ph}"] == x[f"obsG_{ph}"] else "2✗"
+            ax.text(j, i, f"{int(x[f'obs_{ph}'])}\n{t1}\n{t2}", ha="center", va="center", fontsize=6.5)
+    ax.set_yticks([0, 1], ["slow phase", "final phase"])
+    ax.set_xticks(range(len(labels)), labels, rotation=90, fontsize=7)
+    ax.set_title("(a) Observed seeds missed (of 5; colour = fraction). '1✗' / '2✗': group call of prediction 1 / 2 wrong",
+                 fontsize=9)
+    ax = fig.add_subplot(gs[1, 0])
+    items = []
+    for nm, pc in (("1 replay", "p1_missed"), ("2 stress test", "p2_missed"), ("copy frozen", "fz_missed")):
+        for ph in ("slow", "final"):
+            h = ((r[f"{pc}_{ph}"] > .5) == (r[f"obs_missed_{ph}"] > .5)).mean()
+            items.append((f"{nm}\n{ph}", h))
+    ax.bar(range(len(items)), [h for _, h in items], color=["C0", "C0", "C1", "C1", "C7", "C7"])
+    ax.set_xticks(range(len(items)), [n for n, _ in items], fontsize=7)
+    ax.set_ylim(0, 1)
+    ax.set_ylabel("run-level hit rate (adaptive runs)")
+    ax.set_title("(b) Hit rate per prediction and phase", fontsize=9)
+    ax = fig.add_subplot(gs[1, 1])
+    b = "S2B1"
+    p = phase_info(b)
+    for st, c in (("frozen", "k"), ("finetune", "C3"), ("finetune_recal", "C2"), ("adabn", "C0")):
+        s = pd.read_csv(real_dir(b) / csv_name("ae", st, 0)).score.to_numpy()
+        ax.plot(s, lw=0.7, color=c, label=st)
+    ax.axvline(p["n_ref"], color="g", ls="--", lw=0.8)
+    ax.axvline(p["n_ref"] + p["n_slow"], color="m", ls="--", lw=0.8)
+    ax.set_yscale("log")
+    ax.set_xlabel("stream cycle (one 10-min snapshot)")
+    ax.set_ylabel("AE score")
+    ax.legend(fontsize=7)
+    ax.set_title("(c) S2B1, AE, seed 0: scores (dashed: slow-phase and final-phase start)", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(path, dpi=300)
+
+
+def cmd_score(a):
+    obs, r = scoring()
+    obs.to_csv(MET / "bearing_per_run.csv", index=False)
+    gr = group_frame(r)
+    gr.to_csv(MET / "bearing_scored_groups.csv", index=False)
+    dis, ndis = table_disagreements(r)
+    blocks = ["## Hit rates\n" + table_hits(r, gr),
+              "## Per bearing\n" + table_per_bearing(r),
+              "## Frozen\n" + table_frozen(obs),
+              "## Observed\n" + table_observed(obs),
+              "## Groups\n" + table_groups(gr),
+              f"## Disagreements ({ndis} run-phase disagreements in total)\n" + dis,
+              "## Masking sign\n" + table_masking_sign(r)]
+    txt = "\n\n".join(blocks)
+    print(txt)
+    if not a.no_figure:
+        make_figure(obs, r, gr, NOTES / "bearing_results.png")
+    return txt
+
+
+def cmd_results_check(a):
+    a.no_figure = True
+    txt = cmd_score(a)
+    note = (NOTES / "bearing_results.md").read_text(encoding="utf-8")
+    bad = [ln for ln in txt.splitlines() if ln.startswith("|") and ln not in note]
+    print(f"\nresults-check: {len(bad)} table lines not found in notes/bearing_results.md")
+    for ln in bad[:30]:
+        print("  ", ln)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("speeds", "frozen", "probe", "predict", "adaptive", "check"):
+    for name in ("speeds", "frozen", "probe", "predict", "adaptive", "check", "score", "results-check"):
         p = sp.add_parser(name)
         p.add_argument("--bearings", nargs="+", default=BEARINGS)
         p.add_argument("--dets", nargs="+", default=DETS)
         p.add_argument("--threads", type=int, default=2)
         p.add_argument("--go", action="store_true")
+        p.add_argument("--no-figure", action="store_true")
     a = ap.parse_args(argv)
     {"speeds": cmd_speeds, "frozen": cmd_frozen, "probe": cmd_probe, "predict": cmd_predict,
-     "adaptive": cmd_adaptive, "check": cmd_check}[a.cmd](a)
+     "adaptive": cmd_adaptive, "check": cmd_check, "score": cmd_score,
+     "results-check": cmd_results_check}[a.cmd](a)
 
 
 if __name__ == "__main__":
