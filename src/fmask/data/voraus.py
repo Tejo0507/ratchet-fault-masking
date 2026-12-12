@@ -99,6 +99,31 @@ def inject_ramp(cycles: Sequence[Cycle], channels: Sequence[int] | None, slope: 
     return out
 
 
+def inject_friction_ramp(cycles: Sequence[Cycle], channel_names: Sequence[str], slope: float, onset: int,
+                         ref_std: np.ndarray, joints: Sequence[int] = (1, 2, 3, 4, 5, 6),
+                         eps: float = 0.02, label_onset: bool = True) -> list[Cycle]:
+    names = list(channel_names)
+    pairs = []
+    for j in joints:
+        v = names.index(f"target_velocity_{j}")
+        for g in ("motor_torque", "motor_iq"):
+            pairs.append((names.index(f"{g}_{j}"), v))
+    out = []
+    for c in cycles:
+        c = c.copy()
+        k = c.order - onset
+        if k >= 0:
+            x = c.signals.copy()
+            for ch, v in pairs:
+                x[:, ch] += np.float32(slope * k) * ref_std[ch] * np.tanh(x[:, v] / eps).astype(np.float32)
+            c.signals = x
+            c.meta["drift"] = float(slope * k)
+            if label_onset:
+                c.label = 1
+        out.append(c)
+    return out
+
+
 def _warp(x: np.ndarray, factor: float) -> np.ndarray:
     from .common import resample_array
     return resample_array(x, max(8, int(round(x.shape[0] * factor))))

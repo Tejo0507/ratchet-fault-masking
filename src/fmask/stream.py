@@ -29,14 +29,18 @@ def load_dataset(name: str, **kw) -> StreamData:
 
 def prepare(data: StreamData, ramp_slope: float = 0.0, ramp_onset: int = 0,
             ramp_channels=None, task_segment: int = 0, n_tasks: int = 3,
-            task_seed: int = 1234, offset_std: float = 1.0, speed_range: float = 0.2) -> StreamData:
+            task_seed: int = 1234, offset_std: float = 1.0, speed_range: float = 0.2,
+            ramp_shape: str = "offset") -> StreamData:
     from .data.voraus import channel_std, inject_ramp, simulate_task_changes
     stream = data.stream
     ref_std = channel_std(data.train)
     if task_segment > 0:
         stream = simulate_task_changes(stream, task_segment, n_tasks, data.effort_idx, ref_std,
                                        offset_std, speed_range, seed=task_seed)
-    if ramp_slope > 0:
+    if ramp_slope > 0 and ramp_shape == "friction":
+        from .data.voraus import inject_friction_ramp
+        stream = inject_friction_ramp(stream, data.channel_names, ramp_slope, ramp_onset, ref_std)
+    elif ramp_slope > 0:
         stream = inject_ramp(stream, ramp_channels if ramp_channels is not None else data.effort_idx,
                              ramp_slope, ramp_onset, ref_std)
     return data.with_stream(stream, ramp_slope=ramp_slope, ramp_onset=ramp_onset,

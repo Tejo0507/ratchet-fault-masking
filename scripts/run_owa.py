@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+from fmask.oneway import (JointSpec, OneWayMonitor, fit_nuisance_gains,
+                          robot_dissipation_indicators, robot_friction_indicators,
+                          robot_friction_indicators_fixed)
+
+FIXED = True
+INDICATOR = "dissipation"
+
+CSV = REPO / "results" / "csv"
+CACHE = REPO / "results" / "cache_owa"
+MODES = ["oneway", "frozen", "symmetric", "cusum"]
+F1 = ["1050", "1051", "1052", "1053", "1100", "1101", "1102", "1103"]
+
+
+def me_ad_specs(names):
+    return [JointSpec(effort=names.index(f"tau{j}_torque"), vel=names.index(f"dq{j}_velocity"),
+                      acc=names.index(f"ddq{j}_acceleration"), nuisance=[names.index(f"tau_mat{j}_model")])
+            for j in range(1, 7)]
+
+
+def load_me_ad_f1():
+    from fmask.data import me_ad
+    d = me_ad.load_split(labels="dataset_mid", ops=F1, n_stream_healthy=25, order="counter", channels="all")
+    specs = me_ad_specs(d.channel_names)
+    return d, specs, "E1f1_owa", REPO / "results/csv/E1f1_mid/labels.csv"
+
+
+def load_nist():
+    from fmask.data import nist
+    d = nist.load_split(train_condition=0, window=125, calib_stride=25)
+    n = d.channel_names
+    specs = [JointSpec(effort=n.index(f"ACTUAL_JOINT_CURRENT_J{j}"), vel=n.index(f"ACTUAL_JOINT_VELOCITIES_J{j}"),
+                       acc=n.index(f"TARGET_JOINT_ACCELERATIONS_J{j}"),
+                       nuisance=[n.index(f"TARGET_JOINT_CURRENT_J{j}")]) for j in range(1, 7)]
+    return d, specs, "E3_owa_nist", REPO / "results/csv/E3_nist/labels.csv"
+
+
+DATASETS = {"me_ad_f1": load_me_ad_f1, "nist": load_nist}
+
+
+def indicators(name, loader):
+    CACHE.mkdir(parents=True, exist_ok=True)
+    p = CACHE / f"{name}_{INDICATOR}{'' if FIXED else '_refit'}.npz"
+    d, specs, exp, labels_src = loader()
+    if p.exists():
+        z = np.load(p)
+        return d, exp, labels_src, z["h_fit"], z["t_fit"], z["h_str"], z["t_str"], z["cid"]
+    fit = list(d.train) + list(d.calib)
+    if INDICATOR == "dissipation":
+        gains = fit_nuisance_gains(d.train, specs)
+        h_fit = robot_dissipation_indicators(fit, specs, gains)
+        h_str = robot_dissipation_indicators(d.stream, specs, gains)
+    elif FIXED:
+        gains = fit_nuisance_gains(d.train, specs)
+        h_fit = robot_friction_indicators_fixed(fit, specs, gains)
+        h_str = robot_friction_indicators_fixed(d.stream, specs, gains)
+    else:
+        h_fit = robot_friction_indicators(fit, specs)
+        h_str = robot_friction_indicators(d.stream, specs)
+    sign = np.sign(np.nanmean(h_fit, 0))
+    sign[sign == 0] = 1
+    h_fit, h_str = h_fit * sign, h_str * sign
+    t_fit = np.array([c.task_id for c in fit])
+    t_str = np.array([c.task_id for c in d.stream])
+    cid = np.array([c.cycle_id for c in d.stream])
+    np.savez(p, h_fit=h_fit, t_fit=t_fit, h_str=h_str, t_str=t_str, cid=cid, sign=sign)
+    return d, exp, labels_src, h_fit, t_fit, h_str, t_str, cid
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dataset", required=True, choices=list(DATASETS))
+    ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2, 3, 4])
+    ap.add_argument("--modes", nargs="*", default=MODES)
+    ap.add_argument("--pool-tasks", action="store_true", help="ignore task ids (one reference)")
+    a = ap.parse_args()
+    d, exp, labels_src, h_fit, t_fit, h_str, t_str, cid = indicators(a.dataset, DATASETS[a.dataset])
+    if a.pool_tasks:
+        t_fit, t_str, exp = np.zeros_like(t_fit), np.zeros_like(t_str), exp + "_pooled"
+    out = CSV / exp
+    out.mkdir(parents=True, exist_ok=True)
+    if labels_src is not None and Path(labels_src).exists():
+        shutil.copy(labels_src, out / "labels.csv")
+    for mode in a.modes:
+        for seed in a.seeds:
+            mon = OneWayMonitor(mode=mode, seed=seed).fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
+            s, al = mon.run(h_str, t_str)
+            pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
+                          "cycle_id": cid, "task_id": t_str, "score": s, "alarm": al}
+                         ).to_csv(out / f"owa__phys__{mode}__seed{seed}.csv", index=False)
+            print(f"{exp} {mode} seed{seed}: thr {mon.threshold:.2f}, alarms {al.sum()}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
