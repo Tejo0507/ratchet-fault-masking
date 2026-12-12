@@ -107,13 +107,76 @@ def worker(url: str, members: list[str], outdir: Path, log, lock, stats) -> None
                         log.flush()
 
 
+def proc_job(jobs: list[tuple[str, str]], outdir: str, logpath: str, threads: int) -> tuple[int, int]:
+    outdir_p = Path(outdir)
+    log = open(logpath, "a", encoding="utf-8")
+    lock = threading.Lock()
+    stats = {"n": 0, "bytes": 0}
+    by_url: dict[str, list[str]] = {}
+    for url, name in jobs:
+        by_url.setdefault(url, []).append(name)
+    tasks = []
+    for url, names in by_url.items():
+        for i in range(threads):
+            if names[i::threads]:
+                tasks.append((url, names[i::threads]))
+    with ThreadPoolExecutor(threads) as ex:
+        for fu in as_completed([ex.submit(worker, u, c, outdir_p, log, lock, stats) for u, c in tasks]):
+            fu.result()
+    log.close()
+    return stats["n"], stats["bytes"]
+
+
+def main_parallel(args) -> None:
+    from concurrent.futures import ProcessPoolExecutor
+    from remotezip import RemoteZip
+
+    root = data_root()
+    outdir = root / "extracted"
+    outdir.mkdir(parents=True, exist_ok=True)
+    files = list_files()
+    if args.months:
+        files = [f for f in files if f["name"][:-4] in args.months]
+    logpath = root / "extract_log.txt"
+    man, todo = [], []
+    for f in files:
+        with RemoteZip(f["download_url"]) as z:
+            names = sorted(i.filename for i in z.infolist() if i.filename.endswith(".mat"))
+        man += [(f["name"], n) for n in names]
+        todo += [(f["download_url"], n) for n in names[args.offset:: args.stride]
+                 if not (outdir / (Path(n).stem + ".npz")).exists()]
+    with open(logpath, "a", encoding="utf-8") as log:
+        log.write(f"{time.ctime()} parallel run: {len(todo)} files to do, "
+                  f"{args.procs} procs x {args.workers} threads\n")
+    t0 = time.time()
+    shares = [todo[i:: args.procs] for i in range(args.procs)]
+    n = b = 0
+    with ProcessPoolExecutor(args.procs) as ex:
+        futs = [ex.submit(proc_job, s, str(outdir), str(logpath), args.workers) for s in shares if s]
+        for fu in as_completed(futs):
+            dn, db = fu.result()
+            n, b = n + dn, b + db
+    dt = time.time() - t0
+    with open(root / "manifest.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["zip", "member"])
+        w.writerows(man)
+    with open(logpath, "a", encoding="utf-8") as log:
+        log.write(f"{time.ctime()} ALL DONE (parallel): {n} files, {b / 1e9:.1f} GB, "
+                  f"{b / 1e6 / max(dt, 1):.1f} MB/s\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--months", nargs="*", default=None)
     ap.add_argument("--stride", type=int, default=1, help="take every k-th file (coarse first pass)")
     ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--procs", type=int, default=0,
+                    help="processes for a global work list (0 = legacy per-month threads)")
     args = ap.parse_args()
+    if args.procs > 0:
+        return main_parallel(args)
     from remotezip import RemoteZip
 
     root = data_root()

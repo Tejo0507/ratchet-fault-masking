@@ -28,8 +28,12 @@ def main():
     ap.add_argument("--out", default="E2F_ramp")
     ap.add_argument("--shape", default="friction")
     ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])
+    ap.add_argument("--horizon", type=int, default=None, help="cycles after onset (E2L-style long stream)")
+    ap.add_argument("--slopes", type=float, nargs="+", default=run_e2.SLOPES)
+    ap.add_argument("--conditions", nargs="+", default=list(run_e2.CONDITIONS))
     a = ap.parse_args()
     run_e2.SHAPE = a.shape
+    run_e2.HORIZON = a.horizon
     root = REPO / "results" / "csv" / a.out
     base = load_dataset("voraus")
     sp = specs(base.channel_names)
@@ -40,10 +44,10 @@ def main():
     sign[sign == 0] = 1
     h_fit = h_fit * sign
     t_fit = np.array([c.task_id for c in fit])
-    for cond in run_e2.CONDITIONS:
-        for slope in run_e2.SLOPES:
+    for cond in a.conditions:
+        for slope in a.slopes:
             name = run_e2.set_name(cond, slope)
-            data = run_e2.make_stream(base, cond, slope)
+            data = run_e2.make_stream(base, cond, slope, horizon=a.horizon)
             d = root / name
             d.mkdir(parents=True, exist_ok=True)
             if not (d / "labels.csv").exists():
