@@ -12,6 +12,7 @@ STRATEGIES = {
     "m2n2": (True, True),
     "m2n2_static": (True, False),
     "m2n2_notrend": (False, True),
+    "frozen": (False, False),
 }
 
 
