@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(REPO / "scripts"))
+import run_e2
+from fmask.oneway import JointSpec, OneWayMonitor, fit_nuisance_gains, robot_dissipation_indicators
+from fmask.stream import load_dataset
+
+MODES = ["oneway", "frozen", "symmetric", "cusum"]
+
+
+def specs(names):
+    return [JointSpec(effort=names.index(f"motor_torque_{j}"), vel=names.index(f"target_velocity_{j}"),
+                      acc=names.index(f"target_acceleration_{j}"),
+                      nuisance=[names.index(f"torque_sensor_a_{j}")]) for j in range(1, 7)]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="E2F_ramp")
+    ap.add_argument("--shape", default="friction")
+    ap.add_argument("--seeds", type=int, nargs="*", default=[0, 1, 2])
+    a = ap.parse_args()
+    run_e2.SHAPE = a.shape
+    root = REPO / "results" / "csv" / a.out
+    base = load_dataset("voraus")
+    sp = specs(base.channel_names)
+    gains = fit_nuisance_gains(base.train, sp)
+    fit = list(base.train) + list(base.calib)
+    h_fit = robot_dissipation_indicators(fit, sp, gains)
+    sign = np.sign(np.nanmean(h_fit, 0))
+    sign[sign == 0] = 1
+    h_fit = h_fit * sign
+    t_fit = np.array([c.task_id for c in fit])
+    for cond in run_e2.CONDITIONS:
+        for slope in run_e2.SLOPES:
+            name = run_e2.set_name(cond, slope)
+            data = run_e2.make_stream(base, cond, slope)
+            d = root / name
+            d.mkdir(parents=True, exist_ok=True)
+            if not (d / "labels.csv").exists():
+                run_e2.write_labels(data, d, slope)
+            h = robot_dissipation_indicators(data.stream, sp, gains) * sign
+            t = np.array([c.task_id for c in data.stream])
+            cid = np.array([c.cycle_id for c in data.stream])
+            for mode in MODES:
+                for seed in a.seeds:
+                    mon = OneWayMonitor(mode=mode, seed=seed).fit(h_fit, t_fit, len(h), t)
+                    s, al = mon.run(h, t)
+                    pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
+                                  "cycle_id": cid, "task_id": t, "score": s, "alarm": al}
+                                 ).to_csv(d / f"owa__phys__{mode}__seed{seed}.csv", index=False)
+            print(name, "done", flush=True)
+
+
+if __name__ == "__main__":
+    main()
