@@ -1,0 +1,210 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Sequence
+
+import numpy as np
+
+EPS_V = 0.02
+
+
+@dataclass
+class JointSpec:
+    effort: int
+    vel: int
+    acc: int | None = None
+    nuisance: Sequence[int] = ()
+
+
+def robot_friction_indicators(cycles, joints: Sequence[JointSpec], eps: float | Sequence[float] = EPS_V,
+                              scale_vel: bool = True) -> np.ndarray:
+    J = len(joints)
+    epsv = np.broadcast_to(np.asarray(eps, float), (J,))
+    out = np.full((len(cycles), 2 * J), np.nan)
+    for i, c in enumerate(cycles):
+        x = np.asarray(c.signals, float)
+        for k, js in enumerate(joints):
+            v = x[:, js.vel]
+            vs = np.std(v) if scale_vel else 1.0
+            cols = [np.tanh(v / max(epsv[k], 1e-9)), v / (vs + 1e-12), np.ones_like(v)]
+            if js.acc is not None:
+                cols.append(x[:, js.acc])
+            cols += [x[:, n] for n in js.nuisance]
+            A = np.column_stack(cols)
+            y = x[:, js.effort]
+            if np.std(v) < 1e-9:
+                continue
+            coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+            out[i, 2 * k] = coef[0]
+            out[i, 2 * k + 1] = coef[1] / (vs + 1e-12) if scale_vel else coef[1]
+    return out
+
+
+def fit_nuisance_gains(cycles, joints: Sequence[JointSpec], eps: float = EPS_V) -> list[np.ndarray]:
+    gains = []
+    for js in joints:
+        A_all, y_all = [], []
+        for c in cycles:
+            x = np.asarray(c.signals, float)
+            v = x[:, js.vel]
+            cols = [np.tanh(v / eps), v, np.ones_like(v)]
+            nz = ([x[:, js.acc]] if js.acc is not None else []) + [x[:, n] for n in js.nuisance]
+            A_all.append(np.column_stack(cols + nz))
+            y_all.append(x[:, js.effort])
+        A, y = np.concatenate(A_all), np.concatenate(y_all)
+        coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+        gains.append(coef[3:])
+    return gains
+
+
+def robot_friction_indicators_fixed(cycles, joints: Sequence[JointSpec], gains: list[np.ndarray],
+                                    eps: float = EPS_V) -> np.ndarray:
+    J = len(joints)
+    out = np.full((len(cycles), 2 * J), np.nan)
+    for i, c in enumerate(cycles):
+        x = np.asarray(c.signals, float)
+        for k, js in enumerate(joints):
+            v = x[:, js.vel]
+            if np.std(v) < 1e-9:
+                continue
+            nz = ([x[:, js.acc]] if js.acc is not None else []) + [x[:, n] for n in js.nuisance]
+            r = x[:, js.effort] - (np.column_stack(nz) @ gains[k] if nz else 0.0)
+            A = np.column_stack([np.tanh(v / eps), v, np.ones_like(v)])
+            coef, *_ = np.linalg.lstsq(A, r, rcond=None)
+            out[i, 2 * k], out[i, 2 * k + 1] = coef[0], coef[1]
+    return out
+
+
+def robot_dissipation_indicators(cycles, joints: Sequence[JointSpec], gains: list[np.ndarray]) -> np.ndarray:
+    out = np.full((len(cycles), len(joints)), np.nan)
+    for i, c in enumerate(cycles):
+        x = np.asarray(c.signals, float)
+        for k, js in enumerate(joints):
+            v = x[:, js.vel]
+            if np.std(v) < 1e-9:
+                continue
+            nz = ([x[:, js.acc]] if js.acc is not None else []) + [x[:, n] for n in js.nuisance]
+            r = x[:, js.effort] - (np.column_stack(nz) @ gains[k] if nz else 0.0)
+            r = r - r.mean()
+            out[i, k] = float(np.mean(r * (v - v.mean())))
+    return out
+
+
+def sign_orient(h: np.ndarray, effort_sign: np.ndarray) -> np.ndarray:
+    return h * effort_sign[None, :]
+
+
+@dataclass
+class OneWayMonitor:
+    mode: str = "oneway"
+    span: int = 25
+    sym_span: int = 100
+    beta: float = 0.05
+    n_boot: int = 200
+    block: int = 10
+    cusum_k: float = 0.5
+    rearm: bool = True
+    seed: int = 0
+    mu: dict = field(default_factory=dict)
+    sd: dict = field(default_factory=dict)
+    threshold: float = np.nan
+
+    def fit(self, h_cal: np.ndarray, task_cal: np.ndarray, horizon: int, task_stream: np.ndarray | None = None):
+        h_cal = np.asarray(h_cal, float)
+        task_cal = np.asarray(task_cal)
+        self.cols = np.where(np.isfinite(h_cal).mean(0) > 0.5)[0]
+        for t in np.unique(task_cal):
+            m = task_cal == t
+            self.mu[t] = np.nanmean(h_cal[m][:, self.cols], 0)
+            self.sd[t] = np.nanstd(h_cal[m][:, self.cols], 0) + 1e-9
+        rng = np.random.default_rng(self.seed)
+        sched = np.asarray(task_stream) if task_stream is not None else np.resize(task_cal, horizon)
+        sched = sched[:horizon]
+        pools = {t: self._z(h_cal[task_cal == t], t) for t in np.unique(task_cal)}
+        maxima = np.empty(self.n_boot)
+        for b in range(self.n_boot):
+            z = np.empty((len(sched), len(self.cols)))
+            for t in np.unique(sched):
+                idx = np.where(sched == t)[0]
+                pool = pools.get(t, pools[next(iter(pools))])
+                z[idx] = self._block_sample(pool, len(idx), rng)
+            s, _ = self._run_z(z, sched, threshold=np.inf)
+            maxima[b] = np.nanmax(s)
+        self.threshold = float(np.quantile(maxima, 1 - self.beta))
+        return self
+
+    def _block_sample(self, pool, n, rng):
+        L = len(pool)
+        if L == 0:
+            return np.zeros((n, pool.shape[1]))
+        out = []
+        while sum(len(o) for o in out) < n:
+            s = rng.integers(0, max(1, L - self.block + 1))
+            out.append(pool[s:s + self.block])
+        return np.concatenate(out)[:n]
+
+    def _z(self, h, t):
+        mu = self.mu.get(t, self.mu[next(iter(self.mu))])
+        sd = self.sd.get(t, self.sd[next(iter(self.sd))])
+        return (np.asarray(h, float)[:, self.cols] - mu) / sd
+
+    def run(self, h: np.ndarray, task: np.ndarray):
+        task = np.asarray(task)
+        z = np.empty((len(h), len(self.cols)))
+        for t in np.unique(task):
+            m = task == t
+            z[m] = self._z(h[m], t)
+        return self._run_z(z, task, self.threshold)
+
+    def _run_z(self, z, task, threshold):
+        a = 2.0 / (self.span + 1.0)
+        asym = 2.0 / (self.sym_span + 1.0)
+        sm_sd = np.sqrt(a / (2 - a))
+        n, m = z.shape
+        state = {}
+        score = np.zeros(n)
+        alarm = np.zeros(n, int)
+        for i in range(n):
+            t = task[i]
+            zi = np.nan_to_num(z[i], nan=0.0)
+            st = state.get(t)
+            if st is None:
+                known = t in self.mu
+                st = {"sm": np.zeros(m) if known else zi.copy(), "ref": np.zeros(m), "cus": np.zeros(m),
+                      "sym": np.zeros(m), "n": 0, "burn": 0 if known else self.span}
+                state[t] = st
+            st["sm"] = (1 - a) * st["sm"] + a * zi
+            st["n"] += 1
+            if st["burn"] > 0:
+                st["burn"] -= 1
+                st["ref"] = st["sm"].copy()
+                st["sym"] = st["sm"].copy()
+                st["base"] = st["sm"].copy()
+                st["cus"][:] = 0.0
+                st["zoff"] = st["sm"].copy()
+                continue
+            if "zoff" in st:
+                zi = zi - st["zoff"]
+            if self.mode == "cusum":
+                st["cus"] = np.maximum(0.0, st["cus"] + zi - self.cusum_k)
+                s = float(np.max(st["cus"]))
+            else:
+                if self.mode == "frozen":
+                    st["ref"] = st.get("base", np.zeros(m))
+                elif self.mode == "oneway":
+                    st["ref"] = np.minimum(st["ref"], st["sm"])
+                elif self.mode == "symmetric":
+                    st["sym"] = (1 - asym) * st["sym"] + asym * st["sm"]
+                    st["ref"] = st["sym"]
+                s = float(np.max((st["sm"] - st["ref"]) / sm_sd))
+            score[i] = s
+            if s > threshold:
+                alarm[i] = 1
+                if self.rearm:
+                    if self.mode == "cusum":
+                        st["cus"][:] = 0.0
+                    else:
+                        st["ref"] = st["sm"].copy()
+                        st["sym"] = st["sm"].copy()
+                        st["base"] = st["sm"].copy()
+        return score, alarm
