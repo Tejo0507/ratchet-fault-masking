@@ -41,6 +41,11 @@ So the paper must **not** claim to discover or name masking. It is an **empirica
 - [ ] Do not call MVT-Flow or MOMENT "TTA methods". They are a static flow model and a foundation model, which we also run with self-updating.
 - [ ] Do not present guard_v2 as a new detector. It is an application of conformal Shiryaev-Roberts / CUSUM (Vovk et al. 2021). Bhattacharyya & Ramdas (2026) argue that fixed-bet e-detectors are slow; check this preprint before citing it.
 - [ ] **Do not claim "recalibration makes masking worse" in general.** It holds on voraus ramps, where the recal variants miss up to faster ramps (s* 0.0022 against 0.0013 for finetune, 0.0043 against 0.0027 for adabn, 212-cycle stream). It is **reversed** on ME-AD, where finetune misses 5/5 and finetune_recal catches 5/5, through a score-scale effect the model leaves out. State both.
+- [ ] **Cross-dataset score suppression (`score_suppression.md`): report the shift-corrected Dc, not the raw D.**
+  - Raw D > 0 in 155/160 slow groups, but on ME-AD most of the raw gap is a level offset that is also there on healthy data.
+  - Dc (the slow phase) is about 0.3 z on ME-AD, against 4.1 on voraus and 1.3 on the bearings.
+  - On NIST benign condition changes D is 46.9, so suppression means "change absorbed", not "wear hidden".
+  - Frame it as the core trade-off: an adaptive detector cannot tell a benign change from slow wear, which is exactly why it cuts false alarms and why it hides wear.
 - [ ] **Do not claim the boundary model was validated on real wear.** It failed the pre-registered bearing test (`bearing_results.md`); report it, with the reason (abrupt end of real wear, heavy-tailed scores, and recal behaviour on healthy data not carrying over).
 - [ ] **Do not call the 0.80 cut a verified wear-onset time.** Describe it as the late-campaign period with a slow torque rise (`torque_labels.md`).
 - [ ] **The boundary predicts missing, not masking.** On long streams the fixed-threshold variants "detect" only through chance healthy alarms, while their masking score is 0.99-1.00 (`masking_boundary.md`, limit 6). The paper must say this plainly.
