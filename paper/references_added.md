@@ -42,7 +42,8 @@ verified via https://api.crossref.org/works?query.bibliographic=Vovk+Gammerman+S
 
 ## Not verified (do not cite as written until checked)
 
-- **Kendall, M.G. (1975), Rank correlation methods, 4th edn, Charles Griffin, London.** Open Library (https://openlibrary.org/isbn/0852641990.json) confirms author, title, Griffin/Edward Arnold publishers and a 4th (revised) edition with ISBN 0852641990, but dates that record 1976 (Hodder Arnold), and other 4th-edition records 1970. The year 1975 could not be confirmed in a catalogue (Google Books and Library of Congress queries returned nothing usable). Check the title page of the copy you cite. No DOI exists for the book.
+- **USED INSTEAD: Kendall, M.G. (1938)** A new measure of rank correlation. *Biometrika*, 30(1-2), pp. 81-93. https://doi.org/10.1093/biomet/30.1-2.81 (verified via https://api.crossref.org/works/10.1093/biomet/30.1-2.81 on 12 Dec 2026).
+- (Not used, year unconfirmed) **Kendall, M.G. (1975), Rank correlation methods, 4th edn, Charles Griffin, London.** Open Library (https://openlibrary.org/isbn/0852641990.json) confirms author, title, Griffin/Edward Arnold publishers and a 4th (revised) edition with ISBN 0852641990, but dates that record 1976 (Hodder Arnold), and other 4th-edition records 1970. The year 1975 could not be confirmed in a catalogue (Google Books and Library of Congress queries returned nothing usable). Check the title page of the copy you cite. No DOI exists for the book.
 - **Kingma and Welling at ICLR 2014.** Neither arXiv nor the OpenReview page (blocked by a bot check) confirmed the conference venue. Cited above as an arXiv preprint.
 
 ## Ward et al. (2026): are split-conformal thresholds discussed?

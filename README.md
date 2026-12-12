@@ -50,6 +50,60 @@ The datasets are public and are not stored here. Set `FMASK_DATA` to the folder 
 | voraus-AD | healthy data with added drifts of known speed | https://github.com/vorausrobotik/voraus-ad-dataset |
 | NIST UR5 degradation data | harmless condition changes, no fault | https://doi.org/10.18434/M31962 |
 
+## Reproducing the results
+
+All runs use seeds 0–4. Every runner is resumable: it skips finished jobs, so you can stop and restart it. `clear-locks` removes stale locks after a crash. Choose the device with `FMASK_DEVICE=cuda` or `FMASK_DEVICE=cpu`.
+
+**1. Build the ME-AD cache.** This needs about 4 GB. It reads the raw CSVs only; no pickle files are loaded.
+
+```
+python -c "from fmask.data.me_ad import build_cache; build_cache()"
+```
+
+The cache goes to `FMASK_MEAD_CACHE`, which defaults to `cache/me_ad` next to the data folder.
+
+**2. E1: real gearbox wear (ME-AD).**
+
+```
+python scripts/run_e1.py plan
+python scripts/run_e1.py run        # start once per worker; 2 workers fit a 6 GB GPU
+python scripts/run_e1.py metrics
+python scripts/run_e1.py report
+```
+
+Use `--streams f1` for the family-1 stream alone. Use `--strategies guard_v2 --out E1_guardv2` for the guard variant.
+
+**3. E2: drift speed (voraus-AD).**
+
+```
+python scripts/run_e2.py plan && python scripts/run_e2.py run && python scripts/run_e2.py metrics && python scripts/run_e2.py report
+```
+
+**4. E3: harmless condition changes (NIST UR5).**
+
+```
+python scripts/run_e3.py plan --set nist && python scripts/run_e3.py run --set nist && python scripts/run_e3.py metrics --set nist && python scripts/run_e3.py report --set nist
+```
+
+Repeat with `--set nist_notemp` to leave out the joint-temperature channels.
+
+**5. Figures and tables.**
+
+```
+python scripts/make_figures.py          # writes paper/figures and paper/tables
+python scripts/make_figures.py --check  # recomputes every number and compares it with the summaries
+```
+
+Approximate times on a laptop (Intel Core i5-13420H, RTX 4050 6 GB):
+
+| Experiment | Time |
+|---|---|
+| E1 | about 6 h on CPU, faster on GPU |
+| E2 | about 75 min on 4 CPU workers |
+| E3 | about 3 min on GPU |
+
+Results and their write-ups are in `notes/e1_results.md`, `notes/e2_results.md`, `notes/e3_results.md` and `notes/guard_v2_results.md`.
+
 ## Licence notes
 
 The CANDI adaptation in `methods/candi/` follows the original authors' non-commercial licence (see `methods/candi/LICENSE_CANDI`).

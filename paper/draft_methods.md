@@ -40,9 +40,9 @@ All detectors produce one score per cycle, higher meaning more anomalous.
 
 **Autoencoder (AE).** Each cycle is scaled with the training statistics and linearly resampled to $L = 256$ time steps. The network is a one-dimensional convolutional autoencoder. An input BatchNorm layer without affine parameters normalises each channel; the encoder has three blocks of convolution (kernel 5, stride 2), BatchNorm and ReLU with 32 hidden channels, followed by a $1\times1$ convolution to a 16-channel latent sequence of length $L/8$. The decoder mirrors this with upsampling and convolution instead of transposed convolution, so GPU runs are deterministic. The AE reconstructs the output of the input BatchNorm layer, and the score is the mean squared reconstruction error over channels and time. Because the score is computed after the input BatchNorm, re-estimating the BatchNorm statistics can absorb per-channel offset and scale changes. This is what makes AdaBN meaningful here, and it is also a route by which slow wear can be learned away. Training uses Adam with learning rate $10^{-3}$, batch size 32 and 40 epochs.
 
-**Variational autoencoder (VAE).** The VAE uses the same network with a mean and log-variance in the latent layer [REF NEEDED: VAE]. Its loss is the reconstruction error plus $\beta$ times the KL term, with $\beta = 10^{-3}$. Scores are decoded from the posterior mean, so scoring is deterministic.
+**Variational autoencoder (VAE).** The VAE uses the same network with a mean and log-variance in the latent layer (Kingma and Welling, 2013). Its loss is the reconstruction error plus $\beta$ times the KL term, with $\beta = 10^{-3}$. Scores are decoded from the posterior mean, so scoring is deterministic.
 
-**Isolation Forest (IF).** The Isolation Forest [REF NEEDED: Isolation Forest] works on five summary features per channel of the scaled cycle (mean, standard deviation, minimum, maximum and RMS), with 200 trees. The score is the negative of scikit-learn's `score_samples`. The Isolation Forest has no BatchNorm, so its only update is a refit of the forest on recent cycles; the scaler stays the training one.
+**Isolation Forest (IF).** The Isolation Forest (Liu, Ting and Zhou, 2008) works on five summary features per channel of the scaled cycle (mean, standard deviation, minimum, maximum and RMS), with 200 trees. The score is the negative of scikit-learn's `score_samples`. The Isolation Forest has no BatchNorm, so its only update is a refit of the forest on recent cycles; the scaler stays the training one.
 
 Hyperparameters were set once and not tuned on any test fault. The seed controls weight initialisation, minibatch order and the forest's randomness.
 
@@ -55,7 +55,7 @@ A strategy wraps a detector, is fitted on the training and calibration cycles, a
 - **AdaBN.** Every 10 cycles, all BatchNorm running statistics, including the input layer, are reset and re-estimated on the last 50 cycles; the weights do not change (Li et al., 2016).
 - **TAAD-style.** Following the idea of Sun et al. (2024), the AE (or VAE) gets an adapter that sees only the control channels (positions, velocities and accelerations, never torque or current) and adds a correction to the reconstruction. The adapter is two convolutions without bias terms, the second initialised at zero, trained jointly with the AE. Every 10 cycles, on the last 50 cycles, the strategy runs AdaBN and then trains only the adapter for 5 epochs (Adam, learning rate $10^{-3}$) with BatchNorm, encoder and decoder frozen. This is our re-implementation of the idea, not the authors' code.
 - **finetune_recal and AdaBN_recal.** The same updates as finetune and AdaBN, but after each update the threshold is re-estimated as the 99th percentile of the updated model's scores on the fixed held-out calibration cycles. Stream cycles are never used for the threshold. The scores are identical to those of the parent strategy; only the alarms differ.
-- **Split conformal.** The frozen detector with threshold equal to the $\lceil (n+1)(1-\alpha) \rceil$-th smallest of the $n$ calibration scores, $\alpha = 0.01$, held fixed (Ward et al., 2026).
+- **Split conformal.** The frozen detector with threshold equal to the $\lceil (n+1)(1-\alpha) \rceil$-th smallest of the $n$ calibration scores, $\alpha = 0.01$, held fixed. This is the split-conformal rule (Vovk, Gammerman and Shafer, 2022; Angelopoulos and Bates, 2023). Ward et al. (2026) set robot alarm limits in a similar way, from a fixed quantile of held-out healthy data.
 - **Adaptive conformal.** The same quantile rule, applied to a rolling window of the last $W = 100$ scores: calibration scores first, then stream scores as they arrive, excluding the current cycle. With $W = 100$ and $\alpha = 0.01$ the threshold is the largest of the last 100 scores. The threshold follows the score level, as in adaptive conformal methods (Gibbs and Candès, 2021), so a slow drift raises it too. Scores equal those of frozen.
 
 TAAD-style and AdaBN need BatchNorm, so they were not run with the Isolation Forest.
@@ -70,10 +70,10 @@ $$m_t = z_{A_{j(t)}}(x_t).$$
 **Per-task reference.** The next $K_b = 20$ monitored cycles of task $j$ are also a hold and give the reference $\beta_j = \operatorname{mean}(m)$ and $\sigma_j = \max(\operatorname{sd}(m), \sigma_0)$. The noise floor $\sigma_0$ comes from calibration data only: the calibration set is split in time into halves $C_1$ and $C_2$, a copy of $R$ is adapted on the last $K$ cycles of $C_1$, and $\sigma_0$ is the standard deviation of that copy's standardised scores on $C_2$, with a floor of 0.05. The standardised deviation is
 $$d_t = \frac{m_t - \beta_{j}}{\sigma_{j}}.$$
 
-**CUSUM.** A one-sided CUSUM [REF NEEDED: Page CUSUM] runs per task,
+**CUSUM.** A one-sided CUSUM (Page, 1954) runs per task,
 $$S_{j} \leftarrow \max\left(0,\; S_{j} + d_t - k\right), \qquad k = 0.5.$$
 
-**Mann-Kendall test.** The Mann-Kendall trend test [REF NEEDED: Mann-Kendall; pymannkendall] is applied to the last $W_{mk} = 50$ values of $d$ of task $j$, once at least 20 are available. It flags the task when the trend is increasing with $p < 0.01$.
+**Mann-Kendall test.** The Mann-Kendall trend test (Mann, 1945; Kendall, 1938), computed with pymannkendall (Hussain and Mahmud, 2019), is applied to the last $W_{mk} = 50$ values of $d$ of task $j$, once at least 20 are available. It flags the task when the trend is increasing with $p < 0.01$.
 
 **Alarm.** The guard alarms when both tests agree,
 $$a_t = \mathbb{1}\left[S_{j} > h\right] \cdot \mathbb{1}\left[\text{MK flag of } j\right], \qquad h = 10.$$
@@ -81,9 +81,9 @@ After an alarm, task $j$'s CUSUM is set to zero and its Mann-Kendall buffer is c
 
 **Ablations.** Five variants remove one part at a time: `guard_nocusum` (alarm on the Mann-Kendall flag alone), `guard_nomk` (alarm on $S_j > h$ alone), `guard_noreset` (one global reference $\beta$, $\sigma$ from the first $K_b$ monitored cycles of the stream, whatever their task), `guard_noupdate` (no adaptation, so every anchor is $R$) and `guard_gap`. The gap variant monitors $m_t = z_R(x_t) - z_{U_j}(x_t)$, the gap between the original detector and a per-task updating copy. This gap grows only when $U$ re-adapts to more worn data, so it cannot see wear that builds up within one task segment or in a stream without task changes.
 
-**guard_v2.** The variant `guard_v2` keeps the same anchors and signal $m_t$ but replaces the per-task CUSUM and Mann-Kendall tests with one pooled detector built on conformal p-values. For each task, the first $K_b = 20$ monitored anchor scores form a fixed "bag" $B_j$ (a burn-in hold). Each later cycle gets the conservative conformal p-value [REF NEEDED: conformal p-values]
+**guard_v2.** The variant `guard_v2` keeps the same anchors and signal $m_t$ but replaces the per-task CUSUM and Mann-Kendall tests with one pooled detector built on conformal p-values. For each task, the first $K_b = 20$ monitored anchor scores form a fixed "bag" $B_j$ (a burn-in hold). Each later cycle gets the conservative conformal p-value (Vovk, Gammerman and Shafer, 2022; Angelopoulos and Bates, 2023)
 $$p_t = \frac{\left|\{\, i \in B_{j} \cup \{t\} : m_i \ge m_t \,\}\right|}{|B_{j}| + 1},$$
-so $p_t \ge 1/21$. The p-values of all tasks feed a single Shiryaev-Roberts e-detector [REF NEEDED: Shiryaev-Roberts / e-detectors] in stream order,
+so $p_t \ge 1/21$. The p-values of all tasks feed a single Shiryaev-Roberts e-detector (Shiryaev, 1963; Roberts, 1966; Shin, Ramdas and Rinaldo, 2023) in stream order,
 $$R_t = (R_{t-1} + 1)\,\bigl(1 + \lambda\,(1 - 2p_t)\bigr), \qquad \lambda = 1,$$
 which alarms when $R_t \ge c = 10^5$ and then resets $R_t$ to 0. The score is $\log_{10}(1 + R_t)$. Pooling is meant to use the fact that wear affects every task at once. Under exchangeable healthy scores with independent p-values, the average run length to a false alarm would be at least $c$. The fixed bag makes the p-values dependent, so this bound is only approximate.
 
@@ -118,7 +118,7 @@ The pooled metrics on all16 standardise and threshold all 16 ops together. As a 
 
 **Statistics.** Every combination was run with seeds 0-4. Thresholds based on percentiles use the 99th percentile of the calibration scores ($\alpha = 0.01$); the guard and guard_v2 use their own alarm rules. We report the mean over seeds with a 95% t-interval, $\bar{x} \pm t_{0.975,\,n-1}\, s/\sqrt{n}$, where $n$ is the number of seeds (for delay, the number of seeds that detected the fault). With five seeds these intervals are wide and should be read as a rough guide.
 
-**Hardware and software.** Runs used a laptop with an NVIDIA RTX 4050 GPU (6 GB). E1, E2 and guard_v2 ran on the CPU because the GPU was busy (E1: 2 workers, about 5.8 h wall time; E2: 4 workers with 2 PyTorch threads each, 75 min). E3 ran on the GPU (2 workers, 134 s for the main set). CPU and GPU runs can differ in the last digits. Software: Python 3.11.9, PyTorch 2.11.0 (CUDA 12.8 build), NumPy 2.4.6, pandas 3.1.2, SciPy 1.17.1, scikit-learn 1.7.2, pymannkendall 1.4.3 and PyArrow 26.0.1 [REF NEEDED: PyTorch; scikit-learn]. The code, configuration and score files will be released in a public repository.
+**Hardware and software.** Runs used a laptop with an Intel Core i5-13420H CPU, 16 GB RAM and an NVIDIA RTX 4050 GPU (6 GB). E1, E2 and guard_v2 ran on the CPU because the GPU was busy (E1: 2 workers, about 5.8 h wall time; E2: 4 workers with 2 PyTorch threads each, 75 min). E3 ran on the GPU (2 workers, 134 s for the main set). CPU and GPU runs can differ in the last digits. Software: Python 3.11.9, PyTorch 2.11.0 (CUDA 12.8 build), NumPy 2.4.6, pandas 3.1.2, SciPy 1.17.1, scikit-learn 1.7.2, pymannkendall 1.4.3 and PyArrow 26.0.1 (Paszke et al., 2019; Pedregosa et al., 2011). The code, configuration and score files will be released in a public repository.
 
 ---
 
