@@ -23,6 +23,9 @@ So the paper must **not** claim to discover or name masking. It is an **empirica
    - On ME-AD, every self-updating variant that "catches" the wear catches only the final phase. AE finetune_recal also has masking score slow 2.16 and a slow alarm rate of 0.013 (`label_sensitivity.md`).
    - The other published methods come from Track B (Varshini).
 2. **A simple predictive model of when a self-updating detector misses a slow drift.** The memory lag L comes straight from the update rule. The prediction was frozen before new drift speeds were run, and it called 60/60 groups correctly (`masking_boundary.md`).
+   - **Scope after the bearing test (`bearing_results.md`):** the model works for injected ramps on real robot data (voraus). On real run-to-failure bearing wear (NASA IMS, prediction committed in 331fc64 before any adaptive run), it does **not** beat the trivial "adaptive detects whenever frozen does" call: 0.84 and 0.76 hit rate, against 0.92.
+   - **What did generalise:** masking itself. On all four bearings the adaptive AE and Isolation Forest scores are strongly suppressed: median masking score 0.90 in the slow phase and 0.56 in the final phase, with AE near 0.97. Detection still survives, because the real wear ends in a very large, fast rise of 30–115 training SD that crosses any threshold.
+   - **So the paper says:** masking of the anomaly score is a robust effect across robot gearbox and bearing wear. Whether it turns into a *missed* fault depends on how abrupt the end of the wear is, and our simple model predicts that only for ramp-like drifts.
    - Present it as a formalisation of Wang et al.'s lagged-reference idea, not as a new theory.
    - Add the design rule in Section 4 below; that rule is the practical part.
 3. **An honest evaluation of a safety layer built from known parts** (frozen per-task anchors, CUSUM, Mann-Kendall, conformal p-values, a Shiryaev-Roberts e-detector).
@@ -38,6 +41,8 @@ So the paper must **not** claim to discover or name masking. It is an **empirica
 - [ ] Do not call MVT-Flow or MOMENT "TTA methods". They are a static flow model and a foundation model, which we also run with self-updating.
 - [ ] Do not present guard_v2 as a new detector. It is an application of conformal Shiryaev-Roberts / CUSUM (Vovk et al. 2021). Bhattacharyya & Ramdas (2026) argue that fixed-bet e-detectors are slow; check this preprint before citing it.
 - [ ] **Do not claim "recalibration makes masking worse" in general.** It holds on voraus ramps, where the recal variants miss up to faster ramps (s* 0.0022 against 0.0013 for finetune, 0.0043 against 0.0027 for adabn, 212-cycle stream). It is **reversed** on ME-AD, where finetune misses 5/5 and finetune_recal catches 5/5, through a score-scale effect the model leaves out. State both.
+- [ ] **Do not claim the boundary model was validated on real wear.** It failed the pre-registered bearing test (`bearing_results.md`); report it, with the reason (abrupt end of real wear, heavy-tailed scores, and recal behaviour on healthy data not carrying over).
+- [ ] **Do not call the 0.80 cut a verified wear-onset time.** Describe it as the late-campaign period with a slow torque rise (`torque_labels.md`).
 - [ ] **The boundary predicts missing, not masking.** On long streams the fixed-threshold variants "detect" only through chance healthy alarms, while their masking score is 0.99-1.00 (`masking_boundary.md`, limit 6). The paper must say this plainly.
 - [ ] Add one sentence on why gating (M2N2, or recursive PCA's "no update on alarm") does not stop masking: every step of a slow ramp stays below the threshold, so every step is accepted as normal.
 
@@ -58,7 +63,7 @@ Caveats for the paper: the rule assumes that the updated model's healthy score l
 
 ## 5. Open items before writing
 
-1. **Wang et al. (2005), full text.** De Ketelaere et al. paraphrase it as "longer windows are less sensitive to slowly accumulating errors", which seems opposite to our s·L logic. It is probably a different meaning of "window", but we must read it and explain the difference. This needs the user's library access, since the paper is paywalled.
+1. **Wang et al. (2005): resolved without the full text** (`wang2005_check.md`). There is no conflict. Our memory lag L is Wang's N-step-ahead horizon, not the window length. A long window that contains the drift absorbs it into its variance, and z levels off at √3 (`scripts/window_absorption_sim.py`). Cite Wang et al. only for the N-step-ahead idea, and De Ketelaere et al. (2015, §6.2, read directly) for "longer windows are less sensitive".
 2. **He & Yang (2011)**, on update period versus slow ramp faults. It may be very close to our boundary and is not yet found. Ask the library, or drop it.
 3. **Track B:** W1-ACAS, MOMENT and CANDI (Varshini).
 
