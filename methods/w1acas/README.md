@@ -70,6 +70,20 @@ Files: `w1acas_cycle.py` (method), `run_w1acas.py` (CLI, writes SPEC.md CSVs).
 - (h, f) pairs whose calibration scores are constant (channels that never move) are
   skipped and left as NaN p-values. The official `get_beta` uses `<=`, so a tie gives
   p = 0 and would raise an alarm on every cycle. Cauchy's `nanmean` ignores the NaNs.
+- **p-value prior (deliberate deviation).** We pass `beta_prior=(1, 1)` to the official
+  `fit` / `predict` / `get_beta`. This is a supported argument; the official code itself uses
+  it for the signed `error` score (`w1acas.py:352`). The default for `absolute_error` is
+  (1, 0), which gives p = #{s_j > s_t}/(n+1). That p is exactly 0 for any new maximum.
+  With hundreds of (h, f) pairs, Cauchy-combined, some pair almost always hits p = 0. In our
+  first smoke run this alarmed on 59 % (adaptive) and 64 % (static) of the healthy pre-onset
+  cycles. (1, 1) gives the standard conservative p = (#{s_j > s_t}+1)/(n+2). The W1 weight
+  objective is unchanged: it calls `get_beta` with its own default.
+  `run_w1acas.py --check-official` runs with the official prior and matches the official
+  function exactly (max |dp| = 0).
+- **Conformal layer on CPU.** The official wrapper places its tensors on CUDA when CUDA is
+  available. For these tiny tensors that took about 70 ms per update, against about 2 ms on
+  CPU. The (h, f) sequences are independent, so they run in 4 CPU worker processes with
+  CUDA hidden. The code is the same unmodified official code; only the device differs.
 - Official quirk kept on purpose: `w1acas.py` passes `"n_epochs"` in `weighting_params`, but
   the wrapper reads `"epochs"` (default 2). So, like the official script, it runs 2 AdamW
   steps per update.

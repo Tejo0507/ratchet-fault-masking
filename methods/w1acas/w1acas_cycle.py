@@ -26,9 +26,10 @@ class W1ACASConfig:
     agg_horizon: str = "Cauchy"
     agg_features: str = "Cauchy"
     channels: list[int] | None = None
-    batch_windows: int = 1024
+    batch_windows: int = 2048
     device: str = ""
-    n_jobs: int = 10
+    n_jobs: int = 4
+    beta_prior: tuple | None = (1.0, 1.0)
     extra: dict = field(default_factory=dict)
 
 
@@ -140,15 +141,17 @@ def _init_worker():
 def _one_pair(arg):
     s, n_init, n_cal, window_size, cfg = arg
     awcs = _wrapper(cfg, window_size)
-    awcs.fit(s[:n_init])
-    awcs.predict(s[n_init:n_cal])
+    bp = cfg.beta_prior
+    awcs.fit(s[:n_init], beta_prior=bp)
+    awcs.predict(s[n_init:n_cal], beta_prior=bp)
     cal = awcs.cal_scores.to(awcs.device)
     w = awcs.weights_parameters.detach()[-cal.shape[0]:]
     test = torch.tensor(s[n_cal:], dtype=cal.dtype, device=awcs.device)
     with torch.no_grad():
-        beta = get_beta(test, cal.unsqueeze(0).repeat(test.shape[0], 1), weights=w, conformal_weights=True)
+        beta = get_beta(test, cal.unsqueeze(0).repeat(test.shape[0], 1), weights=w, conformal_weights=True,
+                        beta_prior=bp)
     p_static = 1 - beta.cpu().numpy()
-    p_adapt = awcs.predict(s[n_cal:])
+    p_adapt = awcs.predict(s[n_cal:], beta_prior=bp)
     return p_adapt, p_static
 
 

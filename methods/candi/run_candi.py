@@ -3,10 +3,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import torch
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -33,6 +35,7 @@ def main(argv=None) -> int:
     ap.add_argument("--strategies", nargs="+", default=["candi", "candi_static"])
     ap.add_argument("--per-task", action="store_true", help="separate scaler/backbone/SANA/references per task_id")
     ap.add_argument("--out-root", default=str(REPO / "results" / "csv"))
+    ap.add_argument("--skip-existing", action="store_true", help="do not redo runs whose CSV exists")
     for k, v in CANDIConfig().__dict__.items():
         ap.add_argument("--" + k.replace("_", "-"), type=type(v), default=v)
     a = ap.parse_args(argv)
@@ -47,13 +50,24 @@ def main(argv=None) -> int:
     labels_frame(data.stream).to_csv(d / "labels.csv", index=False)
     for strat in a.strategies:
         for seed in a.seeds:
-            s, al, info = run_candi(data.train, data.calib, data.stream, cfg, seed,
-                                    adapt=(strat == "candi"), per_task=a.per_task)
+            path = d / f"candi__{DETECTOR}__{strat}__seed{seed}.csv"
+            if a.skip_existing and path.exists():
+                continue
+            for attempt in range(4):
+                try:
+                    s, al, info = run_candi(data.train, data.calib, data.stream, cfg, seed,
+                                            adapt=(strat == "candi"), per_task=a.per_task)
+                    break
+                except (torch.OutOfMemoryError, RuntimeError) as e:
+                    if attempt == 3 or "CUDA" not in str(e) and "out of memory" not in str(e):
+                        raise
+                    print(f"{strat} seed{seed}: CUDA error ({str(e)[:60]}), retry {attempt + 1}", flush=True)
+                    torch.cuda.empty_cache(); time.sleep(60)
             pd.DataFrame({"method": "candi", "detector": DETECTOR, "strategy": strat, "seed": seed,
                           "cycle_id": [c.cycle_id for c in data.stream],
                           "task_id": [c.task_id for c in data.stream],
                           "score": s, "alarm": al}, columns=CSV_COLUMNS
-                         ).to_csv(d / f"candi__{DETECTOR}__{strat}__seed{seed}.csv", index=False)
+                         ).to_csv(path, index=False)
             rnd = lambda v: round(v, 4) if isinstance(v, float) else (
                 {k: rnd(x) for k, x in v.items()} if isinstance(v, dict) else v)
             print(f"{strat} seed{seed}: alarms {int(al.sum())}/{len(al)} {json.dumps(rnd(info))}", flush=True)

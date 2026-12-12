@@ -24,7 +24,7 @@ def check_official(alpha: float = 0.01, n_cal: int = 142, n_stream: int = 200) -
     from tsfm_public.toolkit.w1acas import get_forecast_conformal_adaptive_online_score
     rng = np.random.default_rng(0)
     s = np.abs(rng.normal(size=n_cal + n_stream)) + np.linspace(0, 1, n_cal + n_stream)
-    cfg = W1ACASConfig(alpha=alpha, prediction_length=1)
+    cfg = W1ACASConfig(alpha=alpha, prediction_length=1, beta_prior=None)
     ours = conformal_pvalues(s[:n_cal, None, None], s[n_cal:, None, None], cfg)["w1acas"]
     off = get_forecast_conformal_adaptive_online_score(
         {"y_pred": np.zeros((len(s), 1, 1)), "y_true": s[:, None, None]}, significance_level=alpha,
