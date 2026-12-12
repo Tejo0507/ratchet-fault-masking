@@ -31,6 +31,7 @@ MAIN = ["frozen", "finetune", "finetune_recal", "adabn", "adabn_recal", "conform
 ABLATIONS = ["guard_nocusum", "guard_nomk", "guard_noreset", "guard_noupdate", "guard_gap"]
 SEEDS = [0, 1, 2, 3, 4]
 EXTRA = ["guard_v2", "two_level"]
+SHAPE = "offset"
 HORIZON = None
 EXTEND_SEED = 2026
 
@@ -74,7 +75,7 @@ def make_stream(base, cond, slope, onset=ONSET, horizon=None):
     if horizon:
         from fmask.data.voraus import extend_stream
         base = base.with_stream(extend_stream(base.stream, onset + int(horizon), EXTEND_SEED))
-    return prepare(base, slope, onset, **CONDITIONS[cond])
+    return prepare(base, slope, onset, ramp_shape=SHAPE, **CONDITIONS[cond])
 
 
 def write_labels(data, d: Path, slope):
@@ -283,8 +284,10 @@ def main(argv=None):
     p.add_argument("--horizon", type=int, default=None,
                    help="E2L: extend the healthy stream to ONSET + HORIZON cycles by seeded resampling "
                         "(default: original 332-cycle stream, i.e. E2)")
+    p.add_argument("--shape", default="offset", choices=["offset", "friction"])
     a = p.parse_args(argv)
-    global ROOT, HORIZON
+    global ROOT, HORIZON, SHAPE
+    SHAPE = a.shape
     HORIZON = a.horizon
     ROOT = REPO / "results" / "csv" / (a.out or ("E2L_ramp" if a.horizon else "E2_ramp"))
     dict(plan=cmd_plan, run=cmd_run, metrics=cmd_metrics, report=cmd_report,
