@@ -21,7 +21,8 @@ STRATEGIES.setdefault("adabn_recal", AdaBNRecalStrategy)
 
 CSV = REPO / "results" / "csv"
 F1 = ["1050", "1051", "1052", "1053", "1100", "1101", "1102", "1103"]
-STREAMS = {"all16": ("E1", None), "f1": ("E1f1", F1)}
+F2 = ["2000", "2100", "2200", "2300", "2400", "2500", "3000", "3100"]
+STREAMS = {"all16": ("E1", None), "f1": ("E1f1", F1), "f2": ("E1f2", F2)}
 SCHEMES = ("mid", "dataset", "changepoint")
 DETECTORS = ["ae", "iforest", "vae"]
 MAIN = ["frozen", "conformal", "conformal_adaptive", "guard", "adabn", "adabn_recal", "taad",
@@ -36,14 +37,14 @@ SEC_PER_1000 = {"ae": dict(frozen=1.2, conformal=1.0, conformal_adaptive=1.1, gu
                 "iforest": dict(frozen=0.3, conformal=0.3, conformal_adaptive=0.3, guard=1.2,
                                 finetune=9.0, finetune_recal=12.0)}
 SEC_PER_1000["vae"] = {k: 1.2 * v for k, v in SEC_PER_1000["ae"].items()}
-N_STREAM = {"all16": 27700, "f1": 15423}
+N_STREAM = {"all16": 27700, "f1": 15423, "f2": 12300}
 
 
-def skip_reason(det, st):
+def skip_reason(det, st, stream="all16"):
     if det == "iforest" and st in ("adabn", "adabn_recal", "taad"):
         return "iforest has no BatchNorm / adapter"
-    if st in ABLATIONS and det != "ae":
-        return "guard ablations for ae only"
+    if st in ABLATIONS and det != "ae" and stream == "all16":
+        return "guard ablations for ae only (all16); the f1 stream runs them for every detector"
     return None
 
 
@@ -54,11 +55,10 @@ OUT_ROOT = None
 def jobs(streams, detectors, strategies=None):
     out = []
     for stream in streams:
-        dets = detectors if stream == "all16" else [d for d in detectors if d == "ae"]
-        for det in dets:
+        for det in detectors:
             for seed in SEEDS:
                 for st in strategies or MAIN + ABLATIONS:
-                    if skip_reason(det, st) is None:
+                    if skip_reason(det, st, stream) is None:
                         out.append((stream, det, st, seed))
     return out
 
@@ -120,7 +120,7 @@ def cmd_labels(a):
 def cmd_plan(a):
     js = jobs(a.streams, a.detectors, a.strategies)
     todo = [j for j in js if not (exp_dir(j[0], "mid") / csv_name(*j[1:])).exists()]
-    est = sum(SEC_PER_1000[d][s] * N_STREAM[st] / 1000 for st, d, s, _ in todo)
+    est = sum(SEC_PER_1000[d].get(s, SEC_PER_1000[d]["guard"]) * N_STREAM[st] / 1000 for st, d, s, _ in todo)
     print(f"jobs {len(js)}, todo {len(todo)}, estimated {est / 3600:.1f} GPU-hours (pilot rates)")
     for det in a.detectors:
         for st in MAIN + ABLATIONS:
@@ -140,6 +140,8 @@ def _claim(path: Path) -> bool:
 
 
 def cmd_run(a):
+    import torch
+    torch.set_num_threads(int(os.environ.get("FMASK_THREADS", torch.get_num_threads())))
     from fmask.stream import run_one
     js = jobs(a.streams, a.detectors, a.strategies)
     cache = {}

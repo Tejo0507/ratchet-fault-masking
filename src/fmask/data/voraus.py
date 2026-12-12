@@ -129,3 +129,25 @@ def simulate_task_changes(cycles: Sequence[Cycle], segment_len: int = 40, n_task
         c.meta["sim_task"] = int(j)
         out.append(c)
     return out
+
+
+def extend_stream(cycles: Sequence[Cycle], n_total: int, seed: int = 2026) -> list[Cycle]:
+    base = sorted(cycles, key=lambda c: c.order)
+    out = []
+    for i, c in enumerate(base):
+        c = c.copy()
+        c.order = i
+        out.append(c)
+    n_add = int(n_total) - len(out)
+    if n_add <= 0:
+        return out
+    rng = np.random.default_rng(seed)
+    pick = rng.integers(0, len(base), n_add)
+    next_id = max(c.cycle_id for c in base) + 1
+    for k, i in enumerate(pick):
+        c = base[int(i)].copy()
+        c.meta["resampled_from"] = int(c.cycle_id)
+        c.cycle_id = next_id + k
+        c.order = len(base) + k
+        out.append(c)
+    return out

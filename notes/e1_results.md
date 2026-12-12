@@ -150,3 +150,44 @@ The changepoint labels make masking look stronger: finetune's AUROC falls toward
 - **Score CSVs:** `results/csv/E1_{mid,dataset,changepoint}/` and `E1f1_*`, plus the campaign splits `E1_mid_A`, `E1_mid_B`. Each `labels.csv` has time_key, op and campaign columns.
 - **Metrics:** `results/metrics/E1*_{per_run,summary,masking_blocks}.csv` and `E1_mid_perop_*`, `E1f1_mid_perop_*`.
 - **Logs:** `results/csv/E1_mid/_progress.log`.
+
+## Addendum (12 Dec 2026): VAE and Isolation Forest on family 1 (f1), plus guard_v2
+
+The f1 stream (`E1f1_mid`, dataset_mid labels) previously had only the AE. It now also has the VAE (14 strategies) and Isolation Forest (11 strategies; no adabn, adabn_recal or taad), 5 seeds each, including the five guard ablations. guard_v2 for both detectors is in `results/csv/E1_guardv2/f1_mid/`. Runner: `scripts/run_e1.py run --streams f1` (the f1 stream no longer restricts detectors or ablations to the AE; the all16 job list is unchanged). Metrics: `run_e1.py metrics --streams f1` and `compute_metrics.py --experiment E1_guardv2/f1_mid`, with the same arguments as before; the existing AE rows are unchanged (checked to 1e-9). 135 new jobs (70 VAE + 55 Isolation Forest + 10 guard_v2), GPU (FMASK_DEVICE=cuda), 2 workers, 0 failures. Mean ± 95% t-interval over seeds 0-4; delay is the mean over the seeds that detected the fault. Extra table for the paper: `paper/tables/e1_family1_detectors.{csv,tex}`.
+
+| det | strategy | delay | missed | FA/1000 ref | AUROC | AUPRC | alarm slow |
+|---|---|---|---|---|---|---|---|
+| vae | frozen | 2 ± 0 | 0/5 | 79.5 ± 34.0 | 0.70 ± 0.01 | 0.27 ± 0.04 | 0.120 ± 0.012 |
+| vae | conformal | 2 ± 0 | 0/5 | 75.4 ± 33.8 | 0.70 ± 0.01 | 0.27 ± 0.04 | 0.118 ± 0.012 |
+| vae | conformal_adaptive | 3 ± 2 | 0/5 | 13.8 ± 2.0 | 0.70 ± 0.01 | 0.27 ± 0.04 | 0.012 ± 0.003 |
+| vae | guard | 82 ± 52 | 0/5 | 0.4 ± 0.8 | 0.90 ± 0.07 | 0.64 ± 0.27 | 0.001 ± 0.001 |
+| vae | adabn | 2 ± 0 | 0/5 | 97.9 ± 31.9 | 0.68 ± 0.01 | 0.24 ± 0.05 | 0.133 ± 0.048 |
+| vae | adabn_recal | 2 ± 0 | 0/5 | 56.3 ± 35.0 | 0.68 ± 0.01 | 0.24 ± 0.05 | 0.082 ± 0.043 |
+| vae | taad | – | 5/5 | 0.0 ± 0.0 | 0.85 ± 0.02 | 0.42 ± 0.06 | 0.000 ± 0.000 |
+| vae | finetune | – | 5/5 | 0.4 ± 0.1 | 0.79 ± 0.01 | 0.51 ± 0.04 | 0.000 ± 0.000 |
+| vae | finetune_recal | 1 ± 1 | 0/5 | 15.7 ± 4.5 | 0.79 ± 0.01 | 0.51 ± 0.04 | 0.008 ± 0.002 |
+| vae | guard_nocusum | 22 ± 21 | 0/5 | 7.7 ± 1.7 | 0.90 ± 0.07 | 0.65 ± 0.27 | 0.007 ± 0.003 |
+| vae | guard_nomk | 45 ± 48 | 0/5 | 1.2 ± 2.9 | 0.90 ± 0.07 | 0.64 ± 0.22 | 0.006 ± 0.010 |
+| vae | guard_noreset | 88 ± 154 | 0/5 | 2.5 ± 0.9 | 0.49 ± 0.04 | 0.09 ± 0.07 | 0.002 ± 0.002 |
+| vae | guard_noupdate | 181 ± 81 | 0/5 | 0.0 ± 0.0 | 0.92 ± 0.06 | 0.83 ± 0.12 | 0.000 ± 0.000 |
+| vae | guard_gap | 143 ± 162 | 0/5 | 2.0 ± 1.7 | 0.58 ± 0.04 | 0.23 ± 0.10 | 0.001 ± 0.001 |
+| vae | guard_v2 | 79 ± 152 | 0/5 | 4.9 ± 10.1 | 0.80 ± 0.13 | 0.36 ± 0.17 | 0.012 ± 0.023 |
+| iforest | frozen | 0 ± 0 | 0/5 | 55.4 ± 9.2 | 0.96 ± 0.01 | 0.63 ± 0.05 | 0.130 ± 0.013 |
+| iforest | conformal | 0 ± 1 | 0/5 | 44.5 ± 21.1 | 0.96 ± 0.01 | 0.63 ± 0.05 | 0.099 ± 0.037 |
+| iforest | conformal_adaptive | 103 ± 56 | 0/5 | 9.9 ± 0.7 | 0.96 ± 0.01 | 0.63 ± 0.05 | 0.009 ± 0.001 |
+| iforest | guard | 82 ± 102 | 0/5 | 3.9 ± 0.8 | 0.76 ± 0.06 | 0.19 ± 0.06 | 0.005 ± 0.001 |
+| iforest | finetune | 149 ± 159 | 0/5 | 32.2 ± 15.8 | 0.57 ± 0.01 | 0.09 ± 0.00 | 0.034 ± 0.016 |
+| iforest | finetune_recal | 23 ± 34 | 0/5 | 13.8 ± 1.2 | 0.57 ± 0.01 | 0.09 ± 0.00 | 0.012 ± 0.002 |
+| iforest | guard_nocusum | 82 ± 102 | 0/5 | 5.7 ± 0.5 | 0.76 ± 0.06 | 0.20 ± 0.06 | 0.006 ± 0.001 |
+| iforest | guard_nomk | 12 ± 7 | 0/5 | 17.2 ± 5.0 | 0.70 ± 0.02 | 0.22 ± 0.01 | 0.047 ± 0.007 |
+| iforest | guard_noreset | 97 ± 107 | 0/5 | 1.8 ± 0.3 | 0.90 ± 0.04 | 0.40 ± 0.16 | 0.004 ± 0.001 |
+| iforest | guard_noupdate | 92 ± 81 | 0/5 | 4.0 ± 1.5 | 0.58 ± 0.06 | 0.09 ± 0.01 | 0.007 ± 0.001 |
+| iforest | guard_gap | – | 5/5 | 0.0 ± 0.0 | 0.52 ± 0.03 | 0.10 ± 0.06 | 0.000 ± 0.000 |
+| iforest | guard_v2 | 6 ± 8 | 0/5 | 49.5 ± 0.3 | 0.50 ± 0.01 | 0.08 ± 0.00 | 0.055 ± 0.000 |
+
+Observations (from the table only):
+- The VAE behaves like the AE. frozen, conformal and adabn detect within a few cycles but with 56-98 FA/1000. conformal_adaptive and finetune_recal cut FA to 14-16 with delay 1-3. Plain finetune and taad miss the fault in every seed (5/5): the wear is masked.
+- The VAE guard detects in 5/5 seeds with 0.4 FA/1000 and AUROC 0.90, but with delay 82.
+- For Isolation Forest the AUROC of frozen is high (0.96), and refitting (finetune, finetune_recal) cuts it to 0.57. The guard has AUROC 0.76 and FA 3.9.
+- guard_v2 on Isolation Forest has 49.5 FA/1000 and AUROC 0.50, so it is not usable there. This matches the all16 result in `notes/guard_v2_results.md`.
+- guard_gap on Isolation Forest never alarms (0 FA, 5/5 missed). guard_noreset on the VAE has AUROC 0.49 (near chance).

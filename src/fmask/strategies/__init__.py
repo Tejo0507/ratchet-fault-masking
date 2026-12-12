@@ -5,6 +5,7 @@ from .base import FrozenStrategy, Strategy
 from .conformal import AdaptiveConformalStrategy, ConformalStrategy
 from .guard import GUARD_VARIANTS, GuardStrategy, guard_variant
 from .guard_v2 import GuardV2Strategy
+from .two_level import TwoLevelStrategy
 
 STRATEGIES = {
     "frozen": FrozenStrategy,
@@ -15,6 +16,7 @@ STRATEGIES = {
     "conformal_adaptive": AdaptiveConformalStrategy,
     **{n: guard_variant(n) for n in GUARD_VARIANTS},
     "guard_v2": GuardV2Strategy,
+    "two_level": TwoLevelStrategy,
 }
 
 

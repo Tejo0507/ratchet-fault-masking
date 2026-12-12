@@ -123,3 +123,35 @@ Per-condition rates for this set are in `results/metrics/E3_nist_notemp_per_cond
 - **adabn_recal: AdaBN on 10 windows inflates the calib threshold to about 6×10⁴.** The batch statistics of near-constant channels are tiny, so calib windows explode. It still yields few alarms, but for a degenerate reason.
 - **AE results are nearly identical across seeds (CI ≈ 0).** The temperature-dominated scores make the alarm decisions seed-independent. The 18/1000 on the training condition is the same single window in every run.
 - **The top calib quantile comes from one event.** With overlapping calib windows, the top 1% (about 3 windows near 375) are overlapping views of one event. The threshold is better resolved than with 27 windows, but it is not 267 independent samples.
+
+## Addendum (12 Dec 2026): guard_v2 on E3
+
+guard_v2 (frozen defaults, `notes/guard_v2_design.md`) was run on both channel sets for the AE and Isolation Forest, 5 seeds each: 20 jobs, GPU, 0 failures. Score CSVs: `results/csv/E3_guardv2_nist/` and `results/csv/E3_guardv2_nist_notemp/`. Metrics: `results/metrics/E3_guardv2_nist{,_notemp}_{per_run,per_condition,summary}.csv` (same `run_e3.py metrics`). The E3 figure and table in `paper/` now include guard_v2. Every cycle is healthy, so every alarm is a false alarm. Mean ± 95% t-interval over seeds 0-4; the frozen and guard rows are repeated for comparison.
+
+All 60 channels (`E3_nist`), FA per 1000 cycles:
+
+| det | strategy | all | train cond (rep 3) | changed cond | changed, rep 1 | changed, rep 3 |
+|---|---|---|---|---|---|---|
+| ae | frozen | 801.6 ± 0.5 | 18.2 ± 0.0 | 843.0 ± 0.5 | 759.6 ± 0.0 | 782.1 ± 1.5 |
+| ae | guard | 33.2 ± 0.6 | 0.0 ± 0.0 | 34.9 ± 0.7 | 18.4 ± 3.1 | 43.2 ± 1.8 |
+| ae | guard_v2 | 49.2 ± 0.0 | 18.2 ± 0.0 | 50.8 ± 0.0 | 32.6 ± 0.0 | 60.5 ± 0.0 |
+| iforest | frozen | 124.2 ± 60.4 | 7.3 ± 12.4 | 130.4 ± 63.4 | 138.9 ± 75.2 | 127.4 ± 60.5 |
+| iforest | guard | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| iforest | guard_v2 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+
+Without temperature (`E3_nist_notemp`), FA per 1000 cycles:
+
+| det | strategy | all | train cond (rep 3) | changed cond | changed, rep 1 | changed, rep 3 |
+|---|---|---|---|---|---|---|
+| ae | frozen | 3.6 ± 0.0 | 18.2 ± 0.0 | 2.9 ± 0.0 | 3.0 ± 0.0 | 2.6 ± 0.0 |
+| ae | guard | 2.2 ± 1.0 | 0.0 ± 0.0 | 2.3 ± 1.1 | 0.0 ± 0.0 | 3.2 ± 1.5 |
+| ae | guard_v2 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| iforest | frozen | 79.2 ± 34.8 | 3.6 ± 10.1 | 83.2 ± 36.4 | 89.0 ± 32.4 | 75.8 ± 36.3 |
+| iforest | guard | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+| iforest | guard_v2 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 |
+
+Observations:
+- With all channels the AE guard_v2 makes 49 FA/1000 (guard: 33), about 16x fewer than frozen (802). It alarms on the same single training-condition window as frozen (18.2/1000); the guard does not.
+- Without temperature the AE guard_v2 makes no false alarm (guard: 2.2).
+- Isolation Forest guard_v2 never alarms, in either set.
+- The AE results are almost seed-independent (CI ≈ 0), as for the other AE strategies (temperature-dominated scores).

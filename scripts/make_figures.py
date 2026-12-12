@@ -122,6 +122,15 @@ def load_e1f1() -> pd.DataFrame:
     return pd.concat([a, b], ignore_index=True)
 
 
+def load_e3() -> tuple[pd.DataFrame, pd.DataFrame]:
+    out = []
+    for s in ("nist", "nist_notemp"):
+        a = rd(f"E3_{s}_per_run.csv")
+        f = MET / f"E3_guardv2_{s}_per_run.csv"
+        out.append(pd.concat([a, pd.read_csv(f)], ignore_index=True) if f.exists() else a)
+    return out[0], out[1]
+
+
 def load_e2() -> pd.DataFrame:
     return pd.concat([rd("E2_ramp_per_run.csv"), rd("E2_guardv2_per_run.csv")], ignore_index=True)
 
@@ -436,6 +445,38 @@ def table_e1(e1: pd.DataFrame) -> pd.DataFrame:
     return t
 
 
+def table_e1_detectors(e1: pd.DataFrame) -> pd.DataFrame:
+    dets = [("ae", "Autoencoder"), ("vae", "VAE"), ("iforest", "Isolation Forest")]
+    rows = []
+    for det, _ in dets:
+        for s in MAIN + [a for a in ABL if a != "guard"]:
+            g = e1[(e1["detector"] == det) & (e1["strategy"] == s)]
+            if g.empty:
+                continue
+            r = {"detector": det, "strategy": s, **agg_delay(g)}
+            for k, col in [("fa", "false_alarms_per_1000_ref"), ("auroc", "auroc"), ("auprc", "auprc"),
+                           ("alarm_slow", "alarm_rate_slow")]:
+                r[f"{k}_mean"], r[f"{k}_ci"], r[f"{k}_n"] = ci95(g[col])
+            rows.append(r)
+    t = pd.DataFrame(rows)
+    t.to_csv(TAB / "e1_family1_detectors.csv", index=False)
+    body = []
+    for det, dn in dets:
+        sub = t[t["detector"] == det]
+        if sub.empty:
+            continue
+        if body:
+            body.append(r"\midrule")
+        body.append(r"\multicolumn{6}{l}{\emph{" + dn + r"}}\\")
+        for r in sub.itertuples():
+            body.append([r.strategy, fmt(r.delay_mean, r.delay_ci, r.delay_n, 0), f"{r.missed}/{r.n_seeds}",
+                         fmt(r.fa_mean, r.fa_ci, None, 1), fmt(r.auroc_mean, r.auroc_ci, None, 2),
+                         fmt(r.alarm_slow_mean, r.alarm_slow_ci, None, 3)])
+    hdr = [r"Strategy & Delay (cycles) & Missed & FA/1000 & AUROC & Alarm rate (slow) \\"]
+    write_tex(TAB / "e1_family1_detectors.tex", hdr, "lrrrrr", body)
+    return t
+
+
 def e2_long(e2: pd.DataFrame, strategies: list[str] | None = None) -> pd.DataFrame:
     rows = []
     for (det, cond, s, sl), g in e2.groupby(["detector", "condition", "strategy", "slope"]):
@@ -589,8 +630,9 @@ def check(e1, e2, e3, e3n) -> list[str]:
                     cmp(f"E2 {cond} {sl} {r.detector} {r.strategy} delay", a["delay_mean"], r.detection_delay_mean)
                     cmp(f"E2 {cond} {sl} {r.detector} {r.strategy} FA", ci95(g["false_alarms_per_1000_ref"])[0],
                         r.false_alarms_per_1000_ref_mean)
-    for tag, per, sf in [("E3", e3, "E3_nist_summary.csv"), ("E3n", e3n, "E3_nist_notemp_summary.csv")]:
-        for r in rd(sf).itertuples():
+    for tag, per, sfs in [("E3", e3, ["E3_nist_summary.csv", "E3_guardv2_nist_summary.csv"]),
+                          ("E3n", e3n, ["E3_nist_notemp_summary.csv", "E3_guardv2_nist_notemp_summary.csv"])]:
+        for r in pd.concat([rd(sf) for sf in sfs if (MET / sf).exists()]).itertuples():
             g = per[(per["detector"] == r.detector) & (per["strategy"] == r.strategy)]
             cmp(f"{tag} {r.detector} {r.strategy} FA", ci95(g["fa_per_1000"])[0], r.fa_per_1000)
             cmp(f"{tag} {r.detector} {r.strategy} FA ci", ci95(g["fa_per_1000"])[1], r.fa_per_1000_ci, 1e-5)
@@ -607,6 +649,7 @@ def write_captions(f1info: dict, e1t: pd.DataFrame, e2: pd.DataFrame, e3: pd.Dat
     e3a = lambda df, s: ci95(df[(df["detector"] == "ae") & (df["strategy"] == s)]["fa_per_1000"])
     fz_all, fz_nt = e3a(e3, "frozen"), e3a(e3n, "frozen")
     gd_all, gd_nt = e3a(e3, "guard"), e3a(e3n, "guard")
+    g2_all, g2_nt = e3a(e3, "guard_v2"), e3a(e3n, "guard_v2")
     lines = [
         "# Figure captions",
         "",
@@ -619,7 +662,8 @@ def write_captions(f1info: dict, e1t: pd.DataFrame, e2: pd.DataFrame, e3: pd.Dat
         "(b) Rolling mean (300 cycles) of the score after standardising each run on the reference window "
         "(time key 0.50-0.80). Lines are seed 0 and bands show the minimum to maximum over the 5 seeds. "
         "The finetune_recal line (dashed) lies on top of finetune because re-calibration only moves the "
-        "threshold, not the scores. The guard score is a CUSUM statistic, standardised in the same way. "
+        "threshold, not the scores. The guard score is a CUSUM statistic, standardised in the same way; its band is wide in the slow-wear "
+        "phase because the guard's alarm and reset times differ between seeds. "
         f"Grey is the reference window, blue the slow-wear phase (0.80-0.966) and orange the final failure "
         f"files (from time key {f1info['fail_start']:.3f}). "
         f"In the failure files the frozen score reaches about z = {f1info['end_z']['frozen']:.1f}, but "
@@ -643,7 +687,8 @@ def write_captions(f1info: dict, e1t: pd.DataFrame, e2: pd.DataFrame, e3: pd.Dat
         "temperature channels. Bars are means over 5 seeds with 95% CI error bars. For the frozen autoencoder the "
         f"rate falls from {fz_all[0]:.0f} to {fz_nt[0]:.0f} without the temperature channels, "
         f"so most of its false alarms come from temperature. The guard gives {gd_all[0]:.0f} and "
-        f"{gd_nt[0]:.0f}.",
+        f"{gd_nt[0]:.0f}"
+        + (f", and guard_v2 gives {g2_all[0]:.0f} and {g2_nt[0]:.0f}." if g2_all[2] else "."),
         "",
         "**Figure 5.** Ablations of the guard (autoencoder). (a, d) E1 family 1: detection delay and false "
         "alarms per 1000 reference cycles. (b, c) E2 detection delay against ramp speed with and without task "
@@ -662,7 +707,7 @@ def main() -> int:
     FIG.mkdir(parents=True, exist_ok=True)
     TAB.mkdir(parents=True, exist_ok=True)
     e1, e2 = load_e1f1(), load_e2()
-    e3, e3n = rd("E3_nist_per_run.csv"), rd("E3_nist_notemp_per_run.csv")
+    e3, e3n = load_e3()
 
     info = fig1()
     fig2(e2)
@@ -673,6 +718,7 @@ def main() -> int:
     table_e2(e2)
     table_e3(e3, e3n)
     ablt = table_ablation(e1, e2)
+    table_e1_detectors(e1)
     write_captions(info, e1t, e2, e3, e3n, ablt)
     if a.check:
         m = check(e1, e2, e3, e3n)
