@@ -192,6 +192,7 @@ def run_w1acas(train, calib, stream, cfg: W1ACASConfig, per_task: bool = False, 
         for k in p_out:
             p_out[k][idx] = p[k]
         log(f"group {g}: train {len(tr)} calib {len(ca)} stream {len(st)}  (h,f) pairs used {keep.sum()}/{keep.size}")
+    p_out["frozen"] = p_out["w1acas_static"].copy()
     n_scored = len(calib) + len(stream)
     info = dict(t_load=t_load, t_forecast=t_fc, t_conformal=t_cf, n_cycles=n_scored,
                 sec_per_1000=1000 * (t_fc + t_cf) / max(n_scored, 1), n_feat=n_feat,
