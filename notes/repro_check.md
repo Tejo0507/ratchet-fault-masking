@@ -5,7 +5,14 @@ Reference run on Tejo's laptop, commit 774a8db:
 20 CSVs. SHA-256 list: `D:\Robot_Anomaly_Detection\repro_local_sha256.txt` (local, not in git).
 
 Second machine (Varshini's laptop, worktree D:\fmask\fm-repro at 774a8db): tests 76 passed, 1 skipped.
-The voraus data is not on that laptop, so the ME-AD run was requested instead. Hashes still to be compared.
+The voraus data is not on that laptop, so the ME-AD run was requested instead.
+
+**Result: all 20 CSVs are byte-identical (SHA-256) on the two machines.**
+- **Second machine:** i7-13620H, Python 3.11.9, numpy 2.4.6, pandas 3.1.0.
+- **Run:** CPU only, 678 s. Her manifest file's SHA-256 is F45E0025…C5BAC842AC.
+- **Thresholds and alarm counts:** match ours exactly. For example, RATCHET seed 0 gave
+  thr 12.37 and 86 alarms on both.
+- **For the paper:** the RATCHET results reproduce exactly on a second machine.
 
 ## Finding: the old `E1f1_owa` folder is stale
 
