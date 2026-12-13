@@ -104,10 +104,23 @@ def main():
     ap.add_argument("--modes", nargs="*", default=MODES)
     ap.add_argument("--no-filter", action="store_true", help="kuka: sensitivity analysis without the temperature filter")
     ap.add_argument("--pool-tasks", action="store_true", help="ignore task ids (one reference)")
+    ap.add_argument("--temp-covariate", action="store_true",
+                    help="kuka: explain-or-ratchet on temp_j3 residuals (notes/kuka_temp_protocol.md)")
+    ap.add_argument("--out", default=None, help="experiment folder name (default from the dataset)")
     a = ap.parse_args()
     global KUKA_FILTER
     KUKA_FILTER = not a.no_filter
     d, exp, labels_src, h_fit, t_fit, h_str, t_str, cid = indicators(a.dataset, DATASETS[a.dataset])
+    if a.temp_covariate:
+        from fmask.oneway import covariate_residuals
+        assert a.dataset == "kuka", "--temp-covariate is defined for kuka only"
+        fit = list(d.train) + list(d.calib)
+        c_fit = np.array([c.meta["temp_j3"] for c in fit], float)
+        c_str = np.array([c.meta["temp_j3"] for c in d.stream], float)
+        h_fit, h_str, B = covariate_residuals(h_fit, t_fit, c_fit, h_str, t_str, c_str)
+        print("temperature slopes b (task x indicator, clipped to <= 0):\n", np.round(B, 4), flush=True)
+    if a.out:
+        exp = a.out
     if a.pool_tasks:
         t_fit, t_str, exp = np.zeros_like(t_fit), np.zeros_like(t_str), exp + "_pooled"
     out = CSV / exp

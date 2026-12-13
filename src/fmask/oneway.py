@@ -90,6 +90,28 @@ def robot_dissipation_indicators(cycles, joints: Sequence[JointSpec], gains: lis
     return out
 
 
+def covariate_residuals(h_fit: np.ndarray, t_fit: np.ndarray, c_fit: np.ndarray,
+                        h_str: np.ndarray, t_str: np.ndarray, c_str: np.ndarray,
+                        max_slope: float = 0.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    h_fit, h_str = np.asarray(h_fit, float).copy(), np.asarray(h_str, float).copy()
+    tasks = np.unique(t_fit)
+    B = np.zeros((len(tasks), h_fit.shape[1]))
+    for i, k in enumerate(tasks):
+        m = t_fit == k
+        cm = np.nanmean(c_fit[m])
+        for j in range(h_fit.shape[1]):
+            x, c = h_fit[m, j], c_fit[m]
+            ok = np.isfinite(x) & np.isfinite(c)
+            if ok.sum() < 3 or np.nanstd(c[ok]) == 0:
+                continue
+            b = np.polyfit(c[ok] - cm, x[ok], 1)[0]
+            B[i, j] = min(b, max_slope)
+        ms = t_str == k
+        h_fit[m] -= B[i] * (c_fit[m] - cm)[:, None]
+        h_str[ms] -= B[i] * (c_str[ms] - cm)[:, None]
+    return h_fit, h_str, B
+
+
 def sign_orient(h: np.ndarray, effort_sign: np.ndarray) -> np.ndarray:
     return h * effort_sign[None, :]
 
