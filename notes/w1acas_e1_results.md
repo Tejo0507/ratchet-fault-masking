@@ -4,7 +4,7 @@ Run on 13 Dec 2026 on my laptop (RTX 5050 Laptop GPU: TTM forecasts on the GPU, 
 
 **Why alpha = 0.05.** With `--per-task` each task has only 25 calibration cycles. The default alpha = 0.01 needs more than ceil(1/alpha) = 100, so the first try stopped with `ValueError: need > 100 calibration cycles for alpha=0.01, got 25` (in `conformal_pvalues`, before any CSV was written). alpha = 0.05 needs more than 20, and it is what the method's README says to use when a task has few calibration cycles. This is the only setting that differs from the defaults; nothing was tuned on the results.
 
-**Seeds.** W1-ACAS is deterministic (TTM is used zero-shot and the weight updates have no randomness), so it is run once and the result is written for seeds 0-4. The five seed files are identical by construction (I checked: same checksum for all five), so the ± intervals below are 0 and only show that there is no seed spread.
+**Seeds.** W1-ACAS is deterministic (TTM is used zero-shot and the weight updates have no randomness), so it is run once and the result is written for seeds 0-4. The five seed files are identical except for the `seed` column (I checked this by comparing them with that column removed), so the ± intervals below are 0 and only show that there is no seed spread.
 
 **Frozen reference.** `methods/w1acas/w1acas_cycle.py` now also writes the `w1acas_static` p-values under the strategy name `frozen` (the same arrays), so that `compute_metrics.py` finds its no-adaptation reference and gives a masking score.
 
