@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts"))
 import run_e2
-from fmask.oneway import JointSpec, OneWayMonitor, fit_nuisance_gains, robot_dissipation_indicators
+from fmask.oneway import JointSpec, fit_nuisance_gains, monitor_for, robot_dissipation_indicators
 from fmask.stream import load_dataset
 
 MODES = ["oneway", "frozen", "symmetric", "cusum"]
@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--horizon", type=int, default=None, help="cycles after onset (E2L-style long stream)")
     ap.add_argument("--slopes", type=float, nargs="+", default=run_e2.SLOPES)
     ap.add_argument("--conditions", nargs="+", default=list(run_e2.CONDITIONS))
+    ap.add_argument("--modes", nargs="+", default=MODES, help="also: coxstuart, coxstuart_w200")
     a = ap.parse_args()
     run_e2.SHAPE = a.shape
     run_e2.HORIZON = a.horizon
@@ -55,9 +56,9 @@ def main():
             h = robot_dissipation_indicators(data.stream, sp, gains) * sign
             t = np.array([c.task_id for c in data.stream])
             cid = np.array([c.cycle_id for c in data.stream])
-            for mode in MODES:
+            for mode in a.modes:
                 for seed in a.seeds:
-                    mon = OneWayMonitor(mode=mode, seed=seed).fit(h_fit, t_fit, len(h), t)
+                    mon = monitor_for(mode, seed).fit(h_fit, t_fit, len(h), t)
                     s, al = mon.run(h, t)
                     pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
                                   "cycle_id": cid, "task_id": t, "score": s, "alarm": al}

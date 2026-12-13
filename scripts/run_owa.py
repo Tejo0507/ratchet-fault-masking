@@ -10,7 +10,7 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from fmask.oneway import (JointSpec, OneWayMonitor, fit_nuisance_gains,
+from fmask.oneway import (JointSpec, OneWayMonitor, fit_nuisance_gains, monitor_for,
                           robot_dissipation_indicators, robot_friction_indicators,
                           robot_friction_indicators_fixed)
 
@@ -131,7 +131,7 @@ def main():
         shutil.copy(labels_src, out / "labels.csv")
     for mode in a.modes:
         for seed in a.seeds:
-            mon = OneWayMonitor(mode=mode, seed=seed).fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
+            mon = monitor_for(mode, seed).fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
             s, al = mon.run(h_str, t_str)
             pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
                           "cycle_id": cid, "task_id": t_str, "score": s, "alarm": al}

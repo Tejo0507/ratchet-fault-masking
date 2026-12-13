@@ -72,3 +72,25 @@ def test_unseen_task_burn_in_has_no_alarms():
     _, al = mon.run(x, np.full(n, 7))
     assert al[:25].sum() == 0
     assert al.sum() <= 2
+
+
+def test_cox_stuart_statistic_values():
+    from fmask.oneway import cox_stuart_z
+    up = np.arange(40, dtype=float)[:, None]
+    assert np.isclose(cox_stuart_z(up), np.sqrt(20))
+    assert np.isclose(cox_stuart_z(-up), -np.sqrt(20))
+    assert cox_stuart_z(up[:19]) == 0.0
+    odd = np.arange(41, dtype=float)[:, None]
+    assert np.isclose(cox_stuart_z(odd), np.sqrt(20))
+    two = np.hstack([-up, up])
+    assert np.isclose(cox_stuart_z(two), np.sqrt(20))
+
+
+def test_coxstuart_mode_healthy_and_ramp():
+    x = _stream()
+    _, al = _fit("coxstuart", len(x)).run(x, np.zeros(len(x), int))
+    assert al.sum() <= 2
+    n, onset = 3000, 500
+    x = _stream(n, onset, 0.002)
+    _, al = _fit("coxstuart", n).run(x, np.zeros(n, int))
+    assert al[:onset].sum() == 0 and al[onset:].sum() > 0

@@ -116,6 +116,25 @@ def sign_orient(h: np.ndarray, effort_sign: np.ndarray) -> np.ndarray:
     return h * effort_sign[None, :]
 
 
+def monitor_for(strategy: str, seed: int = 0) -> "OneWayMonitor":
+    if strategy == "coxstuart_w200":
+        return OneWayMonitor(mode="coxstuart", cs_window=200, seed=seed)
+    return OneWayMonitor(mode=strategy, seed=seed)
+
+
+def cox_stuart_z(x: np.ndarray, n_min: int = 20) -> float:
+    n = len(x)
+    if n < n_min:
+        return 0.0
+    h = n // 2
+    c = n - h
+    d = x[c:c + h] - x[:h]
+    pos = (d > 0).sum(0)
+    npair = (d != 0).sum(0)
+    z = np.where(npair > 0, (pos - npair / 2) / np.sqrt(np.maximum(npair, 1) / 4), 0.0)
+    return float(np.max(z))
+
+
 @dataclass
 class OneWayMonitor:
     mode: str = "oneway"
@@ -125,6 +144,8 @@ class OneWayMonitor:
     n_boot: int = 200
     block: int = 10
     cusum_k: float = 0.5
+    cs_window: int | None = None
+    cs_min: int = 20
     rearm: bool = True
     seed: int = 0
     mu: dict = field(default_factory=dict)
@@ -210,6 +231,11 @@ class OneWayMonitor:
             if self.mode == "cusum":
                 st["cus"] = np.maximum(0.0, st["cus"] + zi - self.cusum_k)
                 s = float(np.max(st["cus"]))
+            elif self.mode == "coxstuart":
+                st.setdefault("hist", []).append(zi)
+                if self.cs_window:
+                    del st["hist"][:-self.cs_window]
+                s = cox_stuart_z(np.asarray(st["hist"]), self.cs_min)
             else:
                 if self.mode == "frozen":
                     st["ref"] = st.get("base", np.zeros(m))
@@ -225,6 +251,8 @@ class OneWayMonitor:
                 if self.rearm:
                     if self.mode == "cusum":
                         st["cus"][:] = 0.0
+                    elif self.mode == "coxstuart":
+                        st["hist"] = []
                     else:
                         st["ref"] = st["sm"].copy()
                         st["sym"] = st["sm"].copy()
