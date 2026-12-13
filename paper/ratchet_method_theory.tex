@@ -100,7 +100,9 @@ Since $\bar w_u = 0$ for $u \le t_0$, restricting the inner minimum to $u \le t_
 increase it, so $r^w_t \le \min\{0, \min_{u \le t_0} m^0_u\} = r^0_{t_0}$. Adding
 $m^w_t = m^0_t + \bar w_t$ gives Equation~\eqref{eq:noabsorb}.
 \end{proof}
-The reference of the worn stream can only fall, so no part of the wear is ever taken into the
+The proof uses only that the reference is a running minimum of a causal linear smoothing of the
+signal that is identical for both streams up to $t_0$. It therefore also covers a variant whose
+minimum is taken over a slower EWMA of $m_t$, which we evaluate as an ablation. The reference of the worn stream can only fall, so no part of the wear is ever taken into the
 reference: the whole smoothed wear $\bar w_t$ is added to a healthy term, which is itself
 non-negative in expectation when the healthy signal has its calibration mean of zero, because
 $r^0_{t_0} \le 0$ is a running minimum.

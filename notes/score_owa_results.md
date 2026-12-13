@@ -63,6 +63,10 @@ indicators under condition changes; theory, Prop. 4; the KUKA temperature step),
 reference is what keeps a non-adaptive monitor usable without masking. In all cases RATCHET never
 masks (0 misses everywhere), whereas the detectors' own self-updating versions do.
 
+**Follow-up (14 Dec, `notes/ratchet_s_results.md`).** A slower-reference variant (RATCHET-S) narrows this
+gap but does not close it. The experiment with a harmless dip followed by wear (E7) shows where a
+one-way reference wins: up to 2.2x faster than frozen, with the symmetric reference missing the wear.
+
 For the paper:
 - Claim "the RATCHET layer turns any frozen detector into a low-false-alarm, non-masking monitor",
   with this table.
