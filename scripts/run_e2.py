@@ -34,6 +34,7 @@ EXTRA = ["guard_v2", "two_level"]
 SHAPE = "offset"
 HORIZON = None
 EXTEND_SEED = 2026
+STREAM_SEED = None
 
 
 def skip_reason(det, st):
@@ -72,7 +73,10 @@ def log(msg):
 
 def make_stream(base, cond, slope, onset=ONSET, horizon=None):
     from fmask.stream import prepare
-    if horizon:
+    if horizon and STREAM_SEED is not None:
+        from fmask.data.voraus import block_resample_stream
+        base = base.with_stream(block_resample_stream(base.stream, onset + int(horizon), STREAM_SEED))
+    elif horizon:
         from fmask.data.voraus import extend_stream
         base = base.with_stream(extend_stream(base.stream, onset + int(horizon), EXTEND_SEED))
     return prepare(base, slope, onset, ramp_shape=SHAPE, **CONDITIONS[cond])

@@ -37,7 +37,10 @@ def main():
     ap.add_argument("--dip-at", type=int, default=20, help="E7: stream cycle index where the dip starts")
     ap.add_argument("--recover-at", type=int, default=None,
                     help="E7 control: stream cycle index where the dip is undone (harmless return)")
+    ap.add_argument("--stream-seed", type=int, default=None,
+                    help="replicated runs: independent block-bootstrap realisation of the healthy stream")
     a = ap.parse_args()
+    run_e2.STREAM_SEED = a.stream_seed
     run_e2.SHAPE = a.shape
     run_e2.HORIZON = a.horizon
     root = REPO / "results" / "csv" / a.out
