@@ -12,7 +12,7 @@ MET = REPO / "results" / "metrics"
 sys.path.insert(0, str(REPO / "scripts"))
 from e4t_eval import evaluate as kuka_eval
 
-MODES = ["oneway", "frozen", "symmetric", "cusum", "coxstuart", "coxstuart_w200"]
+MODES = ["oneway", "oneway_slow", "frozen", "symmetric", "cusum", "coxstuart", "coxstuart_w200"]
 
 
 def e2lf() -> pd.DataFrame:

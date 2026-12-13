@@ -32,6 +32,11 @@ def main():
     ap.add_argument("--slopes", type=float, nargs="+", default=run_e2.SLOPES)
     ap.add_argument("--conditions", nargs="+", default=list(run_e2.CONDITIONS))
     ap.add_argument("--modes", nargs="+", default=MODES, help="also: coxstuart, coxstuart_w200")
+    ap.add_argument("--dip", type=float, default=0.0,
+                    help="E7: harmless downward step of this many calibration SDs on every indicator")
+    ap.add_argument("--dip-at", type=int, default=20, help="E7: stream cycle index where the dip starts")
+    ap.add_argument("--recover-at", type=int, default=None,
+                    help="E7 control: stream cycle index where the dip is undone (harmless return)")
     a = ap.parse_args()
     run_e2.SHAPE = a.shape
     run_e2.HORIZON = a.horizon
@@ -55,6 +60,16 @@ def main():
                 run_e2.write_labels(data, d, slope)
             h = robot_dissipation_indicators(data.stream, sp, gains) * sign
             t = np.array([c.task_id for c in data.stream])
+            if a.dip:
+                end = a.recover_at if a.recover_at is not None else len(h)
+                for task in np.unique(t):
+                    sd = np.nanstd(h_fit[t_fit == task], 0) if (t_fit == task).any() else np.nanstd(h_fit, 0)
+                    rows = np.where(t == task)[0]
+                    rows = rows[(rows >= a.dip_at) & (rows < end)]
+                    h[rows] -= a.dip * sd
+                lab = pd.read_csv(d / "labels.csv")
+                lab["dip_std"] = [a.dip if a.dip_at <= i < end else 0.0 for i in range(len(lab))]
+                lab.to_csv(d / "labels.csv", index=False)
             cid = np.array([c.cycle_id for c in data.stream])
             for mode in a.modes:
                 for seed in a.seeds:

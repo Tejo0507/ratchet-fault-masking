@@ -52,6 +52,24 @@ def test_wear_after_dip_seen_by_oneway_not_frozen():
     assert al_fro[onset:].sum() == 0
 
 
+def test_oneway_slow_healthy_dip_and_wear_after_dip():
+    x = _stream()
+    _, al = _fit("oneway_slow", len(x)).run(x, np.zeros(len(x), int))
+    assert al.sum() <= 2
+    n = 1500
+    _, al = _fit("oneway_slow", n).run(_stream(n, dip=5.0), np.zeros(n, int))
+    assert al.sum() <= 2
+    n, onset = 2500, 900
+    x = _stream(n, onset=onset, slope=0.0025, dip=5.0)
+    _, al = _fit("oneway_slow", n).run(x, np.zeros(n, int))
+    assert al[:onset].sum() == 0 and al[onset:].sum() > 0
+
+
+def test_oneway_slow_threshold_not_above_oneway():
+    n = 3000
+    assert _fit("oneway_slow", n).threshold <= _fit("oneway", n).threshold
+
+
 def test_covariate_residuals_sign_constraint():
     from fmask.oneway import covariate_residuals
     rng = np.random.default_rng(0)

@@ -241,6 +241,9 @@ class OneWayMonitor:
                     st["ref"] = st.get("base", np.zeros(m))
                 elif self.mode == "oneway":
                     st["ref"] = np.minimum(st["ref"], st["sm"])
+                elif self.mode == "oneway_slow":
+                    st["sym"] = (1 - asym) * st["sym"] + asym * st["sm"]
+                    st["ref"] = np.minimum(st["ref"], st["sym"])
                 elif self.mode == "symmetric":
                     st["sym"] = (1 - asym) * st["sym"] + asym * st["sm"]
                     st["ref"] = st["sym"]

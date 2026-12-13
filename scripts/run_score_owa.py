@@ -14,7 +14,7 @@ sys.path.insert(0, str(REPO / "src"))
 from fmask.oneway import monitor_for
 
 CSV = REPO / "results" / "csv"
-MODES = ["oneway", "frozen", "symmetric", "cusum", "coxstuart_w200"]
+MODES = ["oneway", "oneway_slow", "frozen", "symmetric", "cusum", "coxstuart_w200"]
 N_CAL = 25
 SEEDS = [0, 1, 2, 3, 4]
 
@@ -73,13 +73,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--procs", type=int, default=8)
     ap.add_argument("--only", nargs="+", default=list(SOURCES))
+    ap.add_argument("--modes", nargs="+", default=MODES)
     a = ap.parse_args()
     jobs = []
     for g in a.only:
         out = CSV / f"{g}_scoreowa"
         out.mkdir(parents=True, exist_ok=True)
         shutil.copy(CSV / LABELS[g] / "labels.csv", out / "labels.csv")
-        jobs += [(g, src, m, s) for src in SOURCES[g] for m in MODES for s in SEEDS]
+        jobs += [(g, src, m, s) for src in SOURCES[g] for m in a.modes for s in SEEDS]
     jobs.sort(key=lambda j: (j[0] != "E1f1", j[2] != "coxstuart_w200"))
     with Pool(a.procs) as p:
         for msg in p.imap_unordered(job, jobs):
