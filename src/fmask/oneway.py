@@ -146,6 +146,7 @@ class OneWayMonitor:
     cusum_k: float = 0.5
     cs_window: int | None = None
     cs_min: int = 20
+    db_delta: float = 0.0
     rearm: bool = True
     seed: int = 0
     mu: dict = field(default_factory=dict)
@@ -164,13 +165,26 @@ class OneWayMonitor:
         sched = np.asarray(task_stream) if task_stream is not None else np.resize(task_cal, horizon)
         sched = sched[:horizon]
         pools = {t: self._z(h_cal[task_cal == t], t) for t in np.unique(task_cal)}
+
+        def streams():
+            rng = np.random.default_rng(self.seed)
+            for _ in range(self.n_boot):
+                z = np.empty((len(sched), len(self.cols)))
+                for t in np.unique(sched):
+                    idx = np.where(sched == t)[0]
+                    pool = pools.get(t, pools[next(iter(pools))])
+                    z[idx] = self._block_sample(pool, len(idx), rng)
+                yield z
+
+        if self.mode == "oneway_db":
+            depth = np.empty(self.n_boot)
+            for b, z in enumerate(streams()):
+                self._depth = 0.0
+                self._run_z(z, sched, threshold=np.inf, track_depth=True)
+                depth[b] = -self._depth
+            self.db_delta = float(np.quantile(depth, 1 - self.beta))
         maxima = np.empty(self.n_boot)
-        for b in range(self.n_boot):
-            z = np.empty((len(sched), len(self.cols)))
-            for t in np.unique(sched):
-                idx = np.where(sched == t)[0]
-                pool = pools.get(t, pools[next(iter(pools))])
-                z[idx] = self._block_sample(pool, len(idx), rng)
+        for b, z in enumerate(streams()):
             s, _ = self._run_z(z, sched, threshold=np.inf)
             maxima[b] = np.nanmax(s)
         self.threshold = float(np.quantile(maxima, 1 - self.beta))
@@ -199,7 +213,7 @@ class OneWayMonitor:
             z[m] = self._z(h[m], t)
         return self._run_z(z, task, self.threshold)
 
-    def _run_z(self, z, task, threshold):
+    def _run_z(self, z, task, threshold, track_depth=False):
         a = 2.0 / (self.span + 1.0)
         asym = 2.0 / (self.sym_span + 1.0)
         sm_sd = np.sqrt(a / (2 - a))
@@ -244,6 +258,11 @@ class OneWayMonitor:
                 elif self.mode == "oneway_slow":
                     st["sym"] = (1 - asym) * st["sym"] + asym * st["sm"]
                     st["ref"] = np.minimum(st["ref"], st["sym"])
+                elif self.mode == "oneway_db":
+                    st["sym"] = (1 - asym) * st["sym"] + asym * st["sm"]
+                    if track_depth:
+                        self._depth = min(self._depth, float(np.min(st["sym"] - st.get("base", 0.0))))
+                    st["ref"] = np.minimum(st["ref"], st["sym"] + self.db_delta)
                 elif self.mode == "symmetric":
                     st["sym"] = (1 - asym) * st["sym"] + asym * st["sm"]
                     st["ref"] = st["sym"]

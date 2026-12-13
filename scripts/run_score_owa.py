@@ -14,7 +14,7 @@ sys.path.insert(0, str(REPO / "src"))
 from fmask.oneway import monitor_for
 
 CSV = REPO / "results" / "csv"
-MODES = ["oneway", "oneway_slow", "frozen", "symmetric", "cusum", "coxstuart_w200"]
+MODES = ["oneway", "oneway_slow", "oneway_db", "frozen", "symmetric", "cusum", "coxstuart_w200"]
 N_CAL = 25
 SEEDS = [0, 1, 2, 3, 4]
 
@@ -66,7 +66,7 @@ def job(args):
     pd.DataFrame({"method": "sowa", "detector": src, "strategy": mode, "seed": seed, "cycle_id": x.cycle_id,
                   "task_id": task, "score": sc, "alarm": al}
                  ).to_csv(out / f"sowa__{src}__{mode}__seed{seed}.csv", index=False)
-    return f"{group} {src} {mode} seed{seed}: log={log} thr {mon.threshold:.2f} alarms {al.sum()}"
+    return f"{group} {src} {mode} seed{seed}: log={log} thr {mon.threshold:.2f} db {mon.db_delta:.3f} alarms {al.sum()}"
 
 
 def main():

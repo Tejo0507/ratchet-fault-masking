@@ -70,6 +70,26 @@ def test_oneway_slow_threshold_not_above_oneway():
     assert _fit("oneway_slow", n).threshold <= _fit("oneway", n).threshold
 
 
+def test_oneway_db_deadband_and_threshold():
+    n = 3000
+    mon = _fit("oneway_db", n)
+    assert mon.db_delta > 0
+    assert mon.threshold <= _fit("oneway_slow", n).threshold
+    x = _stream(n)
+    _, al = mon.run(x, np.zeros(n, int))
+    assert al.sum() <= 2
+
+
+def test_oneway_db_absorbs_dip_and_sees_wear_after_it():
+    n = 1500
+    _, al = _fit("oneway_db", n).run(_stream(n, dip=5.0), np.zeros(n, int))
+    assert al.sum() <= 2
+    n, onset = 2500, 900
+    x = _stream(n, onset=onset, slope=0.0025, dip=5.0)
+    _, al = _fit("oneway_db", n).run(x, np.zeros(n, int))
+    assert al[:onset].sum() == 0 and al[onset:].sum() > 0
+
+
 def test_covariate_residuals_sign_constraint():
     from fmask.oneway import covariate_residuals
     rng = np.random.default_rng(0)

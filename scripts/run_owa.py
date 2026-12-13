@@ -136,7 +136,7 @@ def main():
             pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
                           "cycle_id": cid, "task_id": t_str, "score": s, "alarm": al}
                          ).to_csv(out / f"owa__phys__{mode}__seed{seed}.csv", index=False)
-            print(f"{exp} {mode} seed{seed}: thr {mon.threshold:.2f}, alarms {al.sum()}", flush=True)
+            print(f"{exp} {mode} seed{seed}: thr {mon.threshold:.2f}, db {mon.db_delta:.3f}, alarms {al.sum()}", flush=True)
 
 
 if __name__ == "__main__":

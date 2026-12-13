@@ -75,6 +75,9 @@ def main():
                 for seed in a.seeds:
                     mon = monitor_for(mode, seed).fit(h_fit, t_fit, len(h), t)
                     s, al = mon.run(h, t)
+                    if mode == "oneway_db":
+                        print(f"{name} {mode} seed{seed}: thr {mon.threshold:.2f} db {mon.db_delta:.3f} "
+                              f"alarms {al.sum()}", flush=True)
                     pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
                                   "cycle_id": cid, "task_id": t, "score": s, "alarm": al}
                                  ).to_csv(d / f"owa__phys__{mode}__seed{seed}.csv", index=False)
