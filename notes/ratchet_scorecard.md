@@ -51,10 +51,31 @@ links to its results note, whose protocol was committed before the runs.
 Every one is reported in its note. The failures are mostly about false-alarm counts on stationary
 streams and about the task-change cells.
 
+## 14 Dec night: RATCHET-2 and RATCHET-2X (E13-E17)
+
+Each protocol was committed before its runs.
+
+| exp | what | outcome |
+|---|---|---|
+| E13 | RATCHET and RATCHET-P on ME-AD family 2 (second real stream) | F1-F4 all hold; RATCHET-P 9 vs 210 cycles; 54x fewer FA than the frozen AE |
+| E14 | RATCHET-2: three time scales, one one-way reference, joint familywise thresholds | becomes main (R1, R6, R2, R3, R7, R8 hold; R4, R5 fail); matched FA: R9 holds (6/9 vs v1 4/9), R10 fails (KUKA AE) |
+| E15 | RATCHET-2E: estimation-aware sieve calibration (chosen on synthetic data in 2 disclosed rounds) | Q1 fails (ME-AD f1 physics 0/5: too conservative); score FA at frozen level 9/9; reported as an ablation |
+| E16 | RATCHET-2X: joint signals plus peer contrasts in one RATCHET-2 | **becomes the main detector** (X1-X6 hold, X7 FA fails); local 149.5 vs 185.5, ME-AD f1 18 vs 64 |
+| E17 | RATCHET-2X at frozen's FA on real ME-AD physics | S1, S2 hold: f1 65 vs 69, f2 194 vs 224 (modest, never slower) |
+
+**Method lineage for the paper.** RATCHET v1 → RATCHET-2 (multi-scale) → **RATCHET-2X** (multi-scale, joint signals plus peer contrasts). The theory (`paper/ratchet_method_theory.tex`) covers each step:
+
+- Propositions 1-5: v1.
+- Proposition 6: the peer contrast.
+- Proposition 7: RATCHET-2, with no absorption on every channel and delay equal to the best channel's.
+- Corollary: RATCHET-2X.
+
+**Calibration finding (E14/E15).** With 45 calibration cycles per task, the block bootstrap sets thresholds too low (5.2 against a correct 7.4 in a synthetic check). The sieve bootstrap sets them too high on physics indicators. This affects every monitor, frozen included, so the paper reports observed and matched false-alarm rates.
+
 ## Open weaknesses a reviewer may raise
 
-1. **One ME-AD stream.** The ME-AD score and friction "seeds" vary the bootstrap (and the training
-   of stochastic detectors), not the data.
+1. ~~One ME-AD stream.~~ **Answered (E13): family 2 is a second independent real stream, and every
+   prediction held.** The score and friction "seeds" still vary the bootstrap, not the data.
 2. **The dips and excursions are injected** (semi-synthetic, on real voraus streams). The real-data
    counterpart is the ME-AD excursion and the KUKA temperature effect.
 3. **Three reference variants were tried.** All are reported, with the order in which they were
