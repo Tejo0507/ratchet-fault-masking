@@ -200,6 +200,26 @@ first option, which is the safe one for maintenance, and the explain-or-ratchet 
 tie whenever the cause of the dip is measured: with Equation~\eqref{eq:cov} the dip disappears
 from the residual, so a recovery leaves nothing to detect while wear still appears as a ramp.
 
+\begin{proposition}[Re-arming after an alarm]
+\label{prop:rearm}
+Let both references be reset to the alarm level $\ell = m_a$ after an alarm at time $a$, let the
+healthy smoothed signal return below a level $\ell_0 < \ell$ at some time $a' > a$, and let wear
+start at $t_0 > a'$ with no alarm in between. Then the frozen reference raises its next alarm only
+when $m^w_t > \ell + h\,\sigma_{\mathrm{eff}}$, whereas RATCHET raises it as soon as
+$m^w_t > \ell_0 + h\,\sigma_{\mathrm{eff}}$ or earlier. For a ramp of slope $s$ the frozen delay
+exceeds RATCHET's bound by $(\ell - \ell_0)/s$.
+\end{proposition}
+\begin{proof}
+After the reset, the frozen reference equals $\ell$ until its next alarm, which gives the first
+claim. RATCHET's reference after the reset is $\min(\ell, \min_{a < u \le t} m_u) \le \ell_0$ for
+$t \ge a'$, so $m^w_t - r_t \ge m^w_t - \ell_0$, which gives the second claim. The difference in the
+level the ramp must reach is $\ell - \ell_0$, which costs $(\ell - \ell_0)/s$ cycles.
+\end{proof}
+A frozen monitor therefore adapts upward each time it alarms, and an excursion that caused a false
+alarm leaves it less sensitive to later wear. RATCHET re-arms at the same level but follows the
+healthy signal back down. The price is more repeat alarms while an excursion lasts; the gain is
+that a past false alarm cannot hide future wear.
+
 \paragraph{Remark on false alarms.} By construction, if the healthy stream is distributed like
 the bootstrap streams, the probability of any false alarm over the horizon is at most $\beta$,
 up to Monte Carlo error. Real healthy streams depart from this in three ways: the calibration
