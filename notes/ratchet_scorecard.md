@@ -74,6 +74,7 @@ Each protocol was committed before its runs.
 | E25 | onset-robust rate estimator | stop rule fired (worst-case 0.786 > log 1.5); rate stays a ranking |
 | E26 | floored reference (RATCHET-2XF, c = 2) | F3 fails (bump 211 vs 173.5), so it is an ablation; return 0/10, slope-0 0/20, ME-AD f1 FA 31.4 → 10.1; F6 predicted cost did not occur |
 | E27 | floor at matched FA, ME-AD | f1 52 vs frozen 69 (holds); f2 240 vs 224 (fails). RATCHET-2X is the only monitor never slower than frozen at matched FA on either family |
+| E28 | floor on detector scores at matched FA | Q1, Q2 fail: KUKA AE unchanged (69 vs frozen 19.7 h); ME-AD 5/9 vs unfloored 6/9; unfloored reference recommended for scores |
 
 **New capability (E19, E20).** RATCHET-2X names the worn joint in 110/110 synthetic-wear runs and in 10/10 real-fault seeds, and labels the wear local or robot-wide. Detection is unchanged by this.
 
