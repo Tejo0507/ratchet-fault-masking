@@ -120,8 +120,9 @@ class PeerContrast:
 
     def fit(self, h: np.ndarray, task: np.ndarray) -> "PeerContrast":
         h = np.asarray(h, float)
-        if h.ndim != 2 or h.shape[1] < 3:
-            raise ValueError("PeerContrast needs at least 3 indicator columns")
+        self.cols = np.where(np.isfinite(h).mean(0) > 0.5)[0] if h.ndim == 2 else np.array([])
+        if len(self.cols) < 3:
+            raise ValueError("PeerContrast needs at least 3 usable indicator columns")
         self.glob = (np.nanmean(h, 0), np.nanstd(h, 0) + 1e-12)
         self.stats = {}
         for t in np.unique(task):
@@ -136,10 +137,14 @@ class PeerContrast:
             m = task == t
             mu, sd = self.stats.get(t, self.glob)
             z[m] = (h[m] - mu) / sd
-        J = z.shape[1]
-        d = np.empty_like(z)
-        for j in range(J):
-            d[:, j] = z[:, j] - np.median(np.delete(z, j, axis=1), axis=1)
+        d = np.full_like(z, np.nan)
+        zc = z[:, self.cols]
+        with np.errstate(all="ignore"):
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                for i, j in enumerate(self.cols):
+                    d[:, j] = zc[:, i] - np.nanmedian(np.delete(zc, i, axis=1), axis=1)
         return d
 
 
