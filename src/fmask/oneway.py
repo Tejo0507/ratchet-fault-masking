@@ -183,6 +183,8 @@ class OneWayMonitor:
     cs_min: int = 20
     db_delta: float = 0.0
     rearm: bool = True
+    r2_spans: tuple = (5, 25, 100)
+    h_ch: np.ndarray | None = None
     seed: int = 0
     mu: dict = field(default_factory=dict)
     sd: dict = field(default_factory=dict)
@@ -211,6 +213,11 @@ class OneWayMonitor:
                     z[idx] = self._block_sample(pool, len(idx), rng)
                 yield z
 
+        if self.mode == "ratchet2":
+            M = np.array([self._run_r2(z, sched, None)[2] for z in streams()])
+            self.h_ch = self._joint_thresholds(M, self.beta)
+            self.threshold = 1.0
+            return self
         if self.mode == "oneway_db":
             depth = np.empty(self.n_boot)
             for b, z in enumerate(streams()):
@@ -246,7 +253,66 @@ class OneWayMonitor:
         for t in np.unique(task):
             m = task == t
             z[m] = self._z(h[m], t)
+        if self.mode == "ratchet2":
+            return self._run_r2(z, task, self.h_ch)[:2]
         return self._run_z(z, task, self.threshold)
+
+    @staticmethod
+    def _joint_thresholds(M: np.ndarray, beta: float) -> np.ndarray:
+        def fw(g):
+            h = np.quantile(M, 1 - g, axis=0)
+            return float(np.mean(np.any(M > h, axis=1))), h
+        lo, hi = 0.0, beta
+        h_best = np.quantile(M, 1.0, axis=0)
+        for _ in range(50):
+            g = 0.5 * (lo + hi)
+            rate, h = fw(g)
+            if rate <= beta:
+                lo, h_best = g, h
+            else:
+                hi = g
+        return h_best
+
+    def _run_r2(self, z, task, h_ch):
+        a = np.array([2.0 / (s + 1.0) for s in self.r2_spans])
+        sdc = np.sqrt(a / (2 - a))
+        n, m = z.shape
+        state = {}
+        score = np.zeros(n)
+        alarm = np.zeros(n, int)
+        chmax = np.full(len(a), -np.inf)
+        for i in range(n):
+            t = task[i]
+            zi = np.nan_to_num(z[i], nan=0.0)
+            st = state.get(t)
+            if st is None:
+                known = t in self.mu
+                st = {"sm": np.zeros((len(a), m)) if known else np.tile(zi, (len(a), 1)),
+                      "r": np.zeros(m), "burn": 0 if known else self.span, "zoff": np.zeros(m)}
+                state[t] = st
+            zi = zi - st["zoff"]
+            st["sm"] = (1 - a)[:, None] * st["sm"] + a[:, None] * zi
+            if st["burn"] > 0:
+                st["burn"] -= 1
+                if st["burn"] == 0:
+                    st["zoff"] = st["zoff"] + st["sm"][1]
+                    st["sm"][:] = 0.0
+                    st["r"][:] = 0.0
+                continue
+            st["r"] = np.minimum(st["r"], st["sm"][-1])
+            S = np.max((st["sm"] - st["r"]) / sdc[:, None], axis=1)
+            chmax = np.maximum(chmax, S)
+            if h_ch is None:
+                score[i] = float(np.max(S))
+                continue
+            s = float(np.max(S / h_ch))
+            score[i] = s
+            if s > 1.0:
+                alarm[i] = 1
+                if self.rearm:
+                    st["r"] = st["sm"][1].copy()
+                    st["sm"][-1] = st["sm"][1].copy()
+        return score, alarm, chmax
 
     def _run_z(self, z, task, threshold, track_depth=False):
         a = 2.0 / (self.span + 1.0)

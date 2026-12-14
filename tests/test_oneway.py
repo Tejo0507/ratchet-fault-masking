@@ -173,3 +173,45 @@ def test_ratchet_p_ignores_common_mode_return_but_sees_local_wear():
     y[onset:, 3] += 0.01 * np.arange(n - onset)
     _, al = mon.run(pc.transform(y, ts), ts)
     assert al[:onset].sum() == 0 and al[onset:].sum() > 0
+
+
+def _first(al, start):
+    hit = np.flatnonzero(al[start:])
+    return int(hit[0]) if len(hit) else None
+
+
+def test_ratchet2_joint_thresholds_familywise():
+    from fmask.oneway import OneWayMonitor as M
+    rng = np.random.default_rng(0)
+    X = rng.normal(0, 1, (2000, 3))
+    h = M._joint_thresholds(X, 0.05)
+    assert np.mean(np.any(X > h, axis=1)) <= 0.05
+    assert np.all(h < X.max(0))
+
+
+def test_ratchet2_healthy_and_unseen_task():
+    n = 1500
+    mon = _fit("ratchet2", n)
+    assert mon.h_ch is not None and len(mon.h_ch) == 3
+    _, al = mon.run(_stream(n), np.zeros(n, int))
+    assert al.sum() <= 2
+    x = _stream(600) + 10.0
+    _, al = _fit("ratchet2", 600).run(x, np.full(600, 7))
+    assert al[:25].sum() == 0 and al.sum() <= 2
+
+
+def test_ratchet2_slow_ramp_and_wear_after_dip():
+    n, onset = 2500, 900
+    x = _stream(n, onset=onset, slope=0.0025, dip=5.0)
+    _, al = _fit("ratchet2", n).run(x, np.zeros(n, int))
+    assert al[:onset].sum() == 0 and al[onset:].sum() > 0
+
+
+def test_ratchet2_faster_than_v1_on_abrupt_jump():
+    n, onset = 1500, 700
+    x = _stream(n, seed=5)
+    x[onset:] += 4.0
+    t = np.zeros(n, int)
+    d2 = _first(_fit("ratchet2", n).run(x, t)[1], onset)
+    d1 = _first(_fit("oneway", n).run(x, t)[1], onset)
+    assert d2 is not None and d1 is not None and d2 < d1
