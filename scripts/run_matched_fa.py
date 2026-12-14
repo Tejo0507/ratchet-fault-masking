@@ -42,10 +42,13 @@ def job(args):
     cal = calib_mask(task)
     mon = monitor_for(mode, seed).fit(v[cal, None], task[cal], horizon=int((~cal).sum()), task_stream=task[~cal])
     h0 = mon.threshold
+    hc0 = None if mon.h_ch is None else mon.h_ch.copy()
     E = _eval_ctx(group)
     rows = []
     for c in GRID:
         mon.threshold = c * h0
+        if hc0 is not None:
+            mon.h_ch = c * hc0
         al = np.zeros(len(v), bool)
         al[~cal] = mon.run(v[~cal, None], task[~cal])[1].astype(bool)
         r = dict(group=group, detector=src, mode=mode, seed=seed, c=c, h0=h0)
@@ -64,15 +67,17 @@ def job(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--procs", type=int, default=8)
+    ap.add_argument("--modes", nargs="+", default=MODES)
+    ap.add_argument("--out", default="E11_sweep.csv")
     a = ap.parse_args()
-    jobs = [(g, src, m, s) for g in SOURCES for src in SOURCES[g] for m in MODES for s in SEEDS]
+    jobs = [(g, src, m, s) for g in SOURCES for src in SOURCES[g] for m in a.modes for s in SEEDS]
     jobs.sort(key=lambda j: j[0] != "E1f1")
     out = []
     with Pool(a.procs) as p:
         for rows in p.imap_unordered(job, jobs):
             out += rows
     df = pd.DataFrame(out).sort_values(["group", "detector", "mode", "seed", "c"])
-    df.to_csv(MET / "E11_sweep.csv", index=False)
+    df.to_csv(MET / a.out, index=False)
     print(f"wrote {len(df)} rows")
 
 

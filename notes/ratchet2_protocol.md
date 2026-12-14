@@ -45,3 +45,12 @@ The v1 code path is untouched. A test checks that v1 outputs are unchanged.
 ## Decision rule, fixed now
 
 v2 becomes the paper's main RATCHET if **R1 and R6 hold** and **at least 4 of R2, R3, R4, R5, R7, R8 hold**. Otherwise v2 is reported as a variant, and v1 stays the main method. Every result is reported, including the hypotheses that fail.
+
+## Addendum (14 Dec 2026, evening), committed before the run: matched false-alarm test
+
+This is the E11 sweep and matching rule (`notes/matched_fa_protocol.md`) with `ratchet2` in place of `oneway`. All channel thresholds are scaled by the same c. Command: `run_matched_fa.py --modes ratchet2 --out E14_sweep.csv`; frozen comes from `E11_sweep.csv`.
+
+- **R9 (point A, ME-AD).** At frozen's false-alarm rate, v2's median delay is ≤ frozen's for at least 6 of the 9 detectors. This is the hypothesis that v1 failed (E11 M2: 4/9).
+- **R10 (point A, KUKA).** At frozen's false-alarm rate, v2's median delay is at most 10% above frozen's for both KUKA detectors. This is v1's E11 M4.
+
+R9 and R10 are reported alongside R1-R8. They do not change the decision rule above.
