@@ -217,6 +217,21 @@ def test_ratchet2_faster_than_v1_on_abrupt_jump():
     assert d2 is not None and d1 is not None and d2 < d1
 
 
+def test_ratchet2x_attribution_names_the_worn_joint():
+    from fmask.oneway import PeerContrast
+    n, onset, J = 1200, 500, 6
+    cal, x = _joints(400, seed=11), _joints(n, seed=12)
+    x[onset:, 2] += 0.01 * np.arange(n - onset)
+    pc = PeerContrast().fit(cal, np.zeros(400, int))
+    aug = lambda h, t: np.hstack([h, pc.transform(h, t)])
+    t0, t = np.zeros(400, int), np.zeros(n, int)
+    mon = OneWayMonitor(mode="ratchet2", n_boot=60, seed=0).fit(aug(cal, t0), t0, n)
+    _, al = mon.run(aug(x, t), t)
+    first = onset + _first(al, onset)
+    assert mon.alarm_col[first] % J == 2
+    assert np.all(mon.alarm_col[al == 0] == -1)
+
+
 def _ar1(n, phi, seed):
     rng = np.random.default_rng(seed)
     x = np.zeros(n)
