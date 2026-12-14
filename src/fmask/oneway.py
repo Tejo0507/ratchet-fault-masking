@@ -266,6 +266,7 @@ class OneWayMonitor:
     db_delta: float = 0.0
     rearm: bool = True
     r2_spans: tuple = (5, 25, 100)
+    r2_floor: float | None = None
     h_ch: np.ndarray | None = None
     calib: str = "mbb"
     calib_pool: bool = False
@@ -411,6 +412,7 @@ class OneWayMonitor:
         self.alarm_rates = arates
         lag_mid = (self.r2_spans[1] - 1) / 2.0
         lag_slow = (self.r2_spans[-1] - 1) / 2.0
+        floor = -np.inf if self.r2_floor is None else -self.r2_floor * sdc[-1]
         for i in range(n):
             t = task[i]
             zi = np.nan_to_num(z[i], nan=0.0)
@@ -433,7 +435,7 @@ class OneWayMonitor:
             st["n"] += 1
             fell = st["sm"][-1] < st["r"]
             st["tr"][fell] = st["n"]
-            st["r"] = np.minimum(st["r"], st["sm"][-1])
+            st["r"] = np.maximum(np.minimum(st["r"], st["sm"][-1]), floor)
             st["tt"][st["sm"][1] <= st["r"]] = st["n"]
             S = np.max((st["sm"] - st["r"]) / sdc[:, None], axis=1)
             chmax = np.maximum(chmax, S)
@@ -453,7 +455,7 @@ class OneWayMonitor:
                 arates[i] = (arate[i], rise / max(dt0 - lag_mid, 1.0), rise / max(dt0, 1.0),
                              (st["sm"][1, ci] - st["sm"][-1, ci]) / (lag_slow - lag_mid))
                 if self.rearm:
-                    st["r"] = st["sm"][1].copy()
+                    st["r"] = np.maximum(st["sm"][1], floor)
                     st["sm"][-1] = st["sm"][1].copy()
                     st["tr"][:] = st["n"]
                     st["tt"][:] = st["n"]
