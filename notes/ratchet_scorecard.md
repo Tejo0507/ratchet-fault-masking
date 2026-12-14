@@ -17,6 +17,7 @@ links to its results note, whose protocol was committed before the runs.
 | Real lubricant leak (KUKA) | 5/5, 1.93 FA/1000, 11.8 h; CATS trend test 44.9 h | coxstuart_results |
 | Temperature covariate (explain-or-ratchet) | 24% fewer false alarms on KUKA without the data filter, leak still 5/5 | kuka_temp_results |
 | Robust to the smoothing span | no masking, masking by symmetric, and the excursion advantage (about 3x) all hold at spans 10, 25 and 50 | e9_span_results |
+| Robust to the false-alarm level | the same three conclusions hold at beta 0.01, 0.05 and 0.20 | e10_beta_results |
 | Reproducibility | 20/20 ME-AD CSVs byte-identical on a second machine | repro_check |
 
 ## Where RATCHET loses or ties (all disclosed)
@@ -33,7 +34,7 @@ links to its results note, whose protocol was committed before the runs.
 ## Predictions tonight (all protocols committed before their runs)
 
 - **Held:** S3, S4, D2 (RATCHET-S); P4, P5 (RATCHET-D); Q1-Q4 (replicated); B1-B4 (E8);
-  CS2, CS3 (Cox-Stuart); H1, H2, H4 (scores); T1-T3 at spans 10 and 50 (E9).
+  CS2, CS3 (Cox-Stuart); H1, H2, H4 (scores); T1-T3 at spans 10 and 50 (E9); U1-U3 at beta 0.01 and 0.20 (E10).
 - **Did not hold:** S1, S2, D1, D3; P1, P2, P3, P6; CS1, CS4; H3.
 
 Every one is reported in its note. The failures are mostly about false-alarm counts on stationary
