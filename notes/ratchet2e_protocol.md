@@ -21,6 +21,28 @@ This is exactly what the real stream undergoes, standardisation with parameters 
 - **Unchanged:** the channels, the reference, re-arming, β = 0.05, B = 200 and the joint thresholds.
 - **Guarantee kept:** Propositions 1 and 7 (no absorption) hold for any threshold.
 
+## Addendum (same night, before any real-data RATCHET-2E run): choose the calibration on synthetic data
+
+A synthetic check showed that the estimation-aware step alone is not enough. On white noise with a 45-cycle pool, it reduced healthy streams with a false alarm from 16/20 to 12/20, against a nominal 1/20. The 10-cycle moving block also biases the threshold low for short pools (notes/ratchet2_results.md). The calibration used by `ratchet2e` is therefore **selected on synthetic data with known truth only**, by this rule, before any real-data run.
+
+**Candidates.** All use RATCHET-2's channels, reference and joint thresholds. All except C0 also apply the estimation-aware step above.
+
+- C0: moving-block bootstrap, block 10. This is current RATCHET-2.
+- C1: C0 plus the estimation-aware step (the method above).
+- C2: estimation-aware, moving-block bootstrap with a data-driven block length. The Politis-White automatic length, with the 2009 correction, is computed per indicator column on the pool. Use the median over columns, rounded up, clipped to [1, n/3].
+- C3: estimation-aware, stationary bootstrap (Politis and Romano 1994). Circular, with geometric block lengths whose mean is C2's block length.
+
+**Synthetic grid.**
+
+- Healthy AR(1) streams with unit variance, φ ∈ {0, 0.5, 0.9}.
+- Calibration pool n ∈ {45, 326, 2000} (ME-AD, KUKA and a large pool).
+- Horizon 1000, 40 seeds per cell, β = 0.05, B = 100.
+- Each seed draws a pool and an independent healthy stream from the same process, standardised with the pool's estimated mean and sd as in the real pipeline.
+
+**Selection rule.** For each candidate, take the healthy any-alarm rate in each of the 9 cells, and pick the candidate with the smallest worst-case excess over β. Ties within 0.025 go to the lower mean slow-channel threshold, because that one is faster. φ = 0.9 with n = 45 has only about 2 effective samples, so no method can be calibrated there. That cell is reported but excluded from the worst case.
+
+The chosen candidate becomes `ratchet2e` for the real runs and hypotheses below, which are unchanged.
+
 ## Runs
 
 - **Real data:** every real stream on which E14 ran, with the same commands as E14 using `--modes ratchet2e`: KUKA physics and both KUKA detector scores, ME-AD f1 physics and all 9 detector scores, and ME-AD f2 physics.
