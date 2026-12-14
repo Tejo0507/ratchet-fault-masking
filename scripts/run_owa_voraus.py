@@ -44,6 +44,8 @@ def main():
     ap.add_argument("--bump-len", type=int, default=50, help="E8: bump length in cycles")
     ap.add_argument("--onset", type=int, default=None, help="wear onset (stream cycle index); default run_e2.ONSET")
     ap.add_argument("--span", type=int, default=None, help="sensitivity runs: EWMA smoothing span (default 25)")
+    ap.add_argument("--r2-spans", type=int, nargs=3, default=None,
+                    help="E21: RATCHET-2 fast/mid/slow spans (default 5 25 100); write to a separate --out folder")
     ap.add_argument("--beta", type=float, default=None, help="sensitivity runs: familywise false-alarm level (default 0.05)")
     ap.add_argument("--stream-seed", type=int, default=None,
                     help="replicated runs: independent block-bootstrap realisation of the healthy stream")
@@ -115,7 +117,10 @@ def main():
                 hs, suf = np.hstack([h, pc.transform(h, t)]), "_aug"
             for mode in a.modes:
                 for seed in a.seeds:
-                    mon = monitor_for(mode, seed, a.span, a.beta).fit(hf, t_fit, len(hs), t)
+                    mon = monitor_for(mode, seed, a.span, a.beta)
+                    if a.r2_spans:
+                        mon.r2_spans = tuple(a.r2_spans)
+                    mon.fit(hf, t_fit, len(hs), t)
                     s, al = mon.run(hs, t)
                     if mode == "oneway_db":
                         print(f"{name} {mode} seed{seed}: thr {mon.threshold:.2f} db {mon.db_delta:.3f} "
