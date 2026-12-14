@@ -44,6 +44,7 @@ def main():
     ap.add_argument("--bump-len", type=int, default=50, help="E8: bump length in cycles")
     ap.add_argument("--onset", type=int, default=None, help="wear onset (stream cycle index); default run_e2.ONSET")
     ap.add_argument("--span", type=int, default=None, help="sensitivity runs: EWMA smoothing span (default 25)")
+    ap.add_argument("--r2-floor", type=float, default=None, help="E26: reference floor c (slow-EWMA sd units)")
     ap.add_argument("--r2-spans", type=int, nargs=3, default=None,
                     help="E21: RATCHET-2 fast/mid/slow spans (default 5 25 100); write to a separate --out folder")
     ap.add_argument("--beta", type=float, default=None, help="sensitivity runs: familywise false-alarm level (default 0.05)")
@@ -120,6 +121,8 @@ def main():
                     mon = monitor_for(mode, seed, a.span, a.beta)
                     if a.r2_spans:
                         mon.r2_spans = tuple(a.r2_spans)
+                    if a.r2_floor is not None:
+                        mon.r2_floor = a.r2_floor
                     mon.fit(hf, t_fit, len(hs), t)
                     s, al = mon.run(hs, t)
                     if mode == "oneway_db":
