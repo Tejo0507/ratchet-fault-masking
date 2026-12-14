@@ -54,6 +54,29 @@ The chosen candidate becomes `ratchet2e` for the real runs and hypotheses below,
 - **Selection:** the same grid and the same selection rule, applied to C0-C4.
 - **Synthetic sanity check:** on an AR(1) with φ = 0.7 and n = 3000, the fit gives order 1, φ̂ = 0.698, and a simulated lag-1 correlation of 0.71.
 
+**Round 2 result (`results/metrics/E15_calib_select_round2.csv`).** The rule selects **C4 (sieve)**, with a worst-case excess of 0.275. The other candidates' worst-case excesses were 0.55-0.825.
+
+Healthy any-alarm rate (40 seeds per cell):
+
+| φ, n | C0 | C2 | **C4** |
+|---|---|---|---|
+| 0, 45 | 0.725 | 0.275 | 0.275 |
+| 0, 326 | 0.375 | 0.100 | 0.075 |
+| 0, 2000 | 0.025 | 0.025 | 0.025 |
+| 0.5, 45 | 0.875 | 0.600 | 0.325 |
+| 0.5, 326 | 0.550 | 0.500 | 0.125 |
+| 0.5, 2000 | 0.325 | 0.250 | 0.175 |
+| 0.9, 326 | 0.875 | 0.550 | 0.125 |
+| 0.9, 2000 | 0.475 | 0.050 | 0.050 |
+| 0.9, 45 (excluded) | 1.000 | 0.750 | 0.450 |
+
+**Diagnostic, which does not change the selection.** The cell is φ = 0.5, with B = 100 and B = 400 (40 seeds).
+
+- Single-scale RATCHET with the sieve calibration is close to nominal: 0.025-0.125 at n = 2000, and 0.075 at n = 326.
+- RATCHET-2's joint thresholds stay above nominal: 0.125-0.175. The remaining excess comes from the joint three-channel threshold step, not from the resampling. This is a known residual.
+
+`RATCHET2E_CALIB = "est_sieve"` was set before the real runs were launched.
+
 ## Runs
 
 - **Real data:** every real stream on which E14 ran, with the same commands as E14 using `--modes ratchet2e`: KUKA physics and both KUKA detector scores, ME-AD f1 physics and all 9 detector scores, and ME-AD f2 physics.

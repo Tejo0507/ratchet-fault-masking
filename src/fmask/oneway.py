@@ -148,7 +148,7 @@ class PeerContrast:
         return d
 
 
-RATCHET2E_CALIB = "est"
+RATCHET2E_CALIB = "est_sieve"
 
 
 def _fit_sieve(pool: np.ndarray, burn: int = 100) -> dict:
