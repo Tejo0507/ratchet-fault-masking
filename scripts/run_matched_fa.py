@@ -40,7 +40,11 @@ def job(args):
     v = np.log(s) if np.all(s > 0) else s
     task = x.task_id.to_numpy()
     cal = calib_mask(task)
-    mon = monitor_for(mode, seed).fit(v[cal, None], task[cal], horizon=int((~cal).sum()), task_stream=task[~cal])
+    floored = mode.endswith("_floor2")
+    mon = monitor_for(mode.removesuffix("_floor2"), seed)
+    if floored:
+        mon.r2_floor = 2.0
+    mon.fit(v[cal, None], task[cal], horizon=int((~cal).sum()), task_stream=task[~cal])
     h0 = mon.threshold
     hc0 = None if mon.h_ch is None else mon.h_ch.copy()
     E = _eval_ctx(group)
