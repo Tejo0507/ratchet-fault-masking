@@ -48,6 +48,8 @@ def main():
     ap.add_argument("--stream-seed", type=int, default=None,
                     help="replicated runs: independent block-bootstrap realisation of the healthy stream")
     ap.add_argument("--peer", action="store_true", help="E12 RATCHET-P: monitor peer contrasts (strategy suffix _peer)")
+    ap.add_argument("--augment", action="store_true",
+                    help="E16 RATCHET-2X: monitor joint signals AND their peer contrasts together (suffix _aug)")
     ap.add_argument("--wear-joints", type=int, nargs="+", default=None, help="E12: friction ramp in these joints only")
     ap.add_argument("--dip-jitter", type=float, default=0.0,
                     help="E12: each joint's dip times a factor drawn from U[1-X, 1+X] (stream seed)")
@@ -107,6 +109,10 @@ def main():
             if a.peer:
                 pc = PeerContrast().fit(h_fit, t_fit)
                 hf, hs, suf = pc.transform(h_fit, t_fit), pc.transform(h, t), "_peer"
+            if a.augment:
+                pc = PeerContrast().fit(h_fit, t_fit)
+                hf = np.hstack([h_fit, pc.transform(h_fit, t_fit)])
+                hs, suf = np.hstack([h, pc.transform(h, t)]), "_aug"
             for mode in a.modes:
                 for seed in a.seeds:
                     mon = monitor_for(mode, seed, a.span, a.beta).fit(hf, t_fit, len(hs), t)
