@@ -176,7 +176,8 @@ def main():
                 s, al = mon.run(h_str, t_str)
                 pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode + suf + cs, "seed": seed,
                               "cycle_id": cid, "task_id": t_str, "score": s, "alarm": al,
-                              "alarm_col": getattr(mon, "alarm_col", np.full(len(al), -1))}
+                              "alarm_col": getattr(mon, "alarm_col", np.full(len(al), -1)),
+                              "alarm_rate": getattr(mon, "alarm_rate", np.full(len(al), np.nan))}
                              ).to_csv(out / f"owa__phys__{mode}{suf}{cs}__seed{seed}.csv", index=False)
                 print(f"{exp} {mode}{suf}{cs} seed{seed}: thr {mon.threshold:.2f}, db {mon.db_delta:.3f}, "
                       f"alarms {al.sum()}", flush=True)
