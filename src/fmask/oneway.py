@@ -403,6 +403,8 @@ class OneWayMonitor:
         score = np.zeros(n)
         alarm = np.zeros(n, int)
         chmax = np.full(len(a), -np.inf)
+        acol = np.full(n, -1)
+        self.alarm_col = acol
         for i in range(n):
             t = task[i]
             zi = np.nan_to_num(z[i], nan=0.0)
@@ -431,6 +433,8 @@ class OneWayMonitor:
             score[i] = s
             if s > 1.0:
                 alarm[i] = 1
+                V = ((st["sm"] - st["r"]) / sdc[:, None]) / h_ch[:, None]
+                acol[i] = int(self.cols[int(np.argmax(V.max(axis=0)))])
                 if self.rearm:
                     st["r"] = st["sm"][1].copy()
                     st["sm"][-1] = st["sm"][1].copy()
