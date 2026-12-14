@@ -391,6 +391,47 @@ Proposition~\ref{prop:peer}(ii).
 minimum and the statistic are deterministic functions of each column's own past, so they are
 unchanged until a re-arm, and a re-arm happens only at an alarm.
 \end{proof}
+\paragraph{Floored reference.}
+A running minimum of healthy noise keeps setting new lows. Over a long run, the reference therefore
+sinks into the noise floor, the healthy statistic grows, and the calibrated thresholds grow with it.
+The floored reference stops this:
+\begin{equation}
+  r_{t,c} = \max\!\bigl(\min(r_{t-1,c},\, m^{(K)}_{t,c}),\; -\kappa\,\sigma_K\bigr),
+  \qquad r \gets \max(m^{(2)}_{t,c}, -\kappa\sigma_K) \text{ at a re-arm},
+  \label{eq:floor}
+\end{equation}
+with $\sigma_K$ the white-noise standard deviation of the slowest EWMA in calibration units and
+$\kappa \ge 0$. $\kappa = \infty$ recovers Equation~\eqref{eq:ratchet2}.
+
+\begin{proposition}[Floored reference]
+\label{prop:floor}
+(i) Between re-arms, the floored reference never rises, so Proposition~\ref{prop:ratchet2}(i) holds
+unchanged: no wear is absorbed.
+(ii) Let a harmless change lower a column by $\delta_t \ge 0$ over an interval and then return it to
+its earlier level. Assume no re-arm occurs in either stream. After the return, the column's statistic
+at scale $k$ exceeds its value in the same stream without the dip by at most
+$\min(\sup_t \delta_t,\ \kappa\sigma_K)/\sigma_k$.
+\end{proposition}
+\begin{proof}
+(i) Between re-arms, \eqref{eq:floor} is the maximum of a non-increasing sequence and a constant, so
+it is non-increasing. Proposition~\ref{prop:ratchet2}(i) uses only this property.
+(ii) After the return, the EWMAs of the two streams coincide up to a geometrically vanishing term, so
+the statistics differ only by the reference gap $r^0_t - r^\delta_t \ge 0$. The dip lowers the slow
+EWMA by at most $\sup\delta_t$, so the gap is at most $\sup\delta_t$. Without re-arms, both references
+start at 0 and never rise, so $r^0_t \le 0$, while $r^\delta_t \ge -\kappa\sigma_K$, so the gap is
+also at most $\kappa\sigma_K$. Dividing by $\sigma_k$ gives the bound.
+\end{proof}
+RATCHET-2X ($\kappa = \infty$) remembers a harmless dip in full and alarms when the signal returns
+(the recovery scenario of Proposition~\ref{prop:dip}). The floor anchors the reference to the
+calibrated healthy level: a return to that level adds at most $\kappa\sigma_K/\sigma_k$ to the
+statistic, a fixed fraction of the threshold. A rise above the calibrated level is still measured in
+full. The floor also keeps the reference inside $[-\kappa\sigma_K, 0]$ between re-arms, so the
+healthy statistic stops growing with the length of the run. The price follows from
+Proposition~\ref{prop:dip}. In its wear scenario, where a harmless drop persists and wear then
+rises from the bottom, the floored monitor counts the rise only from $-\kappa\sigma_K$ rather than
+from the bottom, so it detects that wear later than RATCHET-2X. Which behaviour is right depends on
+whether downward shifts in the deployment are more often harmless and transient or persistent.
+
 Part (ii) holds exactly only up to the first alarm. A Tier-2 alarm re-arms every column, including
 the peer columns, so their later behaviour is not covered by the proposition. In the experiments,
 Tier~1 stayed silent on the whole of the harmless-change streams (0 of 10, E22). Part (i) bounds the

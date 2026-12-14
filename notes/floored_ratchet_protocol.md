@@ -45,3 +45,13 @@ The reference still never rises except at a re-arm (r ← max(m_mid, −c·σ_sl
 - **F5 (reported, no threshold).** Harmless-return streams with any alarm; ME-AD false alarms per 1000.
 
 If F1-F4 hold, RATCHET-2XF replaces RATCHET-2X as the main detector. Otherwise the floor is reported as an ablation.
+
+## Addendum (about 01:25, after the floor proposition was written, before any stage-2 result was read)
+
+The floor proposition (Prop. 9), together with Prop. 4, predicts a **cost**. When a harmless drop persists and wear then rises from the bottom, the floored monitor counts the rise only from −c·σ_slow, so it should be slower than RATCHET-2X.
+
+- **Run:** E7R_dip2 settings (`--dip 2 --dip-at 20 --slopes 0.0005 0.0002`, 10 streams, 40 runs) with the floor → `E26_dip2`.
+- **F6 (predicted cost).** RATCHET-2XF's median delay on E7R_dip2 is larger than RATCHET-2X's.
+- **Reported:** detection count, and the median delay against frozen's on the same streams.
+
+F6 is a prediction of a weakness. If it holds, the trade-off is reported. It does not count against F1-F4.
