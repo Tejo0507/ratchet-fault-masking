@@ -56,6 +56,17 @@ slowest slopes (478 vs 652 and 266 vs 277 cycles).
 | Cox-Stuart (growing) | 1.61 | 5/5 | 44.9 |
 | Cox-Stuart (window 200) | 1.54 | 5/5 | 26.1 |
 
+## Update after the replicated runs (notes/replicated_results.md)
+
+On 10 independent healthy streams, Cox-Stuart's speed on the slowest no-task ramps does **not**
+replicate:
+- **Slowest no-task ramp:** 688 cycles with 6/10 detected, vs RATCHET's 578 with 10/10.
+- **0.0002 no-task:** 9/10 detected.
+- **Slope-0 control:** 1/20 streams with a false alarm.
+
+The single-stream advantage came from a slow trend in that one fixed stream. With task changes,
+Cox-Stuart is still faster on the slowest ramp (390 vs 596).
+
 ## Reading
 
 - A trend test pools evidence over its whole window, so on long, perfectly linear, very slow
