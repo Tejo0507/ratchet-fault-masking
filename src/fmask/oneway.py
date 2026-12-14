@@ -407,7 +407,10 @@ class OneWayMonitor:
         self.alarm_col = acol
         arate = np.full(n, np.nan)
         self.alarm_rate = arate
+        arates = np.full((n, 4), np.nan)
+        self.alarm_rates = arates
         lag_mid = (self.r2_spans[1] - 1) / 2.0
+        lag_slow = (self.r2_spans[-1] - 1) / 2.0
         for i in range(n):
             t = task[i]
             zi = np.nan_to_num(z[i], nan=0.0)
@@ -416,7 +419,7 @@ class OneWayMonitor:
                 known = t in self.mu
                 st = {"sm": np.zeros((len(a), m)) if known else np.tile(zi, (len(a), 1)),
                       "r": np.zeros(m), "burn": 0 if known else self.span, "zoff": np.zeros(m),
-                      "n": 0, "tr": np.zeros(m)}
+                      "n": 0, "tr": np.zeros(m), "tt": np.zeros(m)}
                 state[t] = st
             zi = zi - st["zoff"]
             st["sm"] = (1 - a)[:, None] * st["sm"] + a[:, None] * zi
@@ -431,6 +434,7 @@ class OneWayMonitor:
             fell = st["sm"][-1] < st["r"]
             st["tr"][fell] = st["n"]
             st["r"] = np.minimum(st["r"], st["sm"][-1])
+            st["tt"][st["sm"][1] <= st["r"]] = st["n"]
             S = np.max((st["sm"] - st["r"]) / sdc[:, None], axis=1)
             chmax = np.maximum(chmax, S)
             if h_ch is None:
@@ -443,11 +447,16 @@ class OneWayMonitor:
                 V = ((st["sm"] - st["r"]) / sdc[:, None]) / h_ch[:, None]
                 ci = int(np.argmax(V.max(axis=0)))
                 acol[i] = int(self.cols[ci])
-                arate[i] = (st["sm"][1, ci] - st["r"][ci]) / max(st["n"] - st["tr"][ci] - lag_mid, 1.0)
+                rise = st["sm"][1, ci] - st["r"][ci]
+                arate[i] = rise / max(st["n"] - st["tr"][ci] - lag_mid, 1.0)
+                dt0 = st["n"] - st["tt"][ci]
+                arates[i] = (arate[i], rise / max(dt0 - lag_mid, 1.0), rise / max(dt0, 1.0),
+                             (st["sm"][1, ci] - st["sm"][-1, ci]) / (lag_slow - lag_mid))
                 if self.rearm:
                     st["r"] = st["sm"][1].copy()
                     st["sm"][-1] = st["sm"][1].copy()
                     st["tr"][:] = st["n"]
+                    st["tt"][:] = st["n"]
         return score, alarm, chmax
 
     def _run_z(self, z, task, threshold, track_depth=False):
