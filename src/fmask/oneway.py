@@ -148,6 +148,88 @@ class PeerContrast:
         return d
 
 
+RATCHET2E_CALIB = "est"
+
+
+def _fit_sieve(pool: np.ndarray, burn: int = 100) -> dict:
+    X = np.nan_to_num(np.asarray(pool, float))
+    n, m = X.shape
+    mu = X.mean(0)
+    Xc = X - mu
+    pmax = max(0, min(10, n // 6))
+    coefs, orders = [], []
+    for j in range(m):
+        x = Xc[:, j]
+        best = (np.log(max(float(x @ x) / n, 1e-12)), 0, np.zeros(0))
+        for p in range(1, pmax + 1):
+            A = np.column_stack([x[p - k - 1:n - k - 1] for k in range(p)])
+            y = x[p:]
+            phi, *_ = np.linalg.lstsq(A, y, rcond=None)
+            if np.any(np.abs(np.roots(np.r_[1.0, -phi])) >= 0.999):
+                continue
+            s2 = float(np.mean((y - A @ phi) ** 2))
+            aic = np.log(max(s2, 1e-12)) + 2.0 * p / len(y)
+            if aic < best[0]:
+                best = (aic, p, phi)
+        orders.append(best[1])
+        coefs.append(best[2])
+    P = max(orders) if orders else 0
+    R = np.empty((n - P, m))
+    for j in range(m):
+        x, phi, p = Xc[:, j], coefs[j], orders[j]
+        pred = np.zeros(n - P)
+        for k in range(p):
+            pred += phi[k] * x[P - k - 1:n - k - 1]
+        R[:, j] = x[P:] - pred
+    R -= R.mean(0)
+    return dict(mu=mu, coefs=coefs, orders=orders, resid=R, burn=burn)
+
+
+def _sim_sieve(sv: dict, n: int, rng) -> np.ndarray:
+    m = len(sv["coefs"])
+    total = n + sv["burn"]
+    E = sv["resid"][rng.integers(0, len(sv["resid"]), total)]
+    from scipy.signal import lfilter
+    X = np.empty((total, m))
+    for j in range(m):
+        phi = sv["coefs"][j]
+        X[:, j] = lfilter([1.0], np.r_[1.0, -phi], E[:, j]) if len(phi) else E[:, j]
+    return X[sv["burn"]:] + sv["mu"]
+
+
+def optimal_block_length(x: np.ndarray) -> float:
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    n = len(x)
+    if n < 20:
+        return 1.0
+    x = x - x.mean()
+    var = float(x @ x) / n
+    if var <= 0:
+        return 1.0
+    max_lag = min(n - 1, int(np.ceil(np.sqrt(n))) + int(np.ceil(np.sqrt(np.log10(n)))) + 50)
+    acov = np.array([float(x[:n - k] @ x[k:]) / n for k in range(max_lag + 1)])
+    rho = acov / var
+    kn = max(5, int(np.ceil(np.sqrt(np.log10(n)))))
+    crit = 2.0 * np.sqrt(np.log10(n) / n)
+    m = max_lag - kn
+    for lag in range(1, max_lag - kn + 1):
+        if np.all(np.abs(rho[lag:lag + kn]) < crit):
+            m = lag - 1
+            break
+    M = min(2 * max(m, 1), max_lag)
+    k = np.arange(-M, M + 1)
+    t = np.abs(k) / M
+    lam = np.where(t <= 0.5, 1.0, np.where(t <= 1.0, 2.0 * (1.0 - t), 0.0))
+    R = acov[np.abs(k)]
+    g0 = float(np.sum(lam * R))
+    G = float(np.sum(lam * np.abs(k) * R))
+    D = (4.0 / 3.0) * g0 ** 2
+    if D <= 0:
+        return 1.0
+    return float((2.0 * G ** 2 / D) ** (1.0 / 3.0) * n ** (1.0 / 3.0))
+
+
 def monitor_for(strategy: str, seed: int = 0, span: int | None = None, beta: float | None = None) -> "OneWayMonitor":
     extra = {} if span is None else {"span": span}
     if beta is not None:
@@ -185,6 +267,7 @@ class OneWayMonitor:
     rearm: bool = True
     r2_spans: tuple = (5, 25, 100)
     h_ch: np.ndarray | None = None
+    calib: str = "mbb"
     seed: int = 0
     mu: dict = field(default_factory=dict)
     sd: dict = field(default_factory=dict)
@@ -203,6 +286,15 @@ class OneWayMonitor:
         sched = sched[:horizon]
         pools = {t: self._z(h_cal[task_cal == t], t) for t in np.unique(task_cal)}
 
+        calib = self.calib if self.mode != "ratchet2e" or self.calib != "mbb" else RATCHET2E_CALIB
+        est_aware = calib != "mbb"
+        if calib in ("est_pw", "est_sb"):
+            bl = [optimal_block_length(p[:, j]) for p in pools.values() for j in range(p.shape[1])]
+            nmin = min(len(p) for p in pools.values())
+            self.block = int(np.clip(np.ceil(np.nanmedian(bl)), 1, max(1, nmin // 3)))
+        sampler = self._stationary_sample if calib == "est_sb" else self._block_sample
+        sieves = {t: _fit_sieve(p) for t, p in pools.items()} if calib == "est_sieve" else None
+
         def streams():
             rng = np.random.default_rng(self.seed)
             for _ in range(self.n_boot):
@@ -210,10 +302,19 @@ class OneWayMonitor:
                 for t in np.unique(sched):
                     idx = np.where(sched == t)[0]
                     pool = pools.get(t, pools[next(iter(pools))])
-                    z[idx] = self._block_sample(pool, len(idx), rng)
+                    if sieves is not None:
+                        sv = sieves.get(t, sieves[next(iter(sieves))])
+                        sim = _sim_sieve(sv, len(pool) + len(idx), rng)
+                        cal_sim = sim[:len(pool)]
+                        z[idx] = (sim[len(pool):] - cal_sim.mean(0)) / (cal_sim.std(0) + 1e-9)
+                        continue
+                    z[idx] = sampler(pool, len(idx), rng)
+                    if est_aware:
+                        res = sampler(pool, len(pool), rng)
+                        z[idx] = (z[idx] - res.mean(0)) / (res.std(0) + 1e-9)
                 yield z
 
-        if self.mode == "ratchet2":
+        if self.mode in ("ratchet2", "ratchet2e"):
             M = np.array([self._run_r2(z, sched, None)[2] for z in streams()])
             self.h_ch = self._joint_thresholds(M, self.beta)
             self.threshold = 1.0
@@ -231,6 +332,19 @@ class OneWayMonitor:
             maxima[b] = np.nanmax(s)
         self.threshold = float(np.quantile(maxima, 1 - self.beta))
         return self
+
+    def _stationary_sample(self, pool, n, rng):
+        L = len(pool)
+        if L == 0:
+            return np.zeros((n, pool.shape[1]))
+        p = 1.0 / max(1, self.block)
+        idx = np.empty(n, int)
+        i = int(rng.integers(0, L))
+        for k in range(n):
+            if k > 0:
+                i = int(rng.integers(0, L)) if rng.random() < p else (i + 1) % L
+            idx[k] = i
+        return pool[idx]
 
     def _block_sample(self, pool, n, rng):
         L = len(pool)
@@ -253,7 +367,7 @@ class OneWayMonitor:
         for t in np.unique(task):
             m = task == t
             z[m] = self._z(h[m], t)
-        if self.mode == "ratchet2":
+        if self.mode in ("ratchet2", "ratchet2e"):
             return self._run_r2(z, task, self.h_ch)[:2]
         return self._run_z(z, task, self.threshold)
 

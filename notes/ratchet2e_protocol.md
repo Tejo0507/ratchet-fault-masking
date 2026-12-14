@@ -43,6 +43,17 @@ A synthetic check showed that the estimation-aware step alone is not enough. On 
 
 The chosen candidate becomes `ratchet2e` for the real runs and hypotheses below, which are unchanged.
 
+**Round 1 result (synthetic only; `results/metrics/E15_calib_select.csv`).**
+
+- The rule selected C2, with a worst-case excess of 0.55.
+- No block candidate is acceptable. With φ = 0.5, even a 2000-cycle pool gives 25-32% healthy streams with an alarm, against 2.5% for white noise. Block resampling breaks the dependence at block joins and biases the long-run variance low, by an amount of order 1/b.
+
+**Round 2 (added before any real-data run, disclosed here).**
+
+- **C4:** estimation-aware sieve bootstrap (Bühlmann 1997). Per indicator column, an AR(p) is fitted by least squares, with p chosen by AIC up to min(10, n/6) and constrained to be stationary. Residual rows are resampled jointly, which keeps the correlation between joints. Each bootstrap simulates a pool of the calibration length followed by the stream, and the stream is standardised with the simulated pool's mean and sd.
+- **Selection:** the same grid and the same selection rule, applied to C0-C4.
+- **Synthetic sanity check:** on an AR(1) with φ = 0.7 and n = 3000, the fit gives order 1, φ̂ = 0.698, and a simulated lag-1 correlation of 0.71.
+
 ## Runs
 
 - **Real data:** every real stream on which E14 ran, with the same commands as E14 using `--modes ratchet2e`: KUKA physics and both KUKA detector scores, ME-AD f1 physics and all 9 detector scores, and ME-AD f2 physics.

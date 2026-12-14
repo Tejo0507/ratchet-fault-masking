@@ -27,7 +27,8 @@ def inf(v):
     return np.where(np.isnan(np.asarray(v, float)), np.inf, np.asarray(v, float))
 
 
-def scores() -> tuple[pd.DataFrame, pd.DataFrame]:
+def scores(modes=None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    modes = MODES[:3] if modes is None else modes
     lab = pd.read_csv(CSV / "E1f1_mid" / "labels.csv")
     l0, l1 = (lab.label == 0).to_numpy(), (lab.label == 1).to_numpy()
     first1 = int(np.flatnonzero(l1)[0])
@@ -35,7 +36,7 @@ def scores() -> tuple[pd.DataFrame, pd.DataFrame]:
     for src, (exp, pat, det) in SOURCES["E1f1"].items():
         for seed in SEEDS:
             al_own = pd.read_csv(CSV / exp / pat.format(seed=0 if det else seed)).alarm.to_numpy().astype(bool)
-            for m in ["own_threshold"] + MODES[:3]:
+            for m in ["own_threshold"] + list(modes):
                 al = al_own if m == "own_threshold" else pd.read_csv(
                     CSV / "E1f1_scoreowa" / f"sowa__{src}__{m}__seed{seed}.csv").alarm.to_numpy().astype(bool)
                 hit = np.flatnonzero(al & l1)
@@ -50,7 +51,7 @@ def scores() -> tuple[pd.DataFrame, pd.DataFrame]:
     ku = []
     for src in SOURCES["E4"]:
         for seed in SEEDS:
-            for m in MODES[:3]:
+            for m in modes:
                 al = pd.read_csv(CSV / "E4_scoreowa" / f"sowa__{src}__{m}__seed{seed}.csv").alarm.to_numpy().astype(bool)
                 post = np.flatnonzero(al & after)
                 ku.append(dict(detector=src, mode=m, seed=seed, fa=1000 * al[healthy].mean(),
