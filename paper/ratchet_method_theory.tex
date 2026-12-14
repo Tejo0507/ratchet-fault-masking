@@ -317,3 +317,33 @@ sets it. Part (i) holds for every channel, so adding time scales gives up none o
 guarantee. What the extra channels can cost is false alarms on real streams that depart from the
 bootstrap model at short time scales. That is the case in the remark on false alarms above, and the
 experiments report it.
+
+\subsubsection{Combined detector (RATCHET-2X)}
+\label{sec:ratchet2x}
+RATCHET-2X runs RATCHET-2 on the $2J$ columns
+$(z_{t,1}, \dots, z_{t,J}, d_{t,1}, \dots, d_{t,J})$, with $d_{t,j}$ the peer contrast of
+Equation~\eqref{eq:peer}. Each column is standardised with its own calibration statistics. The
+bootstrap resamples whole calibration rows, so the deterministic link between $z$ and $d$ within a
+cycle is preserved, and the joint thresholds of Section~\ref{sec:ratchet2} spend one familywise
+budget $\beta$ across all columns and time scales.
+
+\begin{corollary}[RATCHET-2X absorbs neither global nor local wear]
+\label{cor:ratchet2x}
+If wear adds $w_t \ge 0$ to any subset of joints, every column that the wear raises, $z_{t,i}$ for
+each worn joint and, for local wear, $d_{t,i}$ as well, satisfies part (i) of
+Proposition~\ref{prop:ratchet2}. The delay is therefore at most the smaller of the RATCHET-2 delay on
+the $z$ columns and the RATCHET-2 delay on the $d$ columns, each evaluated at the thresholds of the
+combined calibration.
+\end{corollary}
+\begin{proof}
+Wear on joint $i$ raises $z_{t,i}$ by $w_t$, and, when only joint $i$ wears, raises $d_{t,i}$ by
+$w_t$ (Proposition~\ref{prop:peer}(ii)). Each such column is a linear function of the stream plus
+the wear, so Proposition~\ref{prop:ratchet2}(i) applies to it. An alarm is raised as soon as any
+column and channel exceeds its threshold, which gives the bound.
+\end{proof}
+Wear that is common to all joints is invisible to the $d$ columns but fully visible to the $z$
+columns; wear on one joint is visible to both, and its peer column is usually less noisy because
+the common-mode variation has been removed. The combined detector thus needs no prior knowledge of
+whether a fault is local or global. It gives up the common-mode invariance of RATCHET-P: a harmless
+change that raises every joint also raises the $z$ columns. When a deployment needs that invariance,
+the peer-only monitor is the right choice.
