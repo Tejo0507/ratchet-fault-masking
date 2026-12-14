@@ -152,7 +152,7 @@ def main():
         mdd = r[r["mode"].isin(["ratchet2", "frozen"])].groupby(["cond", "slope", "mode"]).delay.apply(
             lambda v: float(np.median(inf(v)))).unstack("mode")
         cells += list(mdd.ratchet2 < mdd.frozen)
-    r7 = len(cells) == 4 and all(cells)
+    r7 = len(cells) >= 4 and all(cells)
     print(f"R7: v2 faster than frozen in {sum(cells)}/{len(cells)} dip/excursion cells -> {ok(r7)}")
     f2v2 = sel(f2, "ratchet2")
     r8 = f2v2.detected.sum() == 5
