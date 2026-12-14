@@ -66,6 +66,12 @@ Each protocol was committed before its runs.
 | E19 | fault localisation by RATCHET-2X's alarm attribution | L1-L4 hold: worn joint named 60/60; real joint-3 gearbox fault named 10/10 (base rate 4%) |
 | E20 | wear on 2-3 joints | W1-W3 hold: 50/50 detected, worn joint named 50/50, 138 vs RATCHET-2's 152 |
 
+| E21 | span sensitivity (0.6x, 2x) | T1-T4 hold; benchmark delays within 0.96-1.12x; on real data the spans set the delay vs FA balance |
+| E22 | two-tier alarms | K1-K4 hold: Tier 1 silent on the harmless whole-robot change (0/10), catches 60/60 local and 10/10 real-fault seeds |
+| E23 | wear-rate estimate at the alarm | G1-G3 hold (ρ 0.93/0.97 within condition); absolute first-alarm rate biased low after a long healthy prefix, so reported as a severity ranking |
+| E24 | RATCHET-2X on NIST UR5 (harmless changes) | 0 false alarms in 5/5 seeds; max score 0.5 of threshold |
+| - | runtime | 50 µs per cycle (one core, pure Python), 56 s one-off calibration |
+
 **New capability (E19, E20).** RATCHET-2X names the worn joint in 110/110 synthetic-wear runs and in 10/10 real-fault seeds, and labels the wear local or robot-wide. Detection is unchanged by this.
 
 **Method lineage for the paper.** RATCHET v1 → RATCHET-2 (multi-scale) → **RATCHET-2X** (multi-scale, joint signals plus peer contrasts). The theory (`paper/ratchet_method_theory.tex`) covers each step:

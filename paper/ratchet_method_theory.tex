@@ -355,6 +355,44 @@ column and channel exceeds its threshold, which gives the bound.
 Wear that is common to all joints is invisible to the $d$ columns but fully visible to the $z$
 columns; wear on one joint is visible to both, and its peer column is usually less noisy because
 the common-mode variation has been removed. The combined detector thus needs no prior knowledge of
-whether a fault is local or global. It gives up the common-mode invariance of RATCHET-P: a harmless
-change that raises every joint also raises the $z$ columns. When a deployment needs that invariance,
-the peer-only monitor is the right choice.
+whether a fault is local or global. On its own, it gives up the common-mode invariance of RATCHET-P:
+a harmless change that raises every joint also raises the $z$ columns. The attribution below
+recovers that invariance without a second monitor.
+
+\paragraph{Attribution and alarm tiers.}
+At an alarm at time $t$, RATCHET-2X reports the column
+\begin{equation}
+  c^\ast_t = \arg\max_{c} \max_{k} \frac{m^{(k)}_{t,c} - r_{t,c}}{\sigma_k h_c},
+  \label{eq:attrib}
+\end{equation}
+the joint $j^\ast_t = c^\ast_t \bmod J$, and a tier: \emph{Tier~1} (joint alarm) if $c^\ast_t$ is a
+peer column $d_{\cdot,j}$, \emph{Tier~2} (robot-wide alarm) if it is a raw column $z_{\cdot,j}$. Detection
+is unchanged: an alarm in either tier is an alarm.
+
+\begin{proposition}[Localisation and common-mode immunity of Tier~1]
+\label{prop:tiers}
+(i) Let wear raise joint $i$ only, from time $\tau$. The raw columns $z_{\cdot,j}$, $j \ne i$, then
+have exactly their healthy distribution. An alarm after $\tau$ attributed to one of them therefore
+requires those healthy columns alone to cross their thresholds within the detection delay. Its
+probability is at most their false-alarm probability over that interval, and it falls as the delay
+shrinks. The peer columns $d_{\cdot,j}$, $j \ne i$, are perturbed by at most the bracketing
+order-statistic gap of Proposition~\ref{prop:peer}(ii).
+(ii) Let a harmless change add the same $c_t$ to every $z_{t,j}$. Up to the first alarm, every peer
+column, its EWMAs, its reference and its statistic are exactly what they would be without the
+change. The probability of a Tier-1 alarm before the first alarm of any tier is therefore its healthy
+value.
+\end{proposition}
+\begin{proof}
+(i) Wear on joint $i$ changes only $z_{\cdot,i}$, so the other raw columns are the healthy stream.
+Equation~\eqref{eq:attrib} selects such a column only if its own normalised statistic is the largest
+and exceeds one, which is a healthy-stream exceedance. For $d_{\cdot,j}$, $j \ne i$, the bound is
+Proposition~\ref{prop:peer}(ii).
+(ii) By Proposition~\ref{prop:peer}(i), every $d_{t,j}$ is unchanged. The EWMAs, the running
+minimum and the statistic are deterministic functions of each column's own past, so they are
+unchanged until a re-arm, and a re-arm happens only at an alarm.
+\end{proof}
+Part (ii) holds exactly only up to the first alarm. A Tier-2 alarm re-arms every column, including
+the peer columns, so their later behaviour is not covered by the proposition. In the experiments,
+Tier~1 stayed silent on the whole of the harmless-change streams (0 of 10, E22). Part (i) bounds the
+risk of naming a wrong joint by a false-alarm probability. In the experiments the worn joint was named
+in 110 of 110 synthetic runs and in 10 of 10 seeds of the real gearbox fault (E19, E20).

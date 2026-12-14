@@ -405,6 +405,9 @@ class OneWayMonitor:
         chmax = np.full(len(a), -np.inf)
         acol = np.full(n, -1)
         self.alarm_col = acol
+        arate = np.full(n, np.nan)
+        self.alarm_rate = arate
+        lag_mid = (self.r2_spans[1] - 1) / 2.0
         for i in range(n):
             t = task[i]
             zi = np.nan_to_num(z[i], nan=0.0)
@@ -412,7 +415,8 @@ class OneWayMonitor:
             if st is None:
                 known = t in self.mu
                 st = {"sm": np.zeros((len(a), m)) if known else np.tile(zi, (len(a), 1)),
-                      "r": np.zeros(m), "burn": 0 if known else self.span, "zoff": np.zeros(m)}
+                      "r": np.zeros(m), "burn": 0 if known else self.span, "zoff": np.zeros(m),
+                      "n": 0, "tr": np.zeros(m)}
                 state[t] = st
             zi = zi - st["zoff"]
             st["sm"] = (1 - a)[:, None] * st["sm"] + a[:, None] * zi
@@ -423,6 +427,9 @@ class OneWayMonitor:
                     st["sm"][:] = 0.0
                     st["r"][:] = 0.0
                 continue
+            st["n"] += 1
+            fell = st["sm"][-1] < st["r"]
+            st["tr"][fell] = st["n"]
             st["r"] = np.minimum(st["r"], st["sm"][-1])
             S = np.max((st["sm"] - st["r"]) / sdc[:, None], axis=1)
             chmax = np.maximum(chmax, S)
@@ -434,10 +441,13 @@ class OneWayMonitor:
             if s > 1.0:
                 alarm[i] = 1
                 V = ((st["sm"] - st["r"]) / sdc[:, None]) / h_ch[:, None]
-                acol[i] = int(self.cols[int(np.argmax(V.max(axis=0)))])
+                ci = int(np.argmax(V.max(axis=0)))
+                acol[i] = int(self.cols[ci])
+                arate[i] = (st["sm"][1, ci] - st["r"][ci]) / max(st["n"] - st["tr"][ci] - lag_mid, 1.0)
                 if self.rearm:
                     st["r"] = st["sm"][1].copy()
                     st["sm"][-1] = st["sm"][1].copy()
+                    st["tr"][:] = st["n"]
         return score, alarm, chmax
 
     def _run_z(self, z, task, threshold, track_depth=False):
