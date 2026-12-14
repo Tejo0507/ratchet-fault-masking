@@ -232,6 +232,19 @@ def test_ratchet2x_attribution_names_the_worn_joint():
     assert np.all(mon.alarm_col[al == 0] == -1)
 
 
+def test_ratchet2_rate_estimate_orders_wear_rates():
+    n, onset = 1500, 400
+    cal = np.random.default_rng(3).normal(0, 1, (400, 2))
+    mon = OneWayMonitor(mode="ratchet2", n_boot=60, seed=0).fit(cal, np.zeros(400, int), n)
+    rates = []
+    for s in (0.005, 0.02):
+        x = np.random.default_rng(4).normal(0, 1, (n, 2))
+        x[onset:, 0] += s * np.arange(n - onset)
+        _, al = mon.run(x, np.zeros(n, int))
+        rates.append(mon.alarm_rate[onset + _first(al, onset)])
+    assert 0 < rates[0] < rates[1]
+
+
 def _ar1(n, phi, seed):
     rng = np.random.default_rng(seed)
     x = np.zeros(n)
