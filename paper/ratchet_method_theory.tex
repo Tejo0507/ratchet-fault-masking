@@ -246,6 +246,11 @@ unchanged, so RATCHET-P's statistic, reference and alarms are unchanged.
 Proposition~\ref{prop:noabsorb} applies to $d_{t,i}$: RATCHET-P absorbs none of it. For every other
 joint $j \ne i$, $|\Delta d_{t,j}|$ is at most the gap between the two order statistics of
 $\{z_{t,k}\}_{k \ne j}$ that bracket the median.
+(iii) More generally, let wear raise a set $W$ of joints, and let $i \in W$ have at most
+$\lfloor (J-2)/2 \rfloor$ worn peers, $|W \setminus \{i\}| \le \lfloor (J-2)/2 \rfloor$. Then
+$\operatorname{med}_{k \ne i} z^w_{t,k}$ lies between two order statistics of the \emph{unworn} peers
+$\{z^0_{t,k}\}_{k \notin W}$. Hence $d_{t,i}$ keeps joint $i$'s wear $w_{t,i}$ up to a bounded,
+wear-independent term, and Proposition~\ref{prop:noabsorb} applies to it.
 \end{proposition}
 \begin{proof}
 (i) The median commutes with a common shift: $\operatorname{med}_{k \ne j}(z_{t,k} + c_t) =
@@ -254,6 +259,12 @@ $\{z_{t,k}\}_{k \ne j}$ that bracket the median.
 fixed function of the stream plus $w_t$, which is the setting of
 Proposition~\ref{prop:noabsorb}. For $j \ne i$, raising one of the $J-1 \ge 3$ values can move the
 median only to the next order statistic, which bounds the change.
+(iii) The $J-1$ peers of joint $i$ contain at least $J-1-\lfloor (J-2)/2 \rfloor$ unworn values,
+which is more than half of them. Raising the worn peers by any non-negative amounts can move the
+median of the peers only within the range spanned by the unworn values. This range does not depend
+on the wear, so $d_{t,i} = z^0_{t,i} + w_{t,i} - \operatorname{med}_{k \ne i} z^w_{t,k}$ differs from
+$z^0_{t,i} + w_{t,i}$ by a term bounded by the unworn values, which is the setting of
+Proposition~\ref{prop:noabsorb}.
 \end{proof}
 Proposition~\ref{prop:dip} showed that no monitor that sees one joint's signal alone can tell a
 harmless dip-then-return from wear. The peer contrast uses the other joints at the same cycle as
