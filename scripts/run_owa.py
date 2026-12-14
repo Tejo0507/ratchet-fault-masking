@@ -119,6 +119,8 @@ def main():
     ap.add_argument("--out", default=None, help="experiment folder name (default from the dataset)")
     ap.add_argument("--peer", action="store_true",
                     help="E12 RATCHET-P: monitor per-joint peer contrasts (strategy suffix _peer)")
+    ap.add_argument("--scales", type=float, nargs="+", default=None,
+                    help="E17: also write runs with every threshold scaled by each c (strategy suffix _c<c>)")
     ap.add_argument("--augment", action="store_true",
                     help="E16 RATCHET-2X: monitor joint signals AND their peer contrasts together (suffix _aug)")
     a = ap.parse_args()
@@ -158,11 +160,20 @@ def main():
     for mode in a.modes:
         for seed in a.seeds:
             mon = monitor_for(mode, seed).fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
-            s, al = mon.run(h_str, t_str)
-            pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode + suf, "seed": seed,
-                          "cycle_id": cid, "task_id": t_str, "score": s, "alarm": al}
-                         ).to_csv(out / f"owa__phys__{mode}{suf}__seed{seed}.csv", index=False)
-            print(f"{exp} {mode}{suf} seed{seed}: thr {mon.threshold:.2f}, db {mon.db_delta:.3f}, alarms {al.sum()}", flush=True)
+            h0, t0 = (None if mon.h_ch is None else mon.h_ch.copy()), mon.threshold
+            for c in (a.scales or [None]):
+                cs = "" if c is None else f"_c{c:g}"
+                if c is not None:
+                    if h0 is not None:
+                        mon.h_ch = c * h0
+                    else:
+                        mon.threshold = c * t0
+                s, al = mon.run(h_str, t_str)
+                pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode + suf + cs, "seed": seed,
+                              "cycle_id": cid, "task_id": t_str, "score": s, "alarm": al}
+                             ).to_csv(out / f"owa__phys__{mode}{suf}{cs}__seed{seed}.csv", index=False)
+                print(f"{exp} {mode}{suf}{cs} seed{seed}: thr {mon.threshold:.2f}, db {mon.db_delta:.3f}, "
+                      f"alarms {al.sum()}", flush=True)
 
 
 if __name__ == "__main__":
