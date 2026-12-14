@@ -60,7 +60,7 @@ What I did not find anywhere:
 
 **Overall.** The paper is publishable as an empirical and diagnostic study. It is not a discovery paper. Its novelty is:
 - (i) the first measurement of masking for modern self-updating and TTA detectors on real robot wear;
-- (ii) a pre-registered, predictive boundary derived from the update rule, including the recalibration effect;
+- (ii) a predictive boundary, with the protocol fixed before the runs, derived from the update rule, including the recalibration effect;
 - (iii) an honest safety-layer evaluation.
 
 If the introduction keeps saying "self-updating detectors may learn faults as normal, a risk that has been named but never measured", a reviewer who knows process monitoring will reject it. The survey's Theme 5.2 ("risks are named, not measured") is only true for the ML/TTA literature, not for process monitoring.

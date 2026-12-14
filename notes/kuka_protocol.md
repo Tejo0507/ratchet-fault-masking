@@ -1,4 +1,4 @@
-# E4: KUKA KR16 accelerated wear test, pre-registered protocol
+# E4: KUKA KR16 accelerated wear test, protocol fixed before the runs
 
 **Frozen 13 Dec 2026, before any stream-period KUKA data was looked at.** The git commit
 that adds this file is the timestamp. Only the file list, the README and one October 2022

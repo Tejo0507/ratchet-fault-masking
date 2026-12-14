@@ -281,7 +281,7 @@ In total there are 128 run-phase disagreements: 51 for prediction 1 and 77 for p
 ## Limits
 
 - **Four streams from one rig.** S3B3 is the least reliable: the archive holds 6,324 files, but the readme says 4,448.
-- **"Detected" counts any single alarm.** The frozen detector and several adaptive ones alarm on many healthy-reference cycles (up to 959 per 1000 for S1B4 AE adabn). So "detected" often means "alarmed by noise". A stricter definition was not pre-registered and is not used here.
+- **"Detected" counts any single alarm.** The frozen detector and several adaptive ones alarm on many healthy-reference cycles (up to 959 per 1000 for S1B4 AE adabn). So "detected" often means "alarmed by noise". A stricter definition was not part of the protocol fixed before the runs and is not used here.
 - **The data cannot test what masking predicts most.** The final 50 files of each bearing are an extreme rise, so the result it predicts, "learned away, alarm missed", rarely shows up as a missed final phase.
 - **No VAE.** It was optional and was not run.
 

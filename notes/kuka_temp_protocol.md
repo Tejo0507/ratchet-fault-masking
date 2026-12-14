@@ -1,4 +1,4 @@
-# E4T: explain-or-ratchet on KUKA with a temperature covariate (pre-registration)
+# E4T: explain-or-ratchet on KUKA with a temperature covariate (protocol fixed before the runs)
 
 Written and committed **before** any E4T result was computed (13 Dec 2026).
 

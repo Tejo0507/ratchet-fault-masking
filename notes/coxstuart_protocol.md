@@ -1,4 +1,4 @@
-# E5CS: Cox-Stuart trend test as a baseline for the one-way monitor (pre-registration)
+# E5CS: Cox-Stuart trend test as a baseline for the one-way monitor (protocol fixed before the runs)
 
 Written and committed **before** any Cox-Stuart run (14 Dec 2026).
 
