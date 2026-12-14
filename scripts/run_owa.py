@@ -36,6 +36,16 @@ def load_me_ad_f1():
     return d, specs, "E1f1_owa", REPO / "results/csv/E1f1_mid/labels.csv"
 
 
+F2 = ["2000", "2100", "2200", "2300", "2400", "2500", "3000", "3100"]
+
+
+def load_me_ad_f2():
+    from fmask.data import me_ad
+    d = me_ad.load_split(labels="dataset_mid", ops=F2, n_stream_healthy=25, order="counter", channels="all")
+    specs = me_ad_specs(d.channel_names)
+    return d, specs, "E13_meadf2_owa", REPO / "results/csv/E1f2_mid/labels.csv"
+
+
 def load_nist():
     from fmask.data import nist
     d = nist.load_split(train_condition=0, window=125, calib_stride=25)
@@ -55,8 +65,8 @@ def load_kuka():
     return d, None, "E4_kuka_owa" + ("" if KUKA_FILTER else "_nofilter"), kuka.labels_table(d.stream)
 
 
-DATASETS = {"me_ad_f1": load_me_ad_f1, "nist": load_nist, "kuka": load_kuka}
-SIGN_FLIP = {"me_ad_f1": True, "nist": True, "kuka": False}
+DATASETS = {"me_ad_f1": load_me_ad_f1, "me_ad_f2": load_me_ad_f2, "nist": load_nist, "kuka": load_kuka}
+SIGN_FLIP = {"me_ad_f1": True, "me_ad_f2": True, "nist": True, "kuka": False}
 
 
 def indicators(name, loader):
