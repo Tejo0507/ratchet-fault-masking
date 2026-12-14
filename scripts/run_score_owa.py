@@ -50,8 +50,12 @@ def calib_mask(task: np.ndarray, n_cal: int = N_CAL) -> np.ndarray:
     return m
 
 
+BUMP = {"x": 0.0, "at": 10000, "len": 50}
+
+
 def job(args):
-    group, src, mode, seed = args
+    group, src, mode, seed = args[:4]
+    bump = args[4] if len(args) > 4 else BUMP
     exp, pat, det = SOURCES[group][src]
     x = pd.read_csv(CSV / exp / pat.format(seed=0 if det else seed))
     s = x.score.to_numpy(float)
@@ -59,10 +63,17 @@ def job(args):
     v = np.log(s) if log else s
     task = x.task_id.to_numpy()
     cal = calib_mask(task)
+    if bump["x"]:
+        v = v.copy()
+        for t in np.unique(task):
+            sd = np.std(v[cal & (task == t)]) if (cal & (task == t)).any() else np.std(v[cal])
+            rows = np.flatnonzero((task == t) & ~cal)
+            rows = rows[(rows >= bump["at"]) & (rows < bump["at"] + bump["len"])]
+            v[rows] += bump["x"] * sd
     mon = monitor_for(mode, seed).fit(v[cal, None], task[cal], horizon=int((~cal).sum()), task_stream=task[~cal])
     sc, al = np.zeros(len(v)), np.zeros(len(v), int)
     sc[~cal], al[~cal] = mon.run(v[~cal, None], task[~cal])
-    out = CSV / f"{group}_scoreowa"
+    out = CSV / (f"{group}_scoreowa" + (f"_bump{bump['x']:g}" if bump["x"] else ""))
     pd.DataFrame({"method": "sowa", "detector": src, "strategy": mode, "seed": seed, "cycle_id": x.cycle_id,
                   "task_id": task, "score": sc, "alarm": al}
                  ).to_csv(out / f"sowa__{src}__{mode}__seed{seed}.csv", index=False)
@@ -74,13 +85,17 @@ def main():
     ap.add_argument("--procs", type=int, default=8)
     ap.add_argument("--only", nargs="+", default=list(SOURCES))
     ap.add_argument("--modes", nargs="+", default=MODES)
+    ap.add_argument("--bump", type=float, default=0.0, help="E8S: excursion size in calibration SDs")
+    ap.add_argument("--bump-at", type=int, default=10000)
+    ap.add_argument("--bump-len", type=int, default=50)
     a = ap.parse_args()
+    bump = {"x": a.bump, "at": a.bump_at, "len": a.bump_len}
     jobs = []
     for g in a.only:
-        out = CSV / f"{g}_scoreowa"
+        out = CSV / (f"{g}_scoreowa" + (f"_bump{a.bump:g}" if a.bump else ""))
         out.mkdir(parents=True, exist_ok=True)
         shutil.copy(CSV / LABELS[g] / "labels.csv", out / "labels.csv")
-        jobs += [(g, src, m, s) for src in SOURCES[g] for m in a.modes for s in SEEDS]
+        jobs += [(g, src, m, s, bump) for src in SOURCES[g] for m in a.modes for s in SEEDS]
     jobs.sort(key=lambda j: (j[0] != "E1f1", j[2] != "coxstuart_w200"))
     with Pool(a.procs) as p:
         for msg in p.imap_unordered(job, jobs):
