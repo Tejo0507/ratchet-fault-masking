@@ -228,3 +228,35 @@ bootstrap blocks reproduce, and harmless upward changes not seen in calibration 
 like wear to RATCHET (and to a frozen reference). For this reason all experiments report the
 observed false-alarm rate on healthy data rather than relying on the nominal $\beta$, and the
 covariate step is the intended remedy for the third case.
+
+\subsubsection{Peer reference (RATCHET-P)}
+For a robot with $J \ge 4$ joints, let $z_{t,j}$ be joint $j$'s standardised indicator and define
+the peer contrast
+\begin{equation}
+d_{t,j} = z_{t,j} - \operatorname{med}_{k \ne j} z_{t,k}.
+\label{eq:peer}
+\end{equation}
+RATCHET-P is RATCHET applied to $d_{t,1}, \dots, d_{t,J}$ instead of $z_{t,1}, \dots, z_{t,J}$.
+
+\begin{proposition}[Peer contrast: common-mode invariance and local wear]
+\label{prop:peer}
+(i) If a harmless change adds the same amount $c_t$ to every $z_{t,j}$, then every $d_{t,j}$ is
+unchanged, so RATCHET-P's statistic, reference and alarms are unchanged.
+(ii) If wear adds $w_t \ge 0$ to joint $i$ only, then $d_{t,i}$ increases by exactly $w_t$, and
+Proposition~\ref{prop:noabsorb} applies to $d_{t,i}$: RATCHET-P absorbs none of it. For every other
+joint $j \ne i$, $|\Delta d_{t,j}|$ is at most the gap between the two order statistics of
+$\{z_{t,k}\}_{k \ne j}$ that bracket the median.
+\end{proposition}
+\begin{proof}
+(i) The median commutes with a common shift: $\operatorname{med}_{k \ne j}(z_{t,k} + c_t) =
+\operatorname{med}_{k \ne j} z_{t,k} + c_t$, so $c_t$ cancels in \eqref{eq:peer}.
+(ii) Joint $i$ is excluded from its own median, so $d_{t,i}$ changes by $w_t$, and $d_{t,i}$ is a
+fixed function of the stream plus $w_t$, which is the setting of
+Proposition~\ref{prop:noabsorb}. For $j \ne i$, raising one of the $J-1 \ge 3$ values can move the
+median only to the next order statistic, which bounds the change.
+\end{proof}
+Proposition~\ref{prop:dip} showed that no monitor that sees one joint's signal alone can tell a
+harmless dip-then-return from wear. The peer contrast uses the other joints at the same cycle as
+a measured reference, so for changes common to all joints the ambiguity disappears without a
+dedicated sensor. The cost is the mirror image: wear that is identical on all joints, in
+standardised units, is invisible to RATCHET-P, so it complements RATCHET rather than replacing it.
