@@ -132,3 +132,44 @@ def test_coxstuart_mode_healthy_and_ramp():
     x = _stream(n, onset, 0.002)
     _, al = _fit("coxstuart", n).run(x, np.zeros(n, int))
     assert al[:onset].sum() == 0 and al[onset:].sum() > 0
+
+
+def _joints(n, J=6, seed=0):
+    return np.random.default_rng(seed).normal(0, 1, (n, J))
+
+
+def test_peer_contrast_common_mode_invariance_and_local_wear():
+    from fmask.oneway import PeerContrast
+    cal, x = _joints(300, seed=1), _joints(500, seed=2)
+    pc = PeerContrast().fit(cal, np.zeros(300, int))
+    t = np.zeros(500, int)
+    d0 = pc.transform(x, t)
+    shift = np.linspace(-4, 4, 500)[:, None]
+    sd = cal.std(0)
+    assert np.allclose(pc.transform(x + shift * sd, t), d0)
+    w = x.copy()
+    w[:, 2] += 3.0 * sd[2]
+    dw = pc.transform(w, t)
+    assert np.allclose(dw[:, 2] - d0[:, 2], 3.0, atol=1e-9)
+    others = np.delete(np.abs(dw - d0), 2, axis=1)
+    assert np.median(others) < 1.0
+
+
+def test_ratchet_p_ignores_common_mode_return_but_sees_local_wear():
+    from fmask.oneway import PeerContrast
+    n, J = 1500, 6
+    cal = _joints(200, J, seed=99)
+    tc, ts = np.zeros(200, int), np.zeros(n, int)
+    x = _joints(n, J, seed=3)
+    x[100:700] -= 3.0
+    pc = PeerContrast().fit(cal, tc)
+    mon = OneWayMonitor(mode="oneway", n_boot=100, seed=0).fit(pc.transform(cal, tc), tc, n)
+    _, al = mon.run(pc.transform(x, ts), ts)
+    assert al.sum() <= 2
+    plain = OneWayMonitor(mode="oneway", n_boot=100, seed=0).fit(cal, tc, n)
+    assert plain.run(x, ts)[1][700:].sum() > 0
+    onset = 800
+    y = _joints(n, J, seed=4)
+    y[onset:, 3] += 0.01 * np.arange(n - onset)
+    _, al = mon.run(pc.transform(y, ts), ts)
+    assert al[:onset].sum() == 0 and al[onset:].sum() > 0

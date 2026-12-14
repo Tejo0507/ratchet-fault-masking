@@ -35,6 +35,7 @@ SHAPE = "offset"
 HORIZON = None
 EXTEND_SEED = 2026
 STREAM_SEED = None
+WEAR_JOINTS = (1, 2, 3, 4, 5, 6)
 
 
 def skip_reason(det, st):
@@ -79,7 +80,7 @@ def make_stream(base, cond, slope, onset=ONSET, horizon=None):
     elif horizon:
         from fmask.data.voraus import extend_stream
         base = base.with_stream(extend_stream(base.stream, onset + int(horizon), EXTEND_SEED))
-    return prepare(base, slope, onset, ramp_shape=SHAPE, **CONDITIONS[cond])
+    return prepare(base, slope, onset, ramp_shape=SHAPE, ramp_joints=WEAR_JOINTS, **CONDITIONS[cond])
 
 
 def write_labels(data, d: Path, slope):

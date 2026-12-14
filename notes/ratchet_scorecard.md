@@ -1,4 +1,4 @@
-# RATCHET scorecard: every experiment, honest summary (state at 14 Dec 2026, 06:30)
+# RATCHET scorecard: every experiment, honest summary (state at 14 Dec 2026, afternoon)
 
 RATCHET = one-way reference (running minimum), the method of the paper. RATCHET-S (slow reference)
 and RATCHET-D (calibrated deadband) are ablations by the rules fixed before their runs. Each row
@@ -19,6 +19,9 @@ links to its results note, whose protocol was committed before the runs.
 | Robust to the smoothing span | no masking, masking by symmetric, and the excursion advantage (about 3x) all hold at spans 10, 25 and 50 | e9_span_results |
 | Robust to the false-alarm level | the same three conclusions hold at beta 0.01, 0.05 and 0.20 | e10_beta_results |
 | Reproducibility | 20/20 ME-AD CSVs byte-identical on a second machine | repro_check |
+| Equal false alarms, gradual scores (E11) | 2.2-5.4x faster than frozen at matched false-alarm rate (MOMENT 116 vs 277, W1-ACAS 27 vs 147); no frozen threshold reaches RATCHET's speed there | matched_fa_results |
+| RATCHET-P, harmless return (E12) | peer-referenced variant alarms in 0/10 streams (RATCHET 10/10), no covariate needed | ratchet_p_results |
+| RATCHET-P, local wear (E12) | faster than RATCHET on simulated single-joint wear (198 vs 221 cycles, 60/60) and on the real ME-AD joint-3 wear (37 vs 67 cycles, 5/5); a common-mode dip costs it nothing (frozen loses 200 cycles) | ratchet_p_results |
 
 ## Where RATCHET loses or ties (all disclosed)
 
@@ -27,7 +30,9 @@ links to its results note, whose protocol was committed before the runs.
 | Stationary detector scores, alarm-cycle FA | 2-4x the frozen reference (more where frozen is near 0) | Mostly repeat alarms after the same healthy excursion. The first false alarm comes at the same cycle for all monitors. The frozen reference's lower count comes from re-arming upward, which is what desensitises it (E8). |
 | Plain ramps, no harmless change | frozen equal or slightly faster (for example 284 vs 316 cycles) | the price of a higher threshold; RATCHET-S closes it but is an ablation |
 | Task-change conditions | no advantage over frozen; occasionally slower | burn-in re-baselines unseen tasks for every monitor |
-| Harmless return after a dip | alarms in 10/10 streams | shared by symmetric (10/10) and by frozen under task changes (10/10); Prop. 4 says no signal-only monitor avoids it; a measured covariate is the remedy |
+| Harmless return after a dip | alarms in 10/10 streams | shared by symmetric (10/10) and by frozen under task changes (10/10); Prop. 4 says no single-signal monitor avoids it; remedies: a measured covariate, or RATCHET-P when the change is common to all joints (0/10, E12) |
+| Equal false alarms, abrupt scores (E11) | slower than frozen at matched false-alarm rate for iforest, M2N2, MVT-Flow, VAE (by 9-40 cycles); KUKA iforest 18% slower | when the score jumps, every monitor catches it within a few cycles and RATCHET's higher threshold costs a little |
+| RATCHET-P costs (E12) | more real ME-AD false alarms than RATCHET (11.3 vs 6.9 per 1000); slower on wear spread over all joints (216 vs 148 cycles) | a local-wear variant that complements RATCHET; neither dominates |
 | iforest on ME-AD scores | slower than frozen (53 vs 3 cycles) | report as is |
 | CUSUM on the slowest no-task ramp | faster (432 vs 578) | but 17.8 FA/1000 on the real KUKA data and 2x slower with task changes |
 
@@ -35,7 +40,10 @@ links to its results note, whose protocol was committed before the runs.
 
 - **Held:** S3, S4, D2 (RATCHET-S); P4, P5 (RATCHET-D); Q1-Q4 (replicated); B1-B4 (E8);
   CS2, CS3 (Cox-Stuart); H1, H2, H4 (scores); T1-T3 at spans 10 and 50 (E9); U1-U3 at beta 0.01 and 0.20 (E10).
-- **Did not hold:** S1, S2, D1, D3; P1, P2, P3, P6; CS1, CS4; H3; V2, V3.
+  Added 14 Dec afternoon: M1, M3, M5 (E11); P1-P6 and P8 of RATCHET-P (E12; P8 uninformative, 0 vs 0).
+- **Did not hold:** S1, S2, D1, D3; P1, P2, P3, P6 (RATCHET-D); CS1, CS4; H3; V2, V3.
+  Added 14 Dec afternoon: M2, M4 (E11); P7 and the predicted limitation L1 of RATCHET-P (E12).
+  The RATCHET-D labels P1-P6 and the RATCHET-P labels P1-P8 are different hypotheses with the same letters.
   - V2 and V3 come from E8S (an excursion injected into the real scores). The frozen reference had
     already been desensitised by a real excursion, and most detectors see the real wear as an
     abrupt jump. V1 held: 0 misses.

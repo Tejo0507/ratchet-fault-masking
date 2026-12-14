@@ -116,6 +116,38 @@ def sign_orient(h: np.ndarray, effort_sign: np.ndarray) -> np.ndarray:
     return h * effort_sign[None, :]
 
 
+class PeerContrast:
+
+    def fit(self, h: np.ndarray, task: np.ndarray) -> "PeerContrast":
+        h = np.asarray(h, float)
+        self.cols = np.where(np.isfinite(h).mean(0) > 0.5)[0] if h.ndim == 2 else np.array([])
+        if len(self.cols) < 3:
+            raise ValueError("PeerContrast needs at least 3 usable indicator columns")
+        self.glob = (np.nanmean(h, 0), np.nanstd(h, 0) + 1e-12)
+        self.stats = {}
+        for t in np.unique(task):
+            m = task == t
+            self.stats[t] = (np.nanmean(h[m], 0), np.nanstd(h[m], 0) + 1e-12)
+        return self
+
+    def transform(self, h: np.ndarray, task: np.ndarray) -> np.ndarray:
+        h = np.asarray(h, float)
+        z = np.empty_like(h)
+        for t in np.unique(task):
+            m = task == t
+            mu, sd = self.stats.get(t, self.glob)
+            z[m] = (h[m] - mu) / sd
+        d = np.full_like(z, np.nan)
+        zc = z[:, self.cols]
+        with np.errstate(all="ignore"):
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                for i, j in enumerate(self.cols):
+                    d[:, j] = zc[:, i] - np.nanmedian(np.delete(zc, i, axis=1), axis=1)
+        return d
+
+
 def monitor_for(strategy: str, seed: int = 0, span: int | None = None, beta: float | None = None) -> "OneWayMonitor":
     extra = {} if span is None else {"span": span}
     if beta is not None:
