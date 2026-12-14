@@ -116,10 +116,11 @@ def sign_orient(h: np.ndarray, effort_sign: np.ndarray) -> np.ndarray:
     return h * effort_sign[None, :]
 
 
-def monitor_for(strategy: str, seed: int = 0) -> "OneWayMonitor":
+def monitor_for(strategy: str, seed: int = 0, span: int | None = None) -> "OneWayMonitor":
+    extra = {} if span is None else {"span": span}
     if strategy == "coxstuart_w200":
-        return OneWayMonitor(mode="coxstuart", cs_window=200, seed=seed)
-    return OneWayMonitor(mode=strategy, seed=seed)
+        return OneWayMonitor(mode="coxstuart", cs_window=200, seed=seed, **extra)
+    return OneWayMonitor(mode=strategy, seed=seed, **extra)
 
 
 def cox_stuart_z(x: np.ndarray, n_min: int = 20) -> float:

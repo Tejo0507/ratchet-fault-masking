@@ -42,6 +42,7 @@ def main():
     ap.add_argument("--bump-at", type=int, default=150, help="E8: stream cycle index where the bump starts")
     ap.add_argument("--bump-len", type=int, default=50, help="E8: bump length in cycles")
     ap.add_argument("--onset", type=int, default=None, help="wear onset (stream cycle index); default run_e2.ONSET")
+    ap.add_argument("--span", type=int, default=None, help="sensitivity runs: EWMA smoothing span (default 25)")
     ap.add_argument("--stream-seed", type=int, default=None,
                     help="replicated runs: independent block-bootstrap realisation of the healthy stream")
     a = ap.parse_args()
@@ -92,7 +93,7 @@ def main():
             cid = np.array([c.cycle_id for c in data.stream])
             for mode in a.modes:
                 for seed in a.seeds:
-                    mon = monitor_for(mode, seed).fit(h_fit, t_fit, len(h), t)
+                    mon = monitor_for(mode, seed, a.span).fit(h_fit, t_fit, len(h), t)
                     s, al = mon.run(h, t)
                     if mode == "oneway_db":
                         print(f"{name} {mode} seed{seed}: thr {mon.threshold:.2f} db {mon.db_delta:.3f} "
