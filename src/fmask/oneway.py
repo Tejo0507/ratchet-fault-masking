@@ -268,6 +268,7 @@ class OneWayMonitor:
     r2_spans: tuple = (5, 25, 100)
     h_ch: np.ndarray | None = None
     calib: str = "mbb"
+    calib_pool: bool = False
     seed: int = 0
     mu: dict = field(default_factory=dict)
     sd: dict = field(default_factory=dict)
@@ -293,6 +294,13 @@ class OneWayMonitor:
             nmin = min(len(p) for p in pools.values())
             self.block = int(np.clip(np.ceil(np.nanmedian(bl)), 1, max(1, nmin // 3)))
         sampler = self._stationary_sample if calib == "est_sb" else self._block_sample
+        n_task = {t: len(p) for t, p in pools.items()}
+        if self.calib_pool:
+            U = np.vstack([pools[t] for t in sorted(pools, key=str)])
+            if calib in ("est_pw", "est_sb"):
+                bl = [optimal_block_length(U[:, j]) for j in range(U.shape[1])]
+                self.block = int(np.clip(np.ceil(np.nanmedian(bl)), 1, max(1, len(U) // 3)))
+            pools = {t: U for t in pools}
         sieves = {t: _fit_sieve(p) for t, p in pools.items()} if calib == "est_sieve" else None
 
         def streams():
@@ -310,7 +318,7 @@ class OneWayMonitor:
                         continue
                     z[idx] = sampler(pool, len(idx), rng)
                     if est_aware:
-                        res = sampler(pool, len(pool), rng)
+                        res = sampler(pool, n_task.get(t, len(pool)), rng)
                         z[idx] = (z[idx] - res.mean(0)) / (res.std(0) + 1e-9)
                 yield z
 
@@ -395,6 +403,8 @@ class OneWayMonitor:
         score = np.zeros(n)
         alarm = np.zeros(n, int)
         chmax = np.full(len(a), -np.inf)
+        acol = np.full(n, -1)
+        self.alarm_col = acol
         for i in range(n):
             t = task[i]
             zi = np.nan_to_num(z[i], nan=0.0)
@@ -423,6 +433,8 @@ class OneWayMonitor:
             score[i] = s
             if s > 1.0:
                 alarm[i] = 1
+                V = ((st["sm"] - st["r"]) / sdc[:, None]) / h_ch[:, None]
+                acol[i] = int(self.cols[int(np.argmax(V.max(axis=0)))])
                 if self.rearm:
                     st["r"] = st["sm"][1].copy()
                     st["sm"][-1] = st["sm"][1].copy()

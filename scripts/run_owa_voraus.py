@@ -121,7 +121,8 @@ def main():
                         print(f"{name} {mode} seed{seed}: thr {mon.threshold:.2f} db {mon.db_delta:.3f} "
                               f"alarms {al.sum()}", flush=True)
                     pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode + suf, "seed": seed,
-                                  "cycle_id": cid, "task_id": t, "score": s, "alarm": al}
+                                  "cycle_id": cid, "task_id": t, "score": s, "alarm": al,
+                              "alarm_col": getattr(mon, "alarm_col", np.full(len(al), -1))}
                                  ).to_csv(d / f"owa__phys__{mode}{suf}__seed{seed}.csv", index=False)
             print(name, "done", flush=True)
 

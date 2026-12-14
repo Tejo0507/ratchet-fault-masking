@@ -62,6 +62,11 @@ Each protocol was committed before its runs.
 | E15 | RATCHET-2E: estimation-aware sieve calibration (chosen on synthetic data in 2 disclosed rounds) | Q1 fails (ME-AD f1 physics 0/5: too conservative); score FA at frozen level 9/9; reported as an ablation |
 | E16 | RATCHET-2X: joint signals plus peer contrasts in one RATCHET-2 | **becomes the main detector** (X1-X6 hold, X7 FA fails); local 149.5 vs 185.5, ME-AD f1 18 vs 64 |
 | E17 | RATCHET-2X at frozen's FA on real ME-AD physics | S1, S2 hold: f1 65 vs 69, f2 194 vs 224 (modest, never slower) |
+| E18 | pooled-dynamics calibration (synthetic stage) | stop rule fired (best worst-case FA 0.725); calibration line concluded |
+| E19 | fault localisation by RATCHET-2X's alarm attribution | L1-L4 hold: worn joint named 60/60; real joint-3 gearbox fault named 10/10 (base rate 4%) |
+| E20 | wear on 2-3 joints | W1-W3 hold: 50/50 detected, worn joint named 50/50, 138 vs RATCHET-2's 152 |
+
+**New capability (E19, E20).** RATCHET-2X names the worn joint in 110/110 synthetic-wear runs and in 10/10 real-fault seeds, and labels the wear local or robot-wide. Detection is unchanged by this.
 
 **Method lineage for the paper.** RATCHET v1 → RATCHET-2 (multi-scale) → **RATCHET-2X** (multi-scale, joint signals plus peer contrasts). The theory (`paper/ratchet_method_theory.tex`) covers each step:
 
