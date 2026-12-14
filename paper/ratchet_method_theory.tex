@@ -260,3 +260,60 @@ harmless dip-then-return from wear. The peer contrast uses the other joints at t
 a measured reference, so for changes common to all joints the ambiguity disappears without a
 dedicated sensor. The cost is the mirror image: wear that is identical on all joints, in
 standardised units, is invisible to RATCHET-P, so it complements RATCHET rather than replacing it.
+
+\subsubsection{Multi-scale RATCHET (RATCHET-2)}
+\label{sec:ratchet2}
+A single smoothing span trades speed for noise: a short span reacts quickly to abrupt change but
+is noisy, a long span is quiet but lags. RATCHET-2 removes this trade-off without giving up the
+one-way reference. It runs three EWMAs of $z_{tj}$ as in Equation~\eqref{eq:ewma}, indexed by
+$c \in \{\mathrm{f}, \mathrm{m}, \mathrm{s}\}$ with spans $5$, $25$ and $100$ (so
+$\alpha_c = 2/(n_c+1)$, $\sigma_c = \sqrt{\alpha_c/(2-\alpha_c)}$ and lag
+$\ell_c = (1-\alpha_c)/\alpha_c$), and measures all three against one reference, the running
+minimum of the slowest channel:
+\begin{equation}
+  r_{tj} = \min\!\left(r_{t'j},\, m^{\mathrm{s}}_{tj}\right), \qquad
+  S^{c}_t = \max_j \frac{m^{c}_{tj} - r_{tj}}{\sigma_c}, \qquad
+  \text{alarm at } t \iff \max_c \frac{S^c_t}{h_c} > 1 .
+  \label{eq:ratchet2}
+\end{equation}
+The thresholds $h_c$ are calibrated jointly on the same bootstrap streams as before: for a common
+tail level $\gamma$, $h_c(\gamma)$ is the $(1-\gamma)$ quantile of the stream maxima of $S^c$, and
+$\gamma$ is the largest value (found by bisection) for which the fraction of bootstrap streams in
+which \emph{any} channel exceeds its threshold is at most $\beta$. The familywise false-alarm budget
+is therefore the same as for single-scale RATCHET; it is spent across three time scales instead of
+one. After an alarm, the reference and the slow channel are reset to the mid channel's level.
+
+\begin{proposition}[RATCHET-2 absorbs no wear; its delay is the best of its channels]
+\label{prop:ratchet2}
+In the setting of Proposition~\ref{prop:noabsorb}, let $\bar w^c_t$ be the EWMA of $w_t$ with
+$\alpha_c$. (i) For every channel $c$ and every $t \ge t_0$,
+$m^{c,w}_t - r^w_t \ge (m^{c,0}_t - r^0_{t_0}) + \bar w^c_t$.
+(ii) For a ramp $w_t = s\,(t-t_0)$, an alarm is certain by the first $\tau$ at which
+$s\,(\tau - \ell_c) > h_c\,\sigma_c - (m^{c,0}_{t_0+\tau} - r^0_{t_0})$ for \emph{some} $c$; along
+the mean path the delay is about
+\begin{equation}
+  \tau \approx \min_c \left[\ell_c + \frac{h_c\,\sigma_c - \Delta}{s}\right],
+  \qquad \Delta = -\mathbb{E}\, r^0_{t_0} \ge 0 .
+  \label{eq:delay2}
+\end{equation}
+(iii) Consequently, a slower channel $c$ alarms first exactly when its noise floor is lower,
+$h_c\sigma_c < h_{c'}\sigma_{c'}$, and the wear is slow enough,
+$s < s_{cc'} = (h_{c'}\sigma_{c'} - h_c\sigma_c)/(\ell_c - \ell_{c'})$ for a faster channel $c'$
+with $\ell_{c'} < \ell_c$.
+\end{proposition}
+\begin{proof}
+(i) The reference is a running minimum of $m^{\mathrm{s}}$, which is identical for both streams up
+to $t_0$, so the argument of Proposition~\ref{prop:noabsorb} gives $r^w_t \le r^0_{t_0}$; each
+channel is linear, so $m^{c,w}_t = m^{c,0}_t + \bar w^c_t$. (ii) The ramp bound
+$\bar w^c_{t_0+\tau} \ge s(\tau - \ell_c)$ of Corollary~\ref{cor:delay} holds for each $\alpha_c$;
+an alarm occurs as soon as one channel's statistic exceeds its threshold, which gives the minimum.
+(iii) Compare the two bracketed terms of Equation~\eqref{eq:delay2} for $c$ and $c'$ and solve for
+$s$.
+\end{proof}
+Equation~\eqref{eq:delay2} is the single-scale delay~\eqref{eq:delay} minimised over time scales.
+For slow wear the slow channel, whose noise floor $h_\mathrm{s}\sigma_\mathrm{s}$ is lowest, sets
+the delay. For an abrupt change the fast channel, whose lag $\ell_\mathrm{f} = 2$ cycles is shortest,
+sets it. Part (i) holds for every channel, so adding time scales gives up none of the no-absorption
+guarantee. What the extra channels can cost is false alarms on real streams that depart from the
+bootstrap model at short time scales. That is the case in the remark on false alarms above, and the
+experiments report it.
