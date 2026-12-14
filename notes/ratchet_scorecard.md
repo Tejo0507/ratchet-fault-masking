@@ -35,7 +35,10 @@ links to its results note, whose protocol was committed before the runs.
 
 - **Held:** S3, S4, D2 (RATCHET-S); P4, P5 (RATCHET-D); Q1-Q4 (replicated); B1-B4 (E8);
   CS2, CS3 (Cox-Stuart); H1, H2, H4 (scores); T1-T3 at spans 10 and 50 (E9); U1-U3 at beta 0.01 and 0.20 (E10).
-- **Did not hold:** S1, S2, D1, D3; P1, P2, P3, P6; CS1, CS4; H3.
+- **Did not hold:** S1, S2, D1, D3; P1, P2, P3, P6; CS1, CS4; H3; V2, V3.
+  - V2 and V3 come from E8S (an excursion injected into the real scores). The frozen reference had
+    already been desensitised by a real excursion, and most detectors see the real wear as an
+    abrupt jump. V1 held: 0 misses.
 
 Every one is reported in its note. The failures are mostly about false-alarm counts on stationary
 streams and about the task-change cells.
