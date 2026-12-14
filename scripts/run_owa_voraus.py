@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts"))
 import run_e2
-from fmask.oneway import JointSpec, OneWayMonitor, fit_nuisance_gains, robot_dissipation_indicators
+from fmask.oneway import JointSpec, fit_nuisance_gains, monitor_for, robot_dissipation_indicators
 from fmask.stream import load_dataset
 
 MODES = ["oneway", "frozen", "symmetric", "cusum"]
@@ -31,7 +31,23 @@ def main():
     ap.add_argument("--horizon", type=int, default=None, help="cycles after onset (E2L-style long stream)")
     ap.add_argument("--slopes", type=float, nargs="+", default=run_e2.SLOPES)
     ap.add_argument("--conditions", nargs="+", default=list(run_e2.CONDITIONS))
+    ap.add_argument("--modes", nargs="+", default=MODES, help="also: coxstuart, coxstuart_w200")
+    ap.add_argument("--dip", type=float, default=0.0,
+                    help="E7: harmless downward step of this many calibration SDs on every indicator")
+    ap.add_argument("--dip-at", type=int, default=20, help="E7: stream cycle index where the dip starts")
+    ap.add_argument("--recover-at", type=int, default=None,
+                    help="E7 control: stream cycle index where the dip is undone (harmless return)")
+    ap.add_argument("--bump", type=float, default=0.0,
+                    help="E8: harmless temporary rise of this many calibration SDs on every indicator")
+    ap.add_argument("--bump-at", type=int, default=150, help="E8: stream cycle index where the bump starts")
+    ap.add_argument("--bump-len", type=int, default=50, help="E8: bump length in cycles")
+    ap.add_argument("--onset", type=int, default=None, help="wear onset (stream cycle index); default run_e2.ONSET")
+    ap.add_argument("--span", type=int, default=None, help="sensitivity runs: EWMA smoothing span (default 25)")
+    ap.add_argument("--beta", type=float, default=None, help="sensitivity runs: familywise false-alarm level (default 0.05)")
+    ap.add_argument("--stream-seed", type=int, default=None,
+                    help="replicated runs: independent block-bootstrap realisation of the healthy stream")
     a = ap.parse_args()
+    run_e2.STREAM_SEED = a.stream_seed
     run_e2.SHAPE = a.shape
     run_e2.HORIZON = a.horizon
     root = REPO / "results" / "csv" / a.out
@@ -47,18 +63,42 @@ def main():
     for cond in a.conditions:
         for slope in a.slopes:
             name = run_e2.set_name(cond, slope)
-            data = run_e2.make_stream(base, cond, slope, horizon=a.horizon)
+            onset = a.onset if a.onset is not None else run_e2.ONSET
+            data = run_e2.make_stream(base, cond, slope, onset=onset, horizon=a.horizon)
             d = root / name
             d.mkdir(parents=True, exist_ok=True)
             if not (d / "labels.csv").exists():
                 run_e2.write_labels(data, d, slope)
             h = robot_dissipation_indicators(data.stream, sp, gains) * sign
             t = np.array([c.task_id for c in data.stream])
+            if a.dip:
+                end = a.recover_at if a.recover_at is not None else len(h)
+                for task in np.unique(t):
+                    sd = np.nanstd(h_fit[t_fit == task], 0) if (t_fit == task).any() else np.nanstd(h_fit, 0)
+                    rows = np.where(t == task)[0]
+                    rows = rows[(rows >= a.dip_at) & (rows < end)]
+                    h[rows] -= a.dip * sd
+                lab = pd.read_csv(d / "labels.csv")
+                lab["dip_std"] = [a.dip if a.dip_at <= i < end else 0.0 for i in range(len(lab))]
+                lab.to_csv(d / "labels.csv", index=False)
+            if a.bump:
+                for task in np.unique(t):
+                    sd = np.nanstd(h_fit[t_fit == task], 0) if (t_fit == task).any() else np.nanstd(h_fit, 0)
+                    rows = np.where(t == task)[0]
+                    rows = rows[(rows >= a.bump_at) & (rows < a.bump_at + a.bump_len)]
+                    h[rows] += a.bump * sd
+                lab = pd.read_csv(d / "labels.csv")
+                lab["bump_std"] = [a.bump if a.bump_at <= i < a.bump_at + a.bump_len else 0.0
+                                   for i in range(len(lab))]
+                lab.to_csv(d / "labels.csv", index=False)
             cid = np.array([c.cycle_id for c in data.stream])
-            for mode in MODES:
+            for mode in a.modes:
                 for seed in a.seeds:
-                    mon = OneWayMonitor(mode=mode, seed=seed).fit(h_fit, t_fit, len(h), t)
+                    mon = monitor_for(mode, seed, a.span, a.beta).fit(h_fit, t_fit, len(h), t)
                     s, al = mon.run(h, t)
+                    if mode == "oneway_db":
+                        print(f"{name} {mode} seed{seed}: thr {mon.threshold:.2f} db {mon.db_delta:.3f} "
+                              f"alarms {al.sum()}", flush=True)
                     pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
                                   "cycle_id": cid, "task_id": t, "score": s, "alarm": al}
                                  ).to_csv(d / f"owa__phys__{mode}__seed{seed}.csv", index=False)

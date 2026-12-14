@@ -90,8 +90,52 @@ def robot_dissipation_indicators(cycles, joints: Sequence[JointSpec], gains: lis
     return out
 
 
+def covariate_residuals(h_fit: np.ndarray, t_fit: np.ndarray, c_fit: np.ndarray,
+                        h_str: np.ndarray, t_str: np.ndarray, c_str: np.ndarray,
+                        max_slope: float = 0.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    h_fit, h_str = np.asarray(h_fit, float).copy(), np.asarray(h_str, float).copy()
+    tasks = np.unique(t_fit)
+    B = np.zeros((len(tasks), h_fit.shape[1]))
+    for i, k in enumerate(tasks):
+        m = t_fit == k
+        cm = np.nanmean(c_fit[m])
+        for j in range(h_fit.shape[1]):
+            x, c = h_fit[m, j], c_fit[m]
+            ok = np.isfinite(x) & np.isfinite(c)
+            if ok.sum() < 3 or np.nanstd(c[ok]) == 0:
+                continue
+            b = np.polyfit(c[ok] - cm, x[ok], 1)[0]
+            B[i, j] = min(b, max_slope)
+        ms = t_str == k
+        h_fit[m] -= B[i] * (c_fit[m] - cm)[:, None]
+        h_str[ms] -= B[i] * (c_str[ms] - cm)[:, None]
+    return h_fit, h_str, B
+
+
 def sign_orient(h: np.ndarray, effort_sign: np.ndarray) -> np.ndarray:
     return h * effort_sign[None, :]
+
+
+def monitor_for(strategy: str, seed: int = 0, span: int | None = None, beta: float | None = None) -> "OneWayMonitor":
+    extra = {} if span is None else {"span": span}
+    if beta is not None:
+        extra["beta"] = beta
+    if strategy == "coxstuart_w200":
+        return OneWayMonitor(mode="coxstuart", cs_window=200, seed=seed, **extra)
+    return OneWayMonitor(mode=strategy, seed=seed, **extra)
+
+
+def cox_stuart_z(x: np.ndarray, n_min: int = 20) -> float:
+    n = len(x)
+    if n < n_min:
+        return 0.0
+    h = n // 2
+    c = n - h
+    d = x[c:c + h] - x[:h]
+    pos = (d > 0).sum(0)
+    npair = (d != 0).sum(0)
+    z = np.where(npair > 0, (pos - npair / 2) / np.sqrt(np.maximum(npair, 1) / 4), 0.0)
+    return float(np.max(z))
 
 
 @dataclass
@@ -103,6 +147,9 @@ class OneWayMonitor:
     n_boot: int = 200
     block: int = 10
     cusum_k: float = 0.5
+    cs_window: int | None = None
+    cs_min: int = 20
+    db_delta: float = 0.0
     rearm: bool = True
     seed: int = 0
     mu: dict = field(default_factory=dict)
@@ -121,13 +168,26 @@ class OneWayMonitor:
         sched = np.asarray(task_stream) if task_stream is not None else np.resize(task_cal, horizon)
         sched = sched[:horizon]
         pools = {t: self._z(h_cal[task_cal == t], t) for t in np.unique(task_cal)}
+
+        def streams():
+            rng = np.random.default_rng(self.seed)
+            for _ in range(self.n_boot):
+                z = np.empty((len(sched), len(self.cols)))
+                for t in np.unique(sched):
+                    idx = np.where(sched == t)[0]
+                    pool = pools.get(t, pools[next(iter(pools))])
+                    z[idx] = self._block_sample(pool, len(idx), rng)
+                yield z
+
+        if self.mode == "oneway_db":
+            depth = np.empty(self.n_boot)
+            for b, z in enumerate(streams()):
+                self._depth = 0.0
+                self._run_z(z, sched, threshold=np.inf, track_depth=True)
+                depth[b] = -self._depth
+            self.db_delta = float(np.quantile(depth, 1 - self.beta))
         maxima = np.empty(self.n_boot)
-        for b in range(self.n_boot):
-            z = np.empty((len(sched), len(self.cols)))
-            for t in np.unique(sched):
-                idx = np.where(sched == t)[0]
-                pool = pools.get(t, pools[next(iter(pools))])
-                z[idx] = self._block_sample(pool, len(idx), rng)
+        for b, z in enumerate(streams()):
             s, _ = self._run_z(z, sched, threshold=np.inf)
             maxima[b] = np.nanmax(s)
         self.threshold = float(np.quantile(maxima, 1 - self.beta))
@@ -156,7 +216,7 @@ class OneWayMonitor:
             z[m] = self._z(h[m], t)
         return self._run_z(z, task, self.threshold)
 
-    def _run_z(self, z, task, threshold):
+    def _run_z(self, z, task, threshold, track_depth=False):
         a = 2.0 / (self.span + 1.0)
         asym = 2.0 / (self.sym_span + 1.0)
         sm_sd = np.sqrt(a / (2 - a))
@@ -188,11 +248,24 @@ class OneWayMonitor:
             if self.mode == "cusum":
                 st["cus"] = np.maximum(0.0, st["cus"] + zi - self.cusum_k)
                 s = float(np.max(st["cus"]))
+            elif self.mode == "coxstuart":
+                st.setdefault("hist", []).append(zi)
+                if self.cs_window:
+                    del st["hist"][:-self.cs_window]
+                s = cox_stuart_z(np.asarray(st["hist"]), self.cs_min)
             else:
                 if self.mode == "frozen":
                     st["ref"] = st.get("base", np.zeros(m))
                 elif self.mode == "oneway":
                     st["ref"] = np.minimum(st["ref"], st["sm"])
+                elif self.mode == "oneway_slow":
+                    st["sym"] = (1 - asym) * st["sym"] + asym * st["sm"]
+                    st["ref"] = np.minimum(st["ref"], st["sym"])
+                elif self.mode == "oneway_db":
+                    st["sym"] = (1 - asym) * st["sym"] + asym * st["sm"]
+                    if track_depth:
+                        self._depth = min(self._depth, float(np.min(st["sym"] - st.get("base", 0.0))))
+                    st["ref"] = np.minimum(st["ref"], st["sym"] + self.db_delta)
                 elif self.mode == "symmetric":
                     st["sym"] = (1 - asym) * st["sym"] + asym * st["sm"]
                     st["ref"] = st["sym"]
@@ -203,6 +276,8 @@ class OneWayMonitor:
                 if self.rearm:
                     if self.mode == "cusum":
                         st["cus"][:] = 0.0
+                    elif self.mode == "coxstuart":
+                        st["hist"] = []
                     else:
                         st["ref"] = st["sm"].copy()
                         st["sym"] = st["sm"].copy()

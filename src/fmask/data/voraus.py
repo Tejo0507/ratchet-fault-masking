@@ -176,3 +176,21 @@ def extend_stream(cycles: Sequence[Cycle], n_total: int, seed: int = 2026) -> li
         c.order = len(base) + k
         out.append(c)
     return out
+
+
+def block_resample_stream(cycles: Sequence[Cycle], n_total: int, seed: int, block: int = 50) -> list[Cycle]:
+    base = sorted(cycles, key=lambda c: c.order)
+    rng = np.random.default_rng(seed)
+    starts_max = max(1, len(base) - block + 1)
+    out = []
+    while len(out) < n_total:
+        s = int(rng.integers(0, starts_max))
+        for c0 in base[s:s + block]:
+            if len(out) >= n_total:
+                break
+            c = c0.copy()
+            c.meta["resampled_from"] = int(c0.cycle_id)
+            c.cycle_id = len(out)
+            c.order = len(out)
+            out.append(c)
+    return out

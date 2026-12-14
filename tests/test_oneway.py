@@ -52,6 +52,57 @@ def test_wear_after_dip_seen_by_oneway_not_frozen():
     assert al_fro[onset:].sum() == 0
 
 
+def test_oneway_slow_healthy_dip_and_wear_after_dip():
+    x = _stream()
+    _, al = _fit("oneway_slow", len(x)).run(x, np.zeros(len(x), int))
+    assert al.sum() <= 2
+    n = 1500
+    _, al = _fit("oneway_slow", n).run(_stream(n, dip=5.0), np.zeros(n, int))
+    assert al.sum() <= 2
+    n, onset = 2500, 900
+    x = _stream(n, onset=onset, slope=0.0025, dip=5.0)
+    _, al = _fit("oneway_slow", n).run(x, np.zeros(n, int))
+    assert al[:onset].sum() == 0 and al[onset:].sum() > 0
+
+
+def test_oneway_slow_threshold_not_above_oneway():
+    n = 3000
+    assert _fit("oneway_slow", n).threshold <= _fit("oneway", n).threshold
+
+
+def test_oneway_db_deadband_and_threshold():
+    n = 3000
+    mon = _fit("oneway_db", n)
+    assert mon.db_delta > 0
+    assert mon.threshold <= _fit("oneway_slow", n).threshold
+    x = _stream(n)
+    _, al = mon.run(x, np.zeros(n, int))
+    assert al.sum() <= 2
+
+
+def test_oneway_db_absorbs_dip_and_sees_wear_after_it():
+    n = 1500
+    _, al = _fit("oneway_db", n).run(_stream(n, dip=5.0), np.zeros(n, int))
+    assert al.sum() <= 2
+    n, onset = 2500, 900
+    x = _stream(n, onset=onset, slope=0.0025, dip=5.0)
+    _, al = _fit("oneway_db", n).run(x, np.zeros(n, int))
+    assert al[:onset].sum() == 0 and al[onset:].sum() > 0
+
+
+def test_covariate_residuals_sign_constraint():
+    from fmask.oneway import covariate_residuals
+    rng = np.random.default_rng(0)
+    c = rng.uniform(20, 45, 400)
+    t = np.zeros(400, int)
+    cold_high = (-0.2 * c + rng.normal(0, 0.05, 400))[:, None]
+    hot_high = (0.2 * c + rng.normal(0, 0.05, 400))[:, None]
+    r1, _, b1 = covariate_residuals(cold_high, t, c, cold_high, t, c)
+    r2, _, b2 = covariate_residuals(hot_high, t, c, hot_high, t, c)
+    assert abs(b1[0, 0] + 0.2) < 0.01 and np.std(r1) < 0.1
+    assert b2[0, 0] == 0.0 and np.allclose(r2, hot_high)
+
+
 def test_unseen_task_burn_in_has_no_alarms():
     n = 600
     x = _stream(n) + 10.0
@@ -59,3 +110,25 @@ def test_unseen_task_burn_in_has_no_alarms():
     _, al = mon.run(x, np.full(n, 7))
     assert al[:25].sum() == 0
     assert al.sum() <= 2
+
+
+def test_cox_stuart_statistic_values():
+    from fmask.oneway import cox_stuart_z
+    up = np.arange(40, dtype=float)[:, None]
+    assert np.isclose(cox_stuart_z(up), np.sqrt(20))
+    assert np.isclose(cox_stuart_z(-up), -np.sqrt(20))
+    assert cox_stuart_z(up[:19]) == 0.0
+    odd = np.arange(41, dtype=float)[:, None]
+    assert np.isclose(cox_stuart_z(odd), np.sqrt(20))
+    two = np.hstack([-up, up])
+    assert np.isclose(cox_stuart_z(two), np.sqrt(20))
+
+
+def test_coxstuart_mode_healthy_and_ramp():
+    x = _stream()
+    _, al = _fit("coxstuart", len(x)).run(x, np.zeros(len(x), int))
+    assert al.sum() <= 2
+    n, onset = 3000, 500
+    x = _stream(n, onset, 0.002)
+    _, al = _fit("coxstuart", n).run(x, np.zeros(n, int))
+    assert al[:onset].sum() == 0 and al[onset:].sum() > 0

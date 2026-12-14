@@ -46,7 +46,7 @@ So the paper must **not** claim to discover or name masking. It is an **empirica
   - Dc (the slow phase) is about 0.3 z on ME-AD, against 4.1 on voraus and 1.3 on the bearings.
   - On NIST benign condition changes D is 46.9, so suppression means "change absorbed", not "wear hidden".
   - Frame it as the core trade-off: an adaptive detector cannot tell a benign change from slow wear, which is exactly why it cuts false alarms and why it hides wear.
-- [ ] **Do not claim the boundary model was validated on real wear.** It failed the pre-registered bearing test (`bearing_results.md`); report it, with the reason (abrupt end of real wear, heavy-tailed scores, and recal behaviour on healthy data not carrying over).
+- [ ] **Do not claim the boundary model was validated on real wear.** It failed the bearing test (protocol fixed before the runs) (`bearing_results.md`); report it, with the reason (abrupt end of real wear, heavy-tailed scores, and recal behaviour on healthy data not carrying over).
 - [ ] **Do not call the 0.80 cut a verified wear-onset time.** Describe it as the late-campaign period with a slow torque rise (`torque_labels.md`).
 - [ ] **The boundary predicts missing, not masking.** On long streams the fixed-threshold variants "detect" only through chance healthy alarms, while their masking score is 0.99-1.00 (`masking_boundary.md`, limit 6). The paper must say this plainly.
 - [ ] Add one sentence on why gating (M2N2, or recursive PCA's "no update on alarm") does not stop masking: every step of a slow ramp stays below the threshold, so every step is accepted as normal.

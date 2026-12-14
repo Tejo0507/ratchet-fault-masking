@@ -10,7 +10,7 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from fmask.oneway import (JointSpec, OneWayMonitor, fit_nuisance_gains,
+from fmask.oneway import (JointSpec, OneWayMonitor, fit_nuisance_gains, monitor_for,
                           robot_dissipation_indicators, robot_friction_indicators,
                           robot_friction_indicators_fixed)
 
@@ -104,10 +104,23 @@ def main():
     ap.add_argument("--modes", nargs="*", default=MODES)
     ap.add_argument("--no-filter", action="store_true", help="kuka: sensitivity analysis without the temperature filter")
     ap.add_argument("--pool-tasks", action="store_true", help="ignore task ids (one reference)")
+    ap.add_argument("--temp-covariate", action="store_true",
+                    help="kuka: explain-or-ratchet on temp_j3 residuals (notes/kuka_temp_protocol.md)")
+    ap.add_argument("--out", default=None, help="experiment folder name (default from the dataset)")
     a = ap.parse_args()
     global KUKA_FILTER
     KUKA_FILTER = not a.no_filter
     d, exp, labels_src, h_fit, t_fit, h_str, t_str, cid = indicators(a.dataset, DATASETS[a.dataset])
+    if a.temp_covariate:
+        from fmask.oneway import covariate_residuals
+        assert a.dataset == "kuka", "--temp-covariate is defined for kuka only"
+        fit = list(d.train) + list(d.calib)
+        c_fit = np.array([c.meta["temp_j3"] for c in fit], float)
+        c_str = np.array([c.meta["temp_j3"] for c in d.stream], float)
+        h_fit, h_str, B = covariate_residuals(h_fit, t_fit, c_fit, h_str, t_str, c_str)
+        print("temperature slopes b (task x indicator, clipped to <= 0):\n", np.round(B, 4), flush=True)
+    if a.out:
+        exp = a.out
     if a.pool_tasks:
         t_fit, t_str, exp = np.zeros_like(t_fit), np.zeros_like(t_str), exp + "_pooled"
     out = CSV / exp
@@ -118,12 +131,12 @@ def main():
         shutil.copy(labels_src, out / "labels.csv")
     for mode in a.modes:
         for seed in a.seeds:
-            mon = OneWayMonitor(mode=mode, seed=seed).fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
+            mon = monitor_for(mode, seed).fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
             s, al = mon.run(h_str, t_str)
             pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
                           "cycle_id": cid, "task_id": t_str, "score": s, "alarm": al}
                          ).to_csv(out / f"owa__phys__{mode}__seed{seed}.csv", index=False)
-            print(f"{exp} {mode} seed{seed}: thr {mon.threshold:.2f}, alarms {al.sum()}", flush=True)
+            print(f"{exp} {mode} seed{seed}: thr {mon.threshold:.2f}, db {mon.db_delta:.3f}, alarms {al.sum()}", flush=True)
 
 
 if __name__ == "__main__":

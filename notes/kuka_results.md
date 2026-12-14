@@ -29,7 +29,7 @@ Protocol: `notes/kuka_protocol.md` (frozen before any stream was examined). Numb
 3. **The alarms are physically local (P6 confirmed).** One-way leak alarms fall more on the joint-3
    tasks (the leaking joint) than on joint 2 in 5/5 seeds (94.6 vs 86.6 alarms per seed).
 
-## Predictions not confirmed (stated as pre-registered)
+## Predictions not confirmed (as stated in the protocol fixed before the runs)
 
 - **P1 (AdaBN masks).** AE `adabn` has a negative masking score (-1.06): normalisation adaptation
   does not absorb this fault; fine-tuning does. P1 required both.
