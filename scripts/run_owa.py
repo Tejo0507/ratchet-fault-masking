@@ -119,6 +119,8 @@ def main():
     ap.add_argument("--out", default=None, help="experiment folder name (default from the dataset)")
     ap.add_argument("--peer", action="store_true",
                     help="E12 RATCHET-P: monitor per-joint peer contrasts (strategy suffix _peer)")
+    ap.add_argument("--augment", action="store_true",
+                    help="E16 RATCHET-2X: monitor joint signals AND their peer contrasts together (suffix _aug)")
     a = ap.parse_args()
     global KUKA_FILTER
     KUKA_FILTER = not a.no_filter
@@ -137,6 +139,12 @@ def main():
         assert a.dataset != "kuka", "--peer needs per-joint indicators (kuka has 3 different indicators)"
         pc = PeerContrast().fit(h_fit, t_fit)
         h_fit, h_str, suf = pc.transform(h_fit, t_fit), pc.transform(h_str, t_str), "_peer"
+    if a.augment:
+        from fmask.oneway import PeerContrast
+        assert a.dataset != "kuka", "--augment needs per-joint indicators"
+        pc = PeerContrast().fit(h_fit, t_fit)
+        h_fit, h_str, suf = (np.hstack([h_fit, pc.transform(h_fit, t_fit)]),
+                             np.hstack([h_str, pc.transform(h_str, t_str)]), "_aug")
     if a.out:
         exp = a.out
     if a.pool_tasks:
