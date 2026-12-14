@@ -37,6 +37,11 @@ def main():
     ap.add_argument("--dip-at", type=int, default=20, help="E7: stream cycle index where the dip starts")
     ap.add_argument("--recover-at", type=int, default=None,
                     help="E7 control: stream cycle index where the dip is undone (harmless return)")
+    ap.add_argument("--bump", type=float, default=0.0,
+                    help="E8: harmless temporary rise of this many calibration SDs on every indicator")
+    ap.add_argument("--bump-at", type=int, default=150, help="E8: stream cycle index where the bump starts")
+    ap.add_argument("--bump-len", type=int, default=50, help="E8: bump length in cycles")
+    ap.add_argument("--onset", type=int, default=None, help="wear onset (stream cycle index); default run_e2.ONSET")
     ap.add_argument("--stream-seed", type=int, default=None,
                     help="replicated runs: independent block-bootstrap realisation of the healthy stream")
     a = ap.parse_args()
@@ -56,7 +61,8 @@ def main():
     for cond in a.conditions:
         for slope in a.slopes:
             name = run_e2.set_name(cond, slope)
-            data = run_e2.make_stream(base, cond, slope, horizon=a.horizon)
+            onset = a.onset if a.onset is not None else run_e2.ONSET
+            data = run_e2.make_stream(base, cond, slope, onset=onset, horizon=a.horizon)
             d = root / name
             d.mkdir(parents=True, exist_ok=True)
             if not (d / "labels.csv").exists():
@@ -72,6 +78,16 @@ def main():
                     h[rows] -= a.dip * sd
                 lab = pd.read_csv(d / "labels.csv")
                 lab["dip_std"] = [a.dip if a.dip_at <= i < end else 0.0 for i in range(len(lab))]
+                lab.to_csv(d / "labels.csv", index=False)
+            if a.bump:
+                for task in np.unique(t):
+                    sd = np.nanstd(h_fit[t_fit == task], 0) if (t_fit == task).any() else np.nanstd(h_fit, 0)
+                    rows = np.where(t == task)[0]
+                    rows = rows[(rows >= a.bump_at) & (rows < a.bump_at + a.bump_len)]
+                    h[rows] += a.bump * sd
+                lab = pd.read_csv(d / "labels.csv")
+                lab["bump_std"] = [a.bump if a.bump_at <= i < a.bump_at + a.bump_len else 0.0
+                                   for i in range(len(lab))]
                 lab.to_csv(d / "labels.csv", index=False)
             cid = np.array([c.cycle_id for c in data.stream])
             for mode in a.modes:
