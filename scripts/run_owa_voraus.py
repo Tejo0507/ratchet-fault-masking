@@ -11,7 +11,8 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts"))
 import run_e2
-from fmask.oneway import JointSpec, fit_nuisance_gains, monitor_for, robot_dissipation_indicators
+from fmask.oneway import (JointSpec, PeerContrast, fit_nuisance_gains, monitor_for,
+                          robot_dissipation_indicators)
 from fmask.stream import load_dataset
 
 MODES = ["oneway", "frozen", "symmetric", "cusum"]
@@ -46,7 +47,13 @@ def main():
     ap.add_argument("--beta", type=float, default=None, help="sensitivity runs: familywise false-alarm level (default 0.05)")
     ap.add_argument("--stream-seed", type=int, default=None,
                     help="replicated runs: independent block-bootstrap realisation of the healthy stream")
+    ap.add_argument("--peer", action="store_true", help="E12 RATCHET-P: monitor peer contrasts (strategy suffix _peer)")
+    ap.add_argument("--wear-joints", type=int, nargs="+", default=None, help="E12: friction ramp in these joints only")
+    ap.add_argument("--dip-jitter", type=float, default=0.0,
+                    help="E12: each joint's dip times a factor drawn from U[1-X, 1+X] (stream seed)")
     a = ap.parse_args()
+    if a.wear_joints:
+        run_e2.WEAR_JOINTS = tuple(a.wear_joints)
     run_e2.STREAM_SEED = a.stream_seed
     run_e2.SHAPE = a.shape
     run_e2.HORIZON = a.horizon
@@ -73,11 +80,15 @@ def main():
             t = np.array([c.task_id for c in data.stream])
             if a.dip:
                 end = a.recover_at if a.recover_at is not None else len(h)
+                jit = np.ones(h.shape[1])
+                if a.dip_jitter:
+                    jit = np.random.default_rng(1000 + (a.stream_seed or 0)).uniform(
+                        1 - a.dip_jitter, 1 + a.dip_jitter, h.shape[1])
                 for task in np.unique(t):
                     sd = np.nanstd(h_fit[t_fit == task], 0) if (t_fit == task).any() else np.nanstd(h_fit, 0)
                     rows = np.where(t == task)[0]
                     rows = rows[(rows >= a.dip_at) & (rows < end)]
-                    h[rows] -= a.dip * sd
+                    h[rows] -= a.dip * sd * jit
                 lab = pd.read_csv(d / "labels.csv")
                 lab["dip_std"] = [a.dip if a.dip_at <= i < end else 0.0 for i in range(len(lab))]
                 lab.to_csv(d / "labels.csv", index=False)
@@ -92,16 +103,20 @@ def main():
                                    for i in range(len(lab))]
                 lab.to_csv(d / "labels.csv", index=False)
             cid = np.array([c.cycle_id for c in data.stream])
+            hf, hs, suf = h_fit, h, ""
+            if a.peer:
+                pc = PeerContrast().fit(h_fit, t_fit)
+                hf, hs, suf = pc.transform(h_fit, t_fit), pc.transform(h, t), "_peer"
             for mode in a.modes:
                 for seed in a.seeds:
-                    mon = monitor_for(mode, seed, a.span, a.beta).fit(h_fit, t_fit, len(h), t)
-                    s, al = mon.run(h, t)
+                    mon = monitor_for(mode, seed, a.span, a.beta).fit(hf, t_fit, len(hs), t)
+                    s, al = mon.run(hs, t)
                     if mode == "oneway_db":
                         print(f"{name} {mode} seed{seed}: thr {mon.threshold:.2f} db {mon.db_delta:.3f} "
                               f"alarms {al.sum()}", flush=True)
-                    pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
+                    pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode + suf, "seed": seed,
                                   "cycle_id": cid, "task_id": t, "score": s, "alarm": al}
-                                 ).to_csv(d / f"owa__phys__{mode}__seed{seed}.csv", index=False)
+                                 ).to_csv(d / f"owa__phys__{mode}{suf}__seed{seed}.csv", index=False)
             print(name, "done", flush=True)
 
 

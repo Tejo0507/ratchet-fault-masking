@@ -107,6 +107,8 @@ def main():
     ap.add_argument("--temp-covariate", action="store_true",
                     help="kuka: explain-or-ratchet on temp_j3 residuals (notes/kuka_temp_protocol.md)")
     ap.add_argument("--out", default=None, help="experiment folder name (default from the dataset)")
+    ap.add_argument("--peer", action="store_true",
+                    help="E12 RATCHET-P: monitor per-joint peer contrasts (strategy suffix _peer)")
     a = ap.parse_args()
     global KUKA_FILTER
     KUKA_FILTER = not a.no_filter
@@ -119,6 +121,12 @@ def main():
         c_str = np.array([c.meta["temp_j3"] for c in d.stream], float)
         h_fit, h_str, B = covariate_residuals(h_fit, t_fit, c_fit, h_str, t_str, c_str)
         print("temperature slopes b (task x indicator, clipped to <= 0):\n", np.round(B, 4), flush=True)
+    suf = ""
+    if a.peer:
+        from fmask.oneway import PeerContrast
+        assert a.dataset != "kuka", "--peer needs per-joint indicators (kuka has 3 different indicators)"
+        pc = PeerContrast().fit(h_fit, t_fit)
+        h_fit, h_str, suf = pc.transform(h_fit, t_fit), pc.transform(h_str, t_str), "_peer"
     if a.out:
         exp = a.out
     if a.pool_tasks:
@@ -133,10 +141,10 @@ def main():
         for seed in a.seeds:
             mon = monitor_for(mode, seed).fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
             s, al = mon.run(h_str, t_str)
-            pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode, "seed": seed,
+            pd.DataFrame({"method": "owa", "detector": "phys", "strategy": mode + suf, "seed": seed,
                           "cycle_id": cid, "task_id": t_str, "score": s, "alarm": al}
-                         ).to_csv(out / f"owa__phys__{mode}__seed{seed}.csv", index=False)
-            print(f"{exp} {mode} seed{seed}: thr {mon.threshold:.2f}, db {mon.db_delta:.3f}, alarms {al.sum()}", flush=True)
+                         ).to_csv(out / f"owa__phys__{mode}{suf}__seed{seed}.csv", index=False)
+            print(f"{exp} {mode}{suf} seed{seed}: thr {mon.threshold:.2f}, db {mon.db_delta:.3f}, alarms {al.sum()}", flush=True)
 
 
 if __name__ == "__main__":
