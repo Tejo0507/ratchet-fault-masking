@@ -119,6 +119,8 @@ def main():
     ap.add_argument("--out", default=None, help="experiment folder name (default from the dataset)")
     ap.add_argument("--peer", action="store_true",
                     help="E12 RATCHET-P: monitor per-joint peer contrasts (strategy suffix _peer)")
+    ap.add_argument("--r2-spans", type=int, nargs=3, default=None,
+                    help="E21: RATCHET-2 fast/mid/slow spans (default 5 25 100); use a separate --out folder")
     ap.add_argument("--scales", type=float, nargs="+", default=None,
                     help="E17: also write runs with every threshold scaled by each c (strategy suffix _c<c>)")
     ap.add_argument("--augment", action="store_true",
@@ -159,7 +161,10 @@ def main():
         shutil.copy(labels_src, out / "labels.csv")
     for mode in a.modes:
         for seed in a.seeds:
-            mon = monitor_for(mode, seed).fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
+            mon = monitor_for(mode, seed)
+            if a.r2_spans:
+                mon.r2_spans = tuple(a.r2_spans)
+            mon.fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
             h0, t0 = (None if mon.h_ch is None else mon.h_ch.copy()), mon.threshold
             for c in (a.scales or [None]):
                 cs = "" if c is None else f"_c{c:g}"
