@@ -10,8 +10,8 @@ Protocol: `notes/floored_ratchet_protocol.md`, committed before the runs, with t
 | persistent dip then wear, E7R_dip2 (40) | 40/40 / 196 | 40/40 / **181.5** | 40/40 / 259 |
 | slope 0: streams with any alarm | 2/20 | **0/20** | - |
 | harmless dip and return: streams with any alarm | 10/10 | **0/10** | - |
-| ME-AD f1: det / delay / FA per 1000 | 5 / 18 / 31.4 | 5 / 26 / **10.1** | 5 / 64 / 28.4 |
-| ME-AD f2: det / delay / FA per 1000 | 5 / 70 / 5.99 | 5 / 184 / **4.16** | - |
+| ME-AD f1: det / delay / FA per 1000 | 5 / 18 / 31.4 | 5 / 26 / 10.1 | 5 / 69 / **3.99** |
+| ME-AD f2: det / delay / FA per 1000 | 5 / 70 / 5.99 | 5 / 184 / 4.16 | 5 / 224 / **1.09** |
 
 | hypothesis | verdict |
 |---|---|
@@ -30,7 +30,7 @@ F3 failed, so **RATCHET-2XF is reported as an ablation and RATCHET-2X stays the 
 - **What the floor gains:**
   - no harmless-return alarms (0/10 against 10/10), the weakness Prop. 4 made unavoidable for RATCHET-2X's own statistic;
   - no slope-0 alarms;
-  - ME-AD f1 false alarms cut from 31.4 to 10.1 per 1000, well below frozen's 28.4, while still detecting in 26 cycles against frozen's 64;
+  - ME-AD f1 false alarms cut from 31.4 to 10.1 per 1000 (frozen: 3.99, so still about 2.5x frozen), while detecting in 26 cycles against frozen's 69;
   - faster ramps (matching frozen) and faster local wear.
 - **What it costs:**
   - **excursion then ramp:** 22% slower than RATCHET-2X, still about 2× faster than frozen;
