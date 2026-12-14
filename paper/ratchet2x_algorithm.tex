@@ -1,0 +1,51 @@
+
+\begin{algorithm}[t]
+\caption{RATCHET-2X calibration}
+\label{alg:ratchet2x-cal}
+\begin{algorithmic}[1]
+\Require healthy calibration cycles $x_{1:n}$ ($J$ joint indicators each) with task labels $k_{1:n}$;
+  task schedule of the stream $k^{\ast}_{1:T}$; familywise level $\beta$; resamples $B$; block length $b$
+\Ensure per-task mean $\mu_k$ and scale $\sigma_k$; channel thresholds $h_{\mathrm{f}}, h_{\mathrm{m}}, h_{\mathrm{s}}$
+\State $\tilde x_t \gets \big(x_t,\; d_t\big)$ with peer contrasts $d_{tj} = z_{tj} - \operatorname{med}_{i \ne j} z_{ti}$ \Comment{$2J$ columns, Eq.~\eqref{eq:peer}}
+\State $\mu_k, \sigma_k \gets$ mean and standard deviation of $\tilde x_t$ over calibration cycles of task $k$
+\State $\mathcal{P}_k \gets \{(\tilde x_t - \mu_k)/\sigma_k : k_t = k\}$ \Comment{standardised pool, rows in time order}
+\For{$r = 1$ \textbf{to} $B$}
+  \State build $z^{(r)}_{1:T}$: for each task $k$, fill the cycles with $k^{\ast}_t = k$ by concatenating
+         random blocks of $b$ consecutive rows of $\mathcal{P}_k$
+  \State run Algorithm~\ref{alg:ratchet2x-run} on $z^{(r)}_{1:T}$ with alarms disabled
+  \State $M_{rc} \gets \max_{t \le T} S^{c}_t$ for $c \in \{\mathrm{f}, \mathrm{m}, \mathrm{s}\}$
+\EndFor
+\State $\gamma^{\ast} \gets \max\{\gamma \in [0,\beta] : \tfrac{1}{B}\#\{r : \exists c,\ M_{rc} > q_c(1-\gamma)\} \le \beta\}$ by bisection,
+       where $q_c$ is the empirical quantile of $M_{\cdot c}$
+\State \Return $\mu_k, \sigma_k$ and $h_c \gets q_c(1-\gamma^{\ast})$ for each channel $c$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{RATCHET-2X streaming update (one cycle)}
+\label{alg:ratchet2x-run}
+\begin{algorithmic}[1]
+\Require cycle indicators $x_t$ of task $k$; $\mu_k, \sigma_k$; thresholds $h_c$;
+  smoothing weights $\alpha_c = 2/(n_c + 1)$ with $(n_{\mathrm{f}}, n_{\mathrm{m}}, n_{\mathrm{s}}) = (5, 25, 100)$;
+  per-task state $(m^{\mathrm{f}}, m^{\mathrm{m}}, m^{\mathrm{s}}, r)$, initialised to $0$
+\Ensure score $s_t$ and alarm $a_t \in \{0, 1\}$
+\State $z \gets (\tilde x_t - \mu_k)/\sigma_k$, with $\tilde x_t = (x_t, d_t)$; missing values set to $0$
+\If{task $k$ was not in the calibration data}
+  \State learn its level on its first $25$ cycles without alarms, then shift $z$ by that level and set the state to $0$
+\EndIf
+\For{$c \in \{\mathrm{f}, \mathrm{m}, \mathrm{s}\}$}
+  \State $m^{c} \gets (1 - \alpha_c)\, m^{c} + \alpha_c\, z$ \Comment{per column}
+\EndFor
+\State $r \gets \min(r, m^{\mathrm{s}})$ \Comment{the one-way reference: it can only fall}
+\State $S^{c} \gets \max_j \big(m^{c}_j - r_j\big) / \sqrt{\alpha_c/(2 - \alpha_c)}$ for each $c$
+\State $s_t \gets \max_c S^{c}/h_c$;\quad $a_t \gets \mathbb{1}[s_t > 1]$
+\If{$a_t = 1$}
+  \State $r \gets m^{\mathrm{m}}$;\quad $m^{\mathrm{s}} \gets m^{\mathrm{m}}$ \Comment{re-arm: report further deterioration}
+\EndIf
+\State \Return $s_t, a_t$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Cost.} The streaming update stores three smoothed values and one reference per column and
+task, and costs $O(J)$ operations per cycle, independent of the stream length. Calibration costs
+$O(B\,T\,J)$ operations and runs once, before monitoring starts.
