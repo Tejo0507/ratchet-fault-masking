@@ -54,5 +54,45 @@ Peer version (RATCHET-2P), on local wear (60 runs) and harmless return (10 strea
 
 - **RATCHET-2 removes v1's main weakness, speed.** On KUKA the iForest score delay is now faster than frozen (62 vs 85 h, against v1's 154 h). Physics is faster than frozen (7.4 vs 9.9 h). On family 2 it is 3x faster (70 vs 210-224 cycles). Every masking case is still caught, and no slope-0 stream alarms.
 - **The cost is false alarms on real streams.** v2 has more false alarms than v1 on every ME-AD detector score, and on ME-AD f1 physics (16.0 vs 6.9 per 1000). The thresholds are familywise-exact for bootstrap-like healthy streams. The fast channel (span 5) reacts to short real-data bursts that the 10-cycle bootstrap blocks under-represent. This is the "Remark on false alarms" case in the theory. The matched-false-alarm sweep (R9, R10) tests whether v2 is faster *at equal* false alarms; that is the fair comparison.
+## Matched false-alarm test (addendum R9, R10; `scripts/e14_sweep_eval.py` → `results/metrics/E14_matched.csv`)
+
+Point A: frozen at its own threshold (c = 1) against RATCHET-2 at its smallest threshold scale c whose false-alarm rate is at most frozen's. This is E11's rule, unchanged.
+
+| detector | frozen FA | v2 FA at match | c | seeds matched | frozen delay | **v2 delay** | v1 delay (E11) |
+|---|---|---|---|---|---|---|---|
+| ae | 5.98 | 5.28 | 3.0 | 5/5 | 1 | 2 | 2 |
+| candi | 5.36 | 5.48 | 3.0 | 3/5 | 2 | 2 | 2 |
+| iforest | 1.04 | 0.75 | 2.5 | 5/5 | 3 | 25 | 43 |
+| m2n2 | 4.74 | 4.03 | 2.5 | 5/5 | 1 | **1** | 19 |
+| moment | 0.21 | 0.96 | 3.0 | 0/5 | 277 | **65** | 116 |
+| moment_norevin | 0.42 | 0.83 | 3.0 | 0/5 | 261 | **65** | 116 |
+| mvtflow | 7.23 | 7.77 | 3.0 | 2/5 | 16 | 27 | 25 |
+| vae | 5.90 | 5.28 | 2.5 | 5/5 | 1 | **1** | 26 |
+| w1acas | 0.21 | 0.37 | 3.0 | 1/5 | 147 | **0** | 27 |
+| KUKA ae (h) | 4.70 | 3.70 | 1.5 | 5/5 | 19.7 | 69.0 | 19.7 |
+| KUKA iforest (h) | 5.27 | 4.56 | 1.15 | 5/5 | 108.9 | **24.7** | 128.8 |
+
+- **R9 holds.** RATCHET-2 is no slower than frozen on 6/9 ME-AD detectors, where v1 managed 4/9. This was v1's E11 weakness (M2), and it is fixed.
+- **R10 does not hold.** The KUKA AE score is slower (69 h against 19.7 h). The KUKA iForest score is 4.4x faster than frozen (24.7 h against 108.9 h; v1 128.8 h).
+- **Not fully matched.** For moment, moment_norevin, w1acas, mvtflow and candi, RATCHET-2 did not reach frozen's FA in every seed even at c = 3, so those rows compare at a somewhat higher FA, following the protocol's fallback. The gradual detectors (moment, w1acas) are where RATCHET-2's speed matters most, and their frozen FA targets (0.21-0.42 per 1000) are very low.
+
+## Why real-data false alarms exceed the nominal level (synthetic diagnosis, 14 Dec night)
+
+The synthetic check used white noise with known truth, a 1000-cycle stream and single-scale RATCHET (`scratchpad e_diag.py`, reproduced in E15).
+
+| | 95% threshold |
+|---|---|
+| oracle, parameters known | 6.64 |
+| oracle, mean and sd estimated from 45 cycles (the ME-AD situation) | **7.43** |
+| bootstrap, block 10, pool 45 / 200 / 2000 | **5.22** / 5.94 / 6.50 |
+| bootstrap, block 1, pool 45 / 200 / 2000 | 6.59 / 6.58 / 6.63 |
+
+With a 45-cycle calibration pool, the moving-block bootstrap gives a threshold that is far too low, for two reasons:
+
+- The moving-block bootstrap underestimates the long-run variance of a short pool.
+- It ignores the error in estimating the baseline mean and sd.
+
+Both reasons push the threshold down. Every monitor is affected, frozen included. On white noise with a 45-cycle pool, 12-16 of 20 healthy streams raise a false alarm, against 1/20 with a 2000-cycle pool. This explains most of the excess false alarms on ME-AD (45 cycles per task) and why KUKA (326 per task) is close to nominal. It is a calibration problem shared by all monitors, not a defect of the one-way reference.
+
 - **Dead end checked (14 Dec, night): data-driven bootstrap block length.** Politis-White automatic block lengths, with the Patton-Politis-White 2009 correction, computed on the calibration data only. The estimator was checked on AR(1) series and matches theory. The results: ME-AD f1 max 10.8 (so 11), f2 9.6 (so 10), KUKA 65.8. ME-AD's calibration pools have only 45 cycles per task, so the block cannot grow there, and block length is not what drives the ME-AD excess. No detection run was made with it, and the code was reverted.
 - **Next target:** keep v2's speed and recover v1's false-alarm level, for example with a calibration that respects the real data's short-range dependence. Any such change gets its own protocol before the runs.
