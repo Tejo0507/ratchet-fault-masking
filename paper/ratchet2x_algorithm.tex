@@ -40,7 +40,7 @@
 \State $S^{c} \gets \max_j \big(m^{c}_j - r_j\big) / \sqrt{\alpha_c/(2 - \alpha_c)}$ for each $c$
 \State $s_t \gets \max_c S^{c}/h_c$;\quad $a_t \gets \mathbb{1}[s_t > 1]$
 \If{$a_t = 1$}
-  \State $r \gets m^{\mathrm{m}}$;\quad $m^{\mathrm{s}} \gets m^{\mathrm{m}}$ \Comment{re-arm: report further deterioration}
+  \State $r \gets m^{\mathrm{m}}$;\quad $m^{\mathrm{f}}, m^{\mathrm{s}} \gets m^{\mathrm{m}}$ \Comment{re-arm on every time scale: report further deterioration}
 \EndIf
 \State \Return $s_t, a_t$
 \end{algorithmic}

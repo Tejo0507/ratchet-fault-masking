@@ -245,6 +245,22 @@ def test_ratchet2_rate_estimate_orders_wear_rates():
     assert 0 < rates[0] < rates[1]
 
 
+def test_ratchet2_full_rearm_keeps_first_alarm_and_stops_repeat_alarms():
+    n, onset = 1200, 300
+    cal = np.random.default_rng(5).normal(0, 1, (400, 2))
+    x = np.random.default_rng(6).normal(0, 1, (n, 2))
+    x[onset:onset + 30, 0] += 4.0
+    out = {}
+    for rearm in ("slow", "all"):
+        mon = OneWayMonitor(mode="ratchet2", n_boot=60, seed=0, r2_rearm=rearm).fit(cal, np.zeros(400, int), n)
+        out[rearm] = (mon.h_ch.copy(), mon.run(x, np.zeros(n, int))[1])
+    np.testing.assert_array_equal(out["slow"][0], out["all"][0])
+    first = [int(np.flatnonzero(al)[0]) for _, al in out.values()]
+    assert first[0] == first[1]
+    win = slice(onset, onset + 40)
+    assert out["all"][1][win].sum() < out["slow"][1][win].sum()
+
+
 def _ar1(n, phi, seed):
     rng = np.random.default_rng(seed)
     x = np.zeros(n)

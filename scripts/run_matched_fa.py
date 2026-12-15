@@ -40,10 +40,16 @@ def job(args):
     v = np.log(s) if np.all(s > 0) else s
     task = x.task_id.to_numpy()
     cal = calib_mask(task)
-    floored = mode.endswith("_floor2")
-    mon = monitor_for(mode.removesuffix("_floor2"), seed)
+    tags = mode.split("_")[1:] if mode.startswith("ratchet2_") else []
+    floored = "floor2" in tags
+    rearm_all = "ra" in tags
+    mon = monitor_for("ratchet2" if tags and set(tags) <= {"floor2", "ra", "fz3"} else mode, seed)
+    if "fz3" in tags:
+        mon.r2_floor_z = 3.0
     if floored:
         mon.r2_floor = 2.0
+    if rearm_all:
+        mon.r2_rearm = "all"
     mon.fit(v[cal, None], task[cal], horizon=int((~cal).sum()), task_stream=task[~cal])
     h0 = mon.threshold
     hc0 = None if mon.h_ch is None else mon.h_ch.copy()

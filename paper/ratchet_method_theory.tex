@@ -292,7 +292,12 @@ tail level $\gamma$, $h_c(\gamma)$ is the $(1-\gamma)$ quantile of the stream ma
 $\gamma$ is the largest value (found by bisection) for which the fraction of bootstrap streams in
 which \emph{any} channel exceeds its threshold is at most $\beta$. The familywise false-alarm budget
 is therefore the same as for single-scale RATCHET; it is spent across three time scales instead of
-one. After an alarm, the reference and the slow channel are reset to the mid channel's level.
+one. After an alarm, the reference and all three channels are reset to the mid channel's level,
+$r_j, m^{\mathrm{f}}_j, m^{\mathrm{s}}_j \gets m^{\mathrm{m}}_j$, so the alarm is acknowledged on
+every time scale. Resetting only the slow channel leaves the fast channel above the new reference
+during a rising excursion, and it then reports the same excursion again on the following cycles.
+Calibration raises no alarms and so never re-arms. The thresholds, and everything up to the first
+alarm of a stream, are therefore the same under either reset.
 
 \begin{proposition}[RATCHET-2 absorbs no wear; its delay is the best of its channels]
 \label{prop:ratchet2}

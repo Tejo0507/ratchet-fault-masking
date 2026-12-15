@@ -75,6 +75,10 @@ Each protocol was committed before its runs.
 | E26 | floored reference (RATCHET-2XF, c = 2) | F3 fails (bump 211 vs 173.5), so it is an ablation; return 0/10, slope-0 0/20, ME-AD f1 FA 31.4 → 10.1; F6 predicted cost did not occur |
 | E27 | floor at matched FA, ME-AD | f1 52 vs frozen 69 (holds); f2 240 vs 224 (fails). RATCHET-2X is the only monitor never slower than frozen at matched FA on either family |
 | E28 | floor on detector scores at matched FA | Q1, Q2 fail: KUKA AE unchanged (69 vs frozen 19.7 h); ME-AD 5/9 vs unfloored 6/9; unfloored reference recommended for scores |
+| E29 | full re-arm (all smoothers acknowledge an alarm) | **adopted** (A0, A1, A2, A4 hold): first alarm identical in 260/260 runs, every delay identical, ME-AD f1 FA 31.4 → 20.7; A3 fails (f2 6.09 vs 5.99, no repeats there to remove); A7 fails (KUKA AE 49.3 vs frozen 19.7 h; ME-AD scores 4/9) |
+| E31 | matched FA at every operating point, scores | O1 fails (ME-AD: ≥ 50% of points on 1/9 detectors; abrupt scores lose by 1 cycle, gradual scores cannot reach frozen's 0.2-0.4 FA); KUKA AE (descriptive) no slower at 10/13 points, R10's point A is an exception but stays failed |
+| E30 | plain ramps, 20 fresh streams | C1, C2, C4 hold: no-task slow wear faster than frozen (324.5 vs 393.5, p = 2e-8), advantage grows as wear slows; C3 fails: with tasks 1-2% slower per paired run, 13% in median at the slowest slope |
+| E32 | 3-sigma reference floor (with full re-arm) | **ablation**: D0 fails (floor bound in 9/250 voraus runs, all small changes); D1, D2, D4, D5 hold: f1 FA 20.7 → 14.1, f1 at frozen's FA 28 vs frozen 69, f2 unchanged (floor never binds); costs speed on gradual detector scores (MOMENT 149 vs 65) |
 
 **New capability (E19, E20).** RATCHET-2X names the worn joint in 110/110 synthetic-wear runs and in 10/10 real-fault seeds, and labels the wear local or robot-wide. Detection is unchanged by this.
 
