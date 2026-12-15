@@ -1,0 +1,84 @@
+
+global ramps, no-task
+              det   n  delay
+mode                        
+frozen         40  40  205.0
+oneway         40  40  190.5
+ratchet2       40  40  169.5
+ratchet2_aug   40  40  172.5
+
+global ramps, all
+              det   n  delay
+mode                        
+frozen         80  80  175.0
+oneway         80  80  195.5
+ratchet2       80  80  186.0
+ratchet2_aug   80  80  190.0
+
+dip then wear
+              det   n  delay
+mode                        
+frozen         40  40  259.0
+oneway         40  40  220.5
+ratchet2       40  40  192.5
+ratchet2_aug   40  40  196.0
+
+excursion then wear
+              det   n  delay
+mode                        
+frozen         40  40  394.5
+oneway         40  40  228.0
+ratchet2       40  40  174.5
+ratchet2_aug   40  40  173.5
+
+local wear (6 joints x 10 streams)
+               det   n  delay
+mode                         
+frozen          60  60  218.5
+oneway          60  60  221.0
+ratchet2        60  60  185.5
+ratchet2_aug    60  60  149.5
+ratchet2_peer   60  60  147.5
+
+slope 0: streams with any alarm
+mode
+frozen          0
+oneway          0
+ratchet2        0
+ratchet2_aug    2
+
+harmless return: streams with any alarm
+mode
+frozen            0
+oneway           10
+ratchet2         10
+ratchet2_aug     10
+ratchet2_peer     2
+
+ME-AD f1 physics
+                  fa  det  delay
+mode                            
+frozen          3.99    5   69.0
+oneway          6.94    5   67.0
+ratchet2       15.95    5   64.0
+ratchet2_aug   31.41    5   18.0
+ratchet2_peer  28.42    5   16.0
+
+ME-AD f2 physics
+                 fa  det  delay
+mode                           
+frozen         1.09    5  224.0
+oneway         3.33    5  210.0
+ratchet2       4.16    5   70.0
+ratchet2_aug   5.99    5   70.0
+ratchet2_peer  4.69    5  146.0
+
+X1 no masking: ramps 80/80, dip 40/40, bump 40/40, local 60/60, f1 5/5, f2 5/5 -> HOLDS
+X2 local: X 149.5 vs 2P 147.5 (x1.1 = 162.2) and R2 185.5 -> HOLDS
+X3 global no-task: X 172.5 vs R2 169.5 -> HOLDS
+X4 ME-AD f1: X 18.0 vs R2 64.0 -> HOLDS
+X5 ME-AD f2: X 70.0 vs R2 70.0 -> HOLDS
+X6 slope 0: 2/20 -> HOLDS
+X7 ME-AD f1 FA: X 31.41 vs 2P 28.42 -> DOES NOT HOLD
+
+Decision: X1 True, X6 True, secondary 4/5 -> RATCHET-2X becomes the main RATCHET detector

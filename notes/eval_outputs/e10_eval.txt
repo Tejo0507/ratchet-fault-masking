@@ -1,0 +1,54 @@
+D:\Robot_Anomaly_Detection\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
+  diff_b_a = b - a
+D:\Robot_Anomaly_Detection\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
+  diff_b_a = b - a
+D:\Robot_Anomaly_Detection\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
+  diff_b_a = b - a
+D:\Robot_Anomaly_Detection\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
+  diff_b_a = b - a
+
+===== beta 0.01 =====
+              detected                       delay [CI]                                 
+mode            frozen oneway symmetric          frozen          oneway        symmetric
+cond   slope                                                                            
+notask 0.0001       10     10         0  618 [580, 634]  662 [604, 691]  miss [nan, nan]
+       0.0002       10     10         0  310 [288, 331]  356 [310, 370]  miss [nan, nan]
+       0.0005       10     10         9  140 [130, 150]  160 [148, 167]   441 [217, 824]
+tasks  0.0001       10     10         0  653 [570, 672]  683 [612, 730]  miss [nan, nan]
+       0.0002       10     10         9  316 [294, 394]  374 [348, 380]  712 [472, 1024]
+       0.0005       10     10        10  172 [160, 176]  170 [157, 176]   163 [140, 170]
+E8 bump 6 SD
+              detected                        delay [CI]                                 
+mode            frozen oneway symmetric           frozen          oneway        symmetric
+cond   slope                                                                             
+notask 0.0002       10     10         0  998 [968, 1072]  340 [303, 370]  miss [nan, nan]
+       0.0005       10     10         9   421 [400, 446]  151 [139, 161]   528 [353, 728]
+tasks  0.0002       10     10         8   402 [291, 420]  392 [352, 414]   860 [537, nan]
+       0.0005       10     10        10   180 [171, 184]  174 [157, 181]   170 [168, 176]
+slope-0 streams with an alarm (of 20): {'frozen': 0, 'oneway': 0, 'symmetric': 0}
+U1: RATCHET 60/60, slope-0 with alarm 0/20 (max 2) -> HOLDS
+U2: symmetric misses at notask 0.0001: 10/10 -> HOLDS
+U3: RATCHET {0.0002: 340.5, 0.0005: 151.0} vs frozen {0.0002: 998.0, 0.0005: 421.0} -> HOLDS
+
+===== beta 0.20 =====
+              detected                       delay [CI]                                 
+mode            frozen oneway symmetric          frozen          oneway        symmetric
+cond   slope                                                                            
+notask 0.0001       10     10         0  516 [487, 547]  512 [419, 566]  miss [nan, nan]
+       0.0002       10     10         0  278 [253, 286]  272 [233, 304]  miss [nan, nan]
+       0.0005       10     10        10  116 [105, 123]  124 [118, 149]   220 [152, 276]
+tasks  0.0001       10     10         2  428 [284, 525]  546 [464, 582]  miss [nan, nan]
+       0.0002       10     10        10  273 [200, 303]  274 [265, 286]   298 [198, 392]
+       0.0005       10     10        10  118 [108, 158]  147 [140, 156]    112 [95, 140]
+E8 bump 6 SD
+              detected                         delay [CI]                                 
+mode            frozen oneway symmetric            frozen          oneway        symmetric
+cond   slope                                                                              
+notask 0.0002       10     10         0  1023 [992, 1052]  275 [219, 290]  miss [nan, nan]
+       0.0005       10     10        10    430 [401, 446]  125 [106, 140]   180 [136, 250]
+tasks  0.0002       10     10        10    290 [284, 294]  288 [262, 302]   414 [293, 488]
+       0.0005       10     10        10    166 [162, 170]  146 [139, 155]   167 [162, 170]
+slope-0 streams with an alarm (of 20): {'frozen': 0, 'oneway': 0, 'symmetric': 0}
+U1: RATCHET 60/60, slope-0 with alarm 0/20 (max 8) -> HOLDS
+U2: symmetric misses at notask 0.0001: 10/10 -> HOLDS
+U3: RATCHET {0.0002: 275.0, 0.0005: 125.0} vs frozen {0.0002: 1023.0, 0.0005: 429.5} -> HOLDS
