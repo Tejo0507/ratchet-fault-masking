@@ -15,7 +15,7 @@ def tex(s: str) -> str:
     s = re.sub(r"\bh_c\b", r"$h_c$", s)
     s = s.replace("_", r"\_").replace("$h\\_c$", "$h_c$").replace("%", r"\%").replace("&", r"\&")
     s = s.replace(" vs ", " vs.\\ ").replace("-SD", "-SD")
-    s = re.sub(r"(\d)-(\d)", r"\1--\2", s)
+    s = re.sub(r"(?<![A-Za-z\d])(\d+(?:\.\d+)?)-(\d)", r"\1--\2", s)
     return s
 
 
