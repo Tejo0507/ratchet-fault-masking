@@ -41,9 +41,12 @@ def job(args):
     task = x.task_id.to_numpy()
     cal = calib_mask(task)
     floored = mode.endswith("_floor2")
-    mon = monitor_for(mode.removesuffix("_floor2"), seed)
+    rearm_all = mode.endswith("_ra")
+    mon = monitor_for(mode.removesuffix("_floor2").removesuffix("_ra"), seed)
     if floored:
         mon.r2_floor = 2.0
+    if rearm_all:
+        mon.r2_rearm = "all"
     mon.fit(v[cal, None], task[cal], horizon=int((~cal).sum()), task_stream=task[~cal])
     h0 = mon.threshold
     hc0 = None if mon.h_ch is None else mon.h_ch.copy()

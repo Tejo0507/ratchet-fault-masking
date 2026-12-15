@@ -267,6 +267,7 @@ class OneWayMonitor:
     rearm: bool = True
     r2_spans: tuple = (5, 25, 100)
     r2_floor: float | None = None
+    r2_rearm: str = "slow"
     h_ch: np.ndarray | None = None
     calib: str = "mbb"
     calib_pool: bool = False
@@ -456,7 +457,10 @@ class OneWayMonitor:
                              (st["sm"][1, ci] - st["sm"][-1, ci]) / (lag_slow - lag_mid))
                 if self.rearm:
                     st["r"] = np.maximum(st["sm"][1], floor)
-                    st["sm"][-1] = st["sm"][1].copy()
+                    if self.r2_rearm == "all":
+                        st["sm"][:] = st["sm"][1].copy()
+                    else:
+                        st["sm"][-1] = st["sm"][1].copy()
                     st["tr"][:] = st["n"]
                     st["tt"][:] = st["n"]
         return score, alarm, chmax
