@@ -1,0 +1,84 @@
+ME-AD scores
+                   fa                                            missed                                             delay                                           
+system         oneway oneway_slow oneway_db frozen own_threshold oneway oneway_slow oneway_db frozen own_threshold oneway oneway_slow oneway_db frozen own_threshold
+detector                                                                                                                                                            
+ae              19.24       12.30     12.09   5.98         76.86      0           0         0      0             0    2.0         2.0       2.0    1.0           1.0
+candi           12.13        9.10      9.10   5.36        624.10      0           0         0      0             0    2.0         2.0       2.0    2.0           0.0
+iforest          3.82        3.03      2.12   1.04         55.38      0           0         0      0             0   53.0        43.0      25.0    3.0           0.0
+m2n2            17.66        9.76      8.85   4.74        144.87      0           0         0      0             0    1.0         2.0       2.0    1.0           0.0
+moment           4.57        4.78      4.57   0.21         21.19      0           0         0      0             5   73.0        65.0      65.0  277.0           NaN
+moment_norevin   4.57        4.78      4.57   0.42         20.57      0           0         0      0             5   73.0        65.0      65.0  261.0           NaN
+mvtflow         22.56       12.67     15.21   7.23         92.52      0           0         0      0             0   19.0        16.0       2.0   16.0           0.0
+vae             16.29       12.13     13.63   5.90         79.52      0           0         0      0             0    2.0         2.0       1.0    1.0           2.0
+w1acas           5.61        5.61      3.53   0.21          0.00      0           0         0      0             5   27.0        31.0       1.0  147.0           NaN
+P1: FA <= 1.5x frozen for 0/9 (>= 7), missed 0 -> DOES NOT HOLD
+P2: FA < RATCHET for 7/9 (>= 8) -> DOES NOT HOLD
+
+KUKA scores
+             fa                                               det                                            delay_h                                           
+system   oneway oneway_slow oneway_db frozen own_threshold oneway oneway_slow oneway_db frozen own_threshold  oneway oneway_slow oneway_db frozen own_threshold
+detector                                                                                                                                                       
+ae         5.41        5.13      4.99   4.70         59.54      5           5         5      5             5   55.38       88.48     40.44  29.59           0.0
+iforest    5.70        5.70      5.56   5.27         62.54      5           5         5      5             5  153.81      181.54     85.20  85.20           0.0
+
+KUKA physics
+                fa  det  delay_h
+mode                            
+cusum        17.82    5     5.92
+frozen        2.57    5     9.86
+oneway        1.93    5    11.84
+oneway_db     2.77    5     9.86
+oneway_slow   1.93    5     2.47
+ratchet2      2.57    5     7.40
+ratchet2e     0.00    5   436.60
+symmetric     1.29    5     9.86
+P3 -> DOES NOT HOLD
+
+Ramps
+              detected                  median_delay                 
+mode            oneway oneway_db frozen       oneway oneway_db frozen
+cond   slope                                                         
+notask 0.0001       10        10     10        659.0     532.5  532.5
+       0.0002       10        10     10        284.0     284.0  337.0
+       0.0005       10        10     10        145.0     139.0  139.0
+       0.0020       10        10     10         44.0      42.0   42.0
+tasks  0.0001       10        10     10        652.0     660.5  660.5
+       0.0002       10        10     10        277.0     284.0  284.0
+       0.0005       10        10     10        144.0     157.5  157.5
+       0.0020       10        10     10         55.0      53.0   53.0
+P4: 80/80, pre-onset runs 0, slope-0 clean 20/20, max delay ratio 1.09 -> HOLDS
+
+E7 dip then wear
+                  detected                                        median_delay                                           pre                                       
+mode                frozen oneway oneway_db oneway_slow symmetric       frozen oneway oneway_db oneway_slow symmetric frozen oneway oneway_db oneway_slow symmetric
+dip cond   slope                                                                                                                                                   
+1   notask 0.0002       10     10        10          10         0        447.0  284.0     332.0       277.0       NaN      0      0         0           0         0
+           0.0005       10     10        10          10        10        186.0  145.0     146.0       139.0     488.0      0      0         0           0         0
+    tasks  0.0002       10     10        10          10        10        284.0  279.0     284.0       284.0     529.0      0      0         0           0         0
+           0.0005       10     10        10          10        10        169.0  145.0     169.0       156.5     149.0      0      0         0           0         0
+2   notask 0.0002       10     10        10          10         0        625.0  284.0     366.0       279.0       NaN      0      0         0           0         0
+           0.0005       10     10        10          10        10        263.5  145.0     147.0       144.0     488.0      0      0         0           0         0
+    tasks  0.0002       10     10        10          10        10        284.0  354.0     284.0       284.0     529.0      0      0         0           0         0
+           0.0005       10     10        10          10        10        169.0  145.0     169.0       169.0     171.0      0      0         0           0         0
+P5 (no-task cells) -> HOLDS
+
+E7c harmless return: runs with an alarm after / before the return
+        after                                        before                                       
+mode   frozen oneway oneway_db oneway_slow symmetric frozen oneway oneway_db oneway_slow symmetric
+cond                                                                                              
+notask      0     10        10          10        10      0      0         0           0         0
+tasks      10     10        10          10        10      0      0         0           0         0
+
+ME-AD friction indicators
+                  fa  missed  delay
+mode                               
+cusum         10.677       0  242.0
+frozen         3.988       0   69.0
+oneway         6.938       0   67.0
+oneway_db      8.309       0   46.0
+oneway_slow    6.232       0   56.0
+ratchet2      15.953       0   64.0
+ratchet2_aug  31.408       0   18.0
+ratchet2e      0.000       5    NaN
+symmetric      8.517       0   28.0
+P6 -> DOES NOT HOLD

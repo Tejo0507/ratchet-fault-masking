@@ -1,0 +1,13 @@
+ramps   RATCHET-2X (80, 80, 190.0)   RATCHET-2XF (80, 80, 176.0)
+bump    RATCHET-2X (40, 40, 173.5)   RATCHET-2XF (40, 40, 211.0)
+local   RATCHET-2X (60, 60, 149.5)   RATCHET-2XF (60, 60, 125.0)
+slope0  RATCHET-2X 2   RATCHET-2XF 0
+return  RATCHET-2X 10   RATCHET-2XF 0
+f1      RATCHET-2X (5, 18.0, 31.41)   RATCHET-2XF (5, 26.0, 10.1)
+f2      RATCHET-2X (5, 70.0, 5.99)   RATCHET-2XF (5, 184.0, 4.16)
+
+F1 no masking -> HOLDS
+F2 ramps 176.0 < 190.0 -> HOLDS
+F3 bump 211.0 vs 173.5, local 125.0 vs 149.5 -> DOES NOT HOLD
+F4 slope-0 alarms 0/20 -> HOLDS
+F5 harmless return any alarm: 0/10 (RATCHET-2X 10/10); ME-AD FA f1 10.1 (vs 31.41), f2 4.16 (vs 5.99)

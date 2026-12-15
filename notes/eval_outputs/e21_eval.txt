@@ -1,0 +1,8 @@
+             spans ramps det  ramps delay local det  local delay bump det  bump delay slope0 alarms  f1 det  f1 delay  f1 FA  f2 det  f2 delay  f2 FA
+       A (3,15,60)     80/80        193.5     60/60        168.0    40/40       177.5          1/20       5      41.0  16.99       5     170.0   6.04
+default (5,25,100)     80/80        190.0     60/60        149.5    40/40       173.5          2/20       5      18.0  31.41       5      70.0   5.99
+     C (10,50,200)     80/80        207.5     60/60        143.0    40/40       190.0          2/20       5       2.0  49.19       5     154.0   4.32
+
+A (3,15,60): T1 HOLDS; T2 HOLDS (1/20); T3 HOLDS (ramps 1.02x, local 1.12x); T4 HOLDS
+
+C (10,50,200): T1 HOLDS; T2 HOLDS (2/20); T3 HOLDS (ramps 1.09x, local 0.96x); T4 HOLDS
