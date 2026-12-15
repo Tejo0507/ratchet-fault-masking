@@ -9,6 +9,61 @@ Before RATCHET we designed three monitors that leave a self-updating detector in
 
 \emph{Two-level rule.} Recalibrated fine-tuning proposes alarms, and the anchor guard confirms a proposal made within the last $w$ cycles once its own CUSUM statistic exceeds a lower confirmation level, while still alarming on its own when its statistic reaches its full limit. The window and the confirmation level were selected on voraus-AD ramps only, before any ME-AD run, and the rule was then tested on ME-AD family 2.
 
+\emph{Textbook baselines.} Two alternatives keep the detector frozen and post-process its score. The first is an EWMA chart with weight 0.2 on the score, standardised per task, with its control limit at the 99th percentile of the chart on healthy calibration cycles. The second resets the threshold every $N$ cycles to the 99th percentile of the most recent scores. Applied literally to scores that did not alarm, this re-check can only lower the threshold, so we also report a variant that uses all of the last 100 scores. Both were computed from the saved frozen scores, with nothing tuned.
+
+\subsection{Results of the earlier monitors and baselines}
+\label{sec:earlier-results}
+
+Table~\ref{tab:earlier-f1} compares the earlier monitors and the baselines with the autoencoder on ME-AD family 1, and Table~\ref{tab:earlier-f2} gives the held-out test of the two-level rule on family 2. Values are means with 95\% $t$-intervals over five seeds.
+
+\begin{table}[tbp]
+\centering
+\caption{Autoencoder on ME-AD family 1. Delay in cycles, averaged over the seeds that detected the failure. False alarms per 1000 cycles of the healthy reference window. The EWMA chart calibrated on the reference window is evaluated in sample. The two-level rule was designed after family 1 had been seen and is listed for completeness.}
+\label{tab:earlier-f1}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Monitor & Delay & Missed & False alarms & AUROC \\
+\midrule
+Frozen threshold & $1 \pm 1$ & 0/5 & $76.9 \pm 24.3$ & $0.85 \pm 0.04$ \\
+Fine-tuning & -- & 5/5 & $0.4 \pm 0.0$ & $0.85 \pm 0.02$ \\
+Fine-tuning, recalibrated & $1 \pm 1$ & 0/5 & $10.2 \pm 1.6$ & $0.85 \pm 0.02$ \\
+Adaptive conformal threshold & $32 \pm 84$ & 0/5 & $11.6 \pm 0.6$ & $0.85 \pm 0.04$ \\
+EWMA chart, limit from stream head & $0 \pm 0$ & 0/5 & $969.9 \pm 19.5$ & $1.00 \pm 0.00$ \\
+EWMA chart, limit from reference window & $0 \pm 0$ & 0/5 & $10.2 \pm 0.0$ & $1.00 \pm 0.00$ \\
+Threshold re-check, alarm-free scores, $N = 100$ & $0 \pm 0$ & 0/5 & $999.8 \pm 0.3$ & $0.85 \pm 0.04$ \\
+Threshold re-check, all scores, $N = 100$ & $2 \pm 0$ & 0/5 & $20.4 \pm 1.4$ & $0.85 \pm 0.04$ \\
+Anchor guard & $36 \pm 26$ & 0/5 & $2.7 \pm 0.8$ & $0.78 \pm 0.09$ \\
+Guard with pooled e-detector & $53 \pm 93$ & 0/5 & $3.2 \pm 5.4$ & $0.80 \pm 0.10$ \\
+Two-level rule & $0 \pm 1$ & 0/5 & $48.3 \pm 37.8$ & $0.78 \pm 0.09$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Held-out test of the two-level rule, autoencoder on ME-AD family 2. Final alarm is the share of cycles in the last 50 files of each operation that raised an alarm.}
+\label{tab:earlier-f2}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Monitor & Delay & False alarms & AUROC & Final alarm \\
+\midrule
+Frozen threshold & $131 \pm 43$ & $181.1 \pm 9.0$ & $0.50 \pm 0.00$ & 0.075 \\
+Fine-tuning & $183 \pm 11$ & $1.0 \pm 0.4$ & $0.56 \pm 0.01$ & 0.009 \\
+Fine-tuning, recalibrated & $142 \pm 0$ & $90.7 \pm 19.2$ & $0.56 \pm 0.01$ & 0.091 \\
+Adaptive conformal threshold & $94 \pm 9$ & $10.2 \pm 0.2$ & $0.50 \pm 0.00$ & 0.011 \\
+Anchor guard & $225 \pm 30$ & $0.3 \pm 0.6$ & $0.56 \pm 0.04$ & 0.012 \\
+Guard with pooled e-detector & $52 \pm 9$ & $29.6 \pm 3.8$ & $0.47 \pm 0.04$ & 0.029 \\
+Two-level rule & $167 \pm 44$ & $3.2 \pm 6.6$ & $0.56 \pm 0.04$ & 0.124 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On family 1 the anchor guard reduced the false alarms of the frozen autoencoder from 76.9 to 2.7 per 1000 reference cycles and detected the failure in every seed, but it was slower (36 against 1 cycle) and ranked worn cycles less well (AUROC 0.78 against 0.85). On all 16 operations as one stream its delay grew to 346 cycles against 80 for the frozen threshold. The guard with the pooled e-detector was faster there (47 cycles, AUROC 0.75) but raised 6.6 false alarms per 1000 cycles, driven by single seeds, and with Isolation Forest it failed, with 38 false alarms per 1000 and an AUROC of 0.51. Its nominal guarantee of at most 0.01 false alarms per 1000 cycles did not hold, because real healthy scores drift and are autocorrelated rather than exchangeable. On the voraus-AD ramps the anchor guard was the only method without a false alarm in any run, and on the NIST changes it raised 0 to 2 false alarms per 1000 cycles except for the autoencoder with the temperature channels (33 per 1000). On family 2 the frozen autoencoder itself barely separates worn from healthy cycles (AUROC 0.50, slow-phase rise of $-0.37$ standard deviations), so masking cannot be measured there, and the two-level rule's only clear gain was the highest share of alarms in the final phase (0.124) at 3.2 false alarms per 1000 cycles.
+
+Of the textbook baselines, the EWMA chart with a limit from the first healthy cycles of the stream alarmed on almost every cycle, because those cycles do not cover how much the healthy stream varies, and with a limit taken from the reference window itself it ranked worn cycles almost perfectly (AUROC 1.00 after rounding) but is evaluated in sample. The literal threshold re-check alarmed on almost every cycle, as expected from a rule that can only lower its threshold, while the variant that re-checks on all recent scores can follow a drift upwards, which is the masking mechanism in a periodic form. These monitors all leave the score of a frozen detector unchanged and differ only in how they set the alarm, which is why we moved to a reference that is constrained in direction, RATCHET.
+
 \subsection{W1-ACAS with one pooled conformal sequence}
 \label{sec:w1acas-pooled}
 
