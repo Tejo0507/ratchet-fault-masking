@@ -28,9 +28,9 @@ plt.rcParams.update({
     "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42, "ps.fonttype": 42,
     "savefig.dpi": 300, "mathtext.default": "regular",
 })
-C_R, C_F, C_S, C_G = "#D55E00", "#000000", "#0072B2", "#7F7F7F"
-C_MID = "#009E73"
-PH_REF, PH_SLOW, PH_FAIL = "#E8E8E8", "#D6E6F2", "#F6CDB0"
+C_R, C_F, C_S, C_G = "#009E73", "#000000", "#0072B2", "#7F7F7F"
+C_MID = "#CC79A7"
+PH_REF, PH_SLOW, PH_FAIL = "#E8E8E8", "#D6E6F2", "#EBCFE0"
 CAPTIONS: dict[str, str] = {}
 
 
@@ -129,9 +129,9 @@ def fig_mechanism() -> None:
     CAPTIONS["mechanism"] = (
         "RATCHET-2X on real gearbox wear (ME-AD family 1, operation 1100, seed 0; the frozen E29 run, "
         "replayed to record its internal state, with all alarms and alarm columns identical to the stored run). "
-        "(a) The joint-3 peer-contrast column: per-cycle indicator (grey), its mid smoother (green), the frozen "
+        "(a) The joint-3 peer-contrast column: per-cycle indicator (grey), its mid smoother (purple), the frozen "
         "reference (dashed), a two-way reference that follows the slow smoother (blue), and RATCHET's one-way "
-        "reference r (vermilion). The indicator first drifts down (harmless); r follows it down and then holds, "
+        "reference r (green). The indicator first drifts down (harmless); r follows it down and then holds, "
         "while the slow smoother rises with the wear. Upward steps of r are re-arms at alarms. "
         "(b) The gap between the current level and each reference: the two-way gap stays near zero during the "
         f"slow-wear phase (masking), the RATCHET gap grows. Over the slow-wear phase the median gap is "
@@ -141,7 +141,7 @@ def fig_mechanism() -> None:
         "calibration level before a frozen detector responds; the one-way reference starts from the lower level. "
         f"(c) The RATCHET-2X alarm statistic over all 12 columns of this operation; {n_al} alarms on this "
         f"operation, {n_j3} of them naming joint 3. Shading: reference window (grey), slow wear (blue), failure "
-        "files (orange).")
+        "files (pink).")
 
 
 def _box(ax, x, y, w, h, title, body=None, fc="#FFFFFF", ec="0.25", lw=0.8, tsize=7.2, bsize=6.4):
@@ -207,7 +207,7 @@ def fig_method() -> None:
     ax.set_ylim(0, H)
     ax.axis("off")
     T, B, S = 7.0, 6.3, 5.8
-    RAW, PEER = "#BDBDBD", "#F3B58C"
+    RAW, PEER = "#BDBDBD", "#9FD6C2"
     CAL = dict(color="0.45", lw=0.8, ls=(0, (3, 2)))
     RE = dict(color=C_R, lw=1.0, ls=(0, (4, 1.5)))
 
@@ -217,7 +217,7 @@ def fig_method() -> None:
     _mbox(ax, 30, 83, 178, 110, fc="#F4F4F4", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=2)
     ax.text(32, 108.3, "Offline calibration", fontsize=T, fontweight="bold", va="top", color="0.3")
     ax.text(58.5, 108.3, "healthy cycles, once", fontsize=S, va="top", color="0.4", style="italic")
-    _mbox(ax, 30, 3, 178, 79, fc="#FFF8F3", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=2)
+    _mbox(ax, 30, 3, 178, 79, fc="#F4FAF7", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=2)
     ax.text(32, 77.3, "Online monitoring", fontsize=T, fontweight="bold", va="top", color="0.3")
     ax.text(32, 74.2, "every cycle $t$; state kept per task $k$", fontsize=S, va="top", color="0.4",
             style="italic")
@@ -284,7 +284,7 @@ def fig_method() -> None:
     ax.text(65.8, 79.2, "$h_c$", fontsize=S, color="0.35", ha="right", va="center")
 
     YB0, YB1 = 13, 38
-    _mbox(ax, 140, YB0, 176, YB1, fc="#FBE9DD", ec=C_R, lw=1.2)
+    _mbox(ax, 140, YB0, 176, YB1, fc="#DCF0E9", ec=C_R, lw=1.2)
     head(158, YB1 - 1.6, "One-way reference")
     ax.text(158, 32.2, "$r_{tc} = \\min(r_{t-1,c},\\, m^{s}_{tc})$", ha="center", va="center", fontsize=B,
             zorder=3)
@@ -602,7 +602,7 @@ def fig_matched() -> None:
         f"{int(np.median(f2.delay))} vs {int(np.median(f2.frozen_delay))} cycles (family 2). "
         "(b) RATCHET-2 run on the anomaly-score stream of each learned detector instead of on physical indicators "
         "(E31, ME-AD family 1 and the synthetic-ramp benchmark E4). Each square is one frozen operating point; "
-        "RATCHET's threshold is matched to its false-alarm rate, and the square is vermilion if RATCHET is then no "
+        "RATCHET's threshold is matched to its false-alarm rate, and the square is green if RATCHET is then no "
         "slower than frozen. On ME-AD family 1 this holds at "
         f"{tot} of {9 * 13} operating points over the nine detectors: run on a learned detector's score, RATCHET "
         "rarely beats the same score with a fixed threshold. The gain comes from the physical, per-joint "
@@ -656,7 +656,7 @@ def fig_localisation() -> None:
     for i, s in enumerate(sets):
         for jj in range(6):
             isw = jj in worn[i]
-            b.add_patch(plt.Rectangle((jj - 0.45, i - 0.45), 0.9, 0.9, fc="#FBE3D3" if isw else "white",
+            b.add_patch(plt.Rectangle((jj - 0.45, i - 0.45), 0.9, 0.9, fc="#D5EEE5" if isw else "white",
                                       ec=C_R if isw else "0.85", lw=0.6))
             if multi[i, jj]:
                 b.text(jj, i, f"{multi[i, jj]}", ha="center", va="center", fontsize=6.8,
