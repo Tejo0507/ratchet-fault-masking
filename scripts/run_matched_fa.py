@@ -40,9 +40,10 @@ def job(args):
     v = np.log(s) if np.all(s > 0) else s
     task = x.task_id.to_numpy()
     cal = calib_mask(task)
-    floored = mode.endswith("_floor2")
-    rearm_all = mode.endswith("_ra")
-    mon = monitor_for(mode.removesuffix("_floor2").removesuffix("_ra"), seed)
+    tags = mode.split("_")[1:] if mode.startswith("ratchet2_") else []
+    floored = "floor2" in tags
+    rearm_all = "ra" in tags
+    mon = monitor_for("ratchet2" if tags and set(tags) <= {"floor2", "ra"} else mode, seed)
     if floored:
         mon.r2_floor = 2.0
     if rearm_all:
