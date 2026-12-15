@@ -4,8 +4,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{libertinus-type1}
 \usepackage{libertinust1math}
-\usepackage[scale=0.92]{sourcesans}
-\usepackage[a4paper,left=25mm,right=25mm,top=25mm,bottom=27mm,headsep=8mm]{geometry}
+\usepackage[a4paper,left=28mm,right=28mm,top=26mm,bottom=28mm]{geometry}
 \usepackage{microtype}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{graphicx}
@@ -16,80 +15,65 @@
 \usepackage[scale=0.88,varqu]{zi4}
 \usepackage{titlesec}
 \usepackage{enumitem}
-\usepackage{fancyhdr}
-\usepackage[font={small,sf},labelfont=bf,labelsep=period,skip=6pt]{caption}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
 \usepackage[switch,modulo]{lineno}
 \usepackage[hidelinks]{hyperref}
-
-\definecolor{ink}{HTML}{1F2A33}
-\definecolor{accent}{HTML}{00795A}
 
 \graphicspath{{../figures/}}
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{0pt}
-\linespread{1.08}
-\renewcommand{\linenumberfont}{\normalfont\tiny\sffamily\color{gray}}
+\linespread{1.05}
+\renewcommand{\linenumberfont}{\normalfont\tiny\color{gray}}
 
-\titleformat{\section}{\sffamily\bfseries\large\color{ink}}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{ink}}{\thesubsection}{0.6em}{}
-\titleformat{\subsubsection}{\sffamily\itshape\normalsize\color{ink}}{\thesubsubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{16pt plus 4pt minus 2pt}{6pt}
-\titlespacing*{\subsection}{0pt}{11pt plus 3pt minus 2pt}{4pt}
-\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt minus 2pt}{3pt}
+\titleformat{\section}{\bfseries\large}{\thesection}{1em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\itshape\normalsize}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{9pt plus 2pt minus 2pt}{4pt}
 
-\newtheoremstyle{prop}{6pt}{6pt}{\itshape}{}{\sffamily\bfseries}{.}{0.5em}{}
+\newtheoremstyle{prop}{6pt}{6pt}{\itshape}{}{\bfseries}{.}{0.5em}{}
 \theoremstyle{prop}
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
 
 \setlist{leftmargin=1.6em,itemsep=2pt,topsep=4pt}
 
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{gray}Fault masking in self-updating anomaly detectors}
-\fancyhead[R]{\sffamily\footnotesize\color{gray}\thepage}
-\renewcommand{\headrulewidth}{0pt}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\footnotesize\color{gray}\thepage}}
+\pagestyle{plain}
 
-\newcommand{\papertitle}{Self-Updating Anomaly Detectors Learn Slow Robot Wear as Normal, and a One-Way Reference That Does Not}
-\newcommand{\au}[2]{\mbox{\textbf{#1}\textsuperscript{\normalfont #2}}}
-\newcommand{\aff}[2]{\textsuperscript{#1}\,#2}
-\newcommand{\mail}[1]{\href{mailto:#1@srmist.edu.in}{\texttt{#1}}}
+\newcommand{\papertitle}{Detecting Robot Gearbox Wear That Adaptive Machine Learning Detectors Learn as Normal}
+\newcommand{\au}[2]{\mbox{#1\textsuperscript{#2}}}
 
 \newcommand{\titleblock}{%
-  \thispagestyle{plain}
   \begin{center}
-  \vspace*{-6mm}
-  {\color{ink}\rule{\textwidth}{2.4pt}}\par\vspace{11pt}
-  {\sffamily\bfseries\fontsize{19}{23.5}\selectfont\color{ink}\papertitle\par}
-  \vspace{10pt}{\color{ink}\rule{\textwidth}{0.6pt}}\par\vspace{14pt}
-  {\sffamily\large
-   \au{Tejo Sridhar M V S}{1,\textdagger}\hspace{1.8em}%
-   \au{Jayavarshini D}{2}\hspace{1.8em}%
-   \au{CH. Lakshmi Prabhas}{1}\hspace{1.8em}%
+  \vspace*{4mm}
+  {\fontsize{19}{24}\selectfont\papertitle\par}
+  \vspace{16pt}
+  {\large
+   \au{Tejo Sridhar M V S}{1,\textdagger},\hspace{0.6em}%
+   \au{Jayavarshini D}{2},\hspace{0.6em}%
+   \au{CH. Lakshmi Prabhas}{1}\hspace{0.5em}and\hspace{0.5em}%
    \au{T. Grace Shalini}{1,*}\par}
   \vspace{10pt}
-  {\sffamily\small\color{ink!85}
-   \aff{1}{Department of Computational Intelligence}\par
-   \aff{2}{Department of Computing Technologies}\par
-   \vspace{2pt}Faculty of Engineering and Technology, SRM Institute of Science and Technology\par
-   Kattankulathur, Chennai 603203, Tamil Nadu, India\par}
-  \vspace{7pt}
-  {\small\{\mail{tm1872}, \mail{jd2460}, \mail{lc1521}, \mail{gracesht}\}\texttt{@srmist.edu.in}\par}
+  {\small\itshape
+   \textsuperscript{1}Department of Computational Intelligence,
+   \textsuperscript{2}Department of Computing Technologies,\par
+   Faculty of Engineering and Technology, SRM Institute of Science and Technology\par
+   Kattankulathur, Chennai 603203, Tamil Nadu, India\par
+   \vspace{4pt}
+   \textsuperscript{\textdagger}First author\qquad
+   \textsuperscript{*}Corresponding author: \texttt{\upshape gracesht@srmist.edu.in}\par}
+  \vspace{4pt}
+  {\small\texttt{\{tm1872, jd2460, lc1521, gracesht\}@srmist.edu.in}\par}
   \end{center}
-  \begingroup
-  \renewcommand{\thefootnote}{}
-  \footnotetext{\sffamily\footnotesize\textsuperscript{\textdagger}\,First author.\quad
-    \textsuperscript{*}\,Corresponding author: T.\,Grace Shalini, \texttt{gracesht@srmist.edu.in}.}
-  \endgroup
-  \vspace{6pt}}
+  \vspace{8pt}}
 
 \newenvironment{abstractbox}{%
-  \begin{center}{\sffamily\bfseries\large\color{ink}Abstract}\end{center}\vspace{-4pt}
-  \list{}{\leftmargin=9mm\rightmargin=9mm}\item\relax\small}{%
-  \endlist\vspace{4pt}}
-\newcommand{\abslabel}[1]{\textsf{\textbf{#1.}}~}
-\newcommand{\keywords}[1]{\list{}{\leftmargin=9mm\rightmargin=9mm}\item\relax{\small\sffamily\textbf{Keywords:} #1}\endlist}
+  \begin{center}\textbf{Abstract}\end{center}\vspace{-6pt}
+  \begin{list}{}{\leftmargin=12mm\rightmargin=12mm}\item\relax\small}{%
+  \end{list}}
+\newcommand{\abslabel}[1]{\textbf{#1.}~}
+\newcommand{\keywords}[1]{\begin{list}{}{\leftmargin=12mm\rightmargin=12mm}\item\relax\small\textbf{Keywords:} #1\end{list}\vspace{6pt}}
 
 \begin{document}
 
