@@ -43,7 +43,9 @@ def job(args):
     tags = mode.split("_")[1:] if mode.startswith("ratchet2_") else []
     floored = "floor2" in tags
     rearm_all = "ra" in tags
-    mon = monitor_for("ratchet2" if tags and set(tags) <= {"floor2", "ra"} else mode, seed)
+    mon = monitor_for("ratchet2" if tags and set(tags) <= {"floor2", "ra", "fz3"} else mode, seed)
+    if "fz3" in tags:
+        mon.r2_floor_z = 3.0
     if floored:
         mon.r2_floor = 2.0
     if rearm_all:

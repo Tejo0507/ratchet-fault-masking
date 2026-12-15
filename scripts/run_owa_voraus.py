@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--onset", type=int, default=None, help="wear onset (stream cycle index); default run_e2.ONSET")
     ap.add_argument("--span", type=int, default=None, help="sensitivity runs: EWMA smoothing span (default 25)")
     ap.add_argument("--r2-floor", type=float, default=None, help="E26: reference floor c (slow-EWMA sd units)")
+    ap.add_argument("--r2-floor-z", type=float, default=None, help="E32: reference floor in calibration-sd units")
     ap.add_argument("--r2-rearm", choices=["slow", "all"], default="slow",
                     help="E29: restart the slow smoother (default) or all smoothers at the mid level after an alarm")
     ap.add_argument("--r2-spans", type=int, nargs=3, default=None,
@@ -126,6 +127,7 @@ def main():
                     if a.r2_floor is not None:
                         mon.r2_floor = a.r2_floor
                     mon.r2_rearm = a.r2_rearm
+                    mon.r2_floor_z = a.r2_floor_z
                     mon.fit(hf, t_fit, len(hs), t)
                     s, al = mon.run(hs, t)
                     if mode == "oneway_db":

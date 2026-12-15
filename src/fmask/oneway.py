@@ -267,6 +267,7 @@ class OneWayMonitor:
     rearm: bool = True
     r2_spans: tuple = (5, 25, 100)
     r2_floor: float | None = None
+    r2_floor_z: float | None = None
     r2_rearm: str = "slow"
     h_ch: np.ndarray | None = None
     calib: str = "mbb"
@@ -414,6 +415,8 @@ class OneWayMonitor:
         lag_mid = (self.r2_spans[1] - 1) / 2.0
         lag_slow = (self.r2_spans[-1] - 1) / 2.0
         floor = -np.inf if self.r2_floor is None else -self.r2_floor * sdc[-1]
+        if self.r2_floor_z is not None:
+            floor = max(floor, -self.r2_floor_z)
         for i in range(n):
             t = task[i]
             zi = np.nan_to_num(z[i], nan=0.0)

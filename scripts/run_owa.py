@@ -120,6 +120,7 @@ def main():
     ap.add_argument("--peer", action="store_true",
                     help="E12 RATCHET-P: monitor per-joint peer contrasts (strategy suffix _peer)")
     ap.add_argument("--r2-floor", type=float, default=None, help="E26: reference floor c (slow-EWMA sd units)")
+    ap.add_argument("--r2-floor-z", type=float, default=None, help="E32: reference floor in calibration-sd units")
     ap.add_argument("--r2-rearm", choices=["slow", "all"], default="slow",
                     help="E29: restart the slow smoother (default) or all smoothers at the mid level after an alarm")
     ap.add_argument("--r2-spans", type=int, nargs=3, default=None,
@@ -170,6 +171,7 @@ def main():
             if a.r2_floor is not None:
                 mon.r2_floor = a.r2_floor
             mon.r2_rearm = a.r2_rearm
+            mon.r2_floor_z = a.r2_floor_z
             mon.fit(h_fit, t_fit, horizon=len(h_str), task_stream=t_str)
             h0, t0 = (None if mon.h_ch is None else mon.h_ch.copy()), mon.threshold
             for c in (a.scales or [None]):
