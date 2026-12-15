@@ -42,6 +42,10 @@ def savefig(fig, name: str) -> None:
     print("wrote", f"ratchet_{name}")
 
 
+def title(ax, letter: str, text: str, x=0.0) -> None:
+    ax.set_title(f"$\\bf{{({letter})}}$  {text}", loc="left", fontsize=7.5, pad=5, x=x)
+
+
 def panel(ax, letter: str, x=-0.07, y=1.02) -> None:
     ax.text(x, y, f"({letter})", transform=ax.transAxes, fontweight="bold", va="bottom", ha="left")
 
@@ -84,25 +88,25 @@ def fig_mechanism() -> None:
     a, b, d = axs
     for ax in axs:
         shade_phases(ax)
-    a.plot(x, z, color="#BDBDBD", lw=0.35, zorder=1, label="indicator $z$ (per cycle)")
-    a.plot(x, mid, color=C_MID, lw=0.7, zorder=2, label="level $m^{mid}$ (span 25)")
-    a.axhline(0, color=C_F, lw=0.9, ls=(0, (4, 2)), zorder=3, label="frozen reference (calibration level)")
-    a.plot(x, slow, color=C_S, lw=1.1, zorder=4, label="two-way reference $m^{slow}$ (span 100)")
-    a.step(x, r, where="post", color=C_R, lw=1.3, zorder=5, label="RATCHET reference $r$ (running min.)")
-    a.set_ylabel("Joint-3 peer contrast (z)")
+    a.plot(x, z, color="#BDBDBD", lw=0.35, zorder=1, label="per-cycle value")
+    a.plot(x, mid, color=C_MID, lw=0.7, zorder=2, label="current level (25-cycle average)")
+    a.axhline(0, color=C_F, lw=0.9, ls=(0, (4, 2)), zorder=3, label="frozen reference (never updated)")
+    a.plot(x, slow, color=C_S, lw=1.1, zorder=4, label="self-updating reference (follows the level)")
+    a.step(x, r, where="post", color=C_R, lw=1.3, zorder=5, label="RATCHET reference $r$ (one-way)")
+    a.set_ylabel("Joint 3 vs others (SD)")
     a.set_ylim(-4.2, 8.5)
     a.legend(ncol=3, loc="upper left", frameon=False, handlelength=2.2, columnspacing=1.2,
              bbox_to_anchor=(0.0, 1.32))
-    panel(a, "a")
+    panel(a, "a", x=-0.105)
 
     b.axhline(0, color="0.5", lw=0.5)
-    b.plot(x, mid - 0.0, color=C_F, lw=0.9, ls=(0, (4, 2)), label="frozen: $m^{mid}-0$")
-    b.plot(x, mid - slow, color=C_S, lw=1.0, label="two-way: $m^{mid}-m^{slow}$")
-    b.plot(x, mid - r, color=C_R, lw=1.1, label="RATCHET: $m^{mid}-r$")
-    b.set_ylabel("Gap to reference (z)")
+    b.plot(x, mid - 0.0, color=C_F, lw=0.9, ls=(0, (4, 2)), label="frozen")
+    b.plot(x, mid - slow, color=C_S, lw=1.0, label="self-updating")
+    b.plot(x, mid - r, color=C_R, lw=1.1, label="RATCHET")
+    b.set_ylabel("Gap to reference (SD)")
     b.set_ylim(-3, 8.5)
     b.legend(ncol=3, loc="upper left", frameon=False)
-    panel(b, "b")
+    panel(b, "b", x=-0.105)
 
     d.plot(x, sc, color=C_R, lw=0.6)
     d.axhline(1.0, color="0.2", lw=0.7, ls=":")
@@ -112,11 +116,11 @@ def fig_mechanism() -> None:
     d.plot(x[j3], np.full(j3.sum(), -0.25), "|", color=C_R, ms=6, mew=0.9, label="alarm naming joint 3")
     d.plot(x[oth], np.full(oth.sum(), -0.25), "|", color=C_G, ms=6, mew=0.9, label="alarm naming another joint")
     d.set_ylim(-0.55, 2.6)
-    d.set_ylabel("max$_c$ $S_c/h_c$")
-    d.set_xlabel("Time key (record counter / campaign maximum)")
+    d.set_ylabel("Alarm statistic")
+    d.set_xlabel("Progress through the run-to-failure campaign (fraction)")
     d.set_xlim(0, 1)
     d.legend(ncol=2, loc="upper left", frameon=False)
-    panel(d, "c")
+    panel(d, "c", x=-0.105)
     for ax, lab, xx in ((a, "reference window", 0.65), (a, "slow wear", 0.883)):
         ax.text(xx, 8.2, lab, ha="center", va="top", fontsize=6.5, color="0.25")
     a.text(0.9875, 8.6, "failure", ha="center", va="bottom", fontsize=6.5, color="0.25")
@@ -375,8 +379,8 @@ def fig_method() -> None:
         yy = ly - (3 + i) * 4.2
         ax.add_patch(plt.Rectangle((lx + 1.8, yy - 1.2), 2.4, 2.4, fc=c, ec="0.35", lw=0.4))
         ax.text(lx + 7, yy, lab, fontsize=S, va="center")
-    savefig(fig, "method")
-    CAPTIONS["method"] = (
+    savefig(fig, "method_block")
+    CAPTIONS["method_block"] = (
         "RATCHET-2X. Offline, from healthy cycles only: per-task means and standard deviations, and per-column "
         "thresholds h_c from a block bootstrap of the online loop, set for a family-wise false-alarm level of "
         "0.05 over the deployment horizon. Online, per cycle t of task k: a friction-dissipation indicator per "
@@ -393,14 +397,183 @@ def fig_method() -> None:
         "where wear is illustrated.")
 
 
+KR16_PNG = FIG / "kr16_render.png"
+
+
+def _panel_box(ax, x0, y0, x1, y1, num, title, sub=None, fc="#F7F7F7", ec="0.6", ls="-"):
+    _mbox(ax, x0, y0, x1, y1, fc=fc, ec=ec, lw=0.7, ls=ls, z=0, r=2.2)
+    if num:
+        ax.add_patch(Circle((x0 + 4.2, y1 - 4.2), 2.3, fc="0.2", ec="none", zorder=3))
+        ax.text(x0 + 4.2, y1 - 4.25, num, ha="center", va="center", color="white", fontsize=6.5,
+                fontweight="bold", zorder=4)
+    ax.text(x0 + (8 if num else 3), y1 - 4.2, title, ha="left", va="center", fontsize=7.2,
+            fontweight="bold", zorder=3)
+    if sub:
+        ax.text(x0 + (8 if num else 3), y1 - 8.3, sub, ha="left", va="center", fontsize=5.8, color="0.35",
+                zorder=3)
+
+
+def fig_architecture() -> None:
+    W, H = 180, 100
+    fig = plt.figure(figsize=(W * MM, H * MM))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W)
+    ax.set_ylim(0, H)
+    ax.axis("off")
+
+    def sub_ax(x0, y0, x1, y1):
+        return fig.add_axes([x0 / W, y0 / H, (x1 - x0) / W, (y1 - y0) / H])
+
+    tr, L = trace(), labels_f1().set_index("cycle_id")
+    tk = L.loc[tr["cid"], "time_key"].to_numpy()
+    m = (tr["t"] == 4) & np.isfinite(tr["score"])
+    x = tk[m]
+    cols = list(tr["cols"])
+    mid_all = tr["sm"][m, 1, :]
+
+    TOP0, TOP1 = 33, 97
+    P = [(2, 40), (45, 89), (94, 137), (142, 178)]
+    _panel_box(ax, *P[0][:1], TOP0, P[0][1], TOP1, "1", "Robot signals", "torque $\\tau_j$, speed $\\omega_j$, task $k$")
+    _panel_box(ax, P[1][0], TOP0, P[1][1], TOP1, "2", "Joint wear indicators", "friction per joint, peer contrast")
+    _panel_box(ax, P[2][0], TOP0, P[2][1], TOP1, "3", "One-way reference", "the RATCHET step",
+               fc="#E9F5F0", ec=C_R)
+    _panel_box(ax, P[3][0], TOP0, P[3][1], TOP1, "4", "Calibrated alarm", "names the worn joint")
+    for (a0, a1), (b0, b1) in zip(P[:-1], P[1:]):
+        _line(ax, [(a1 + 0.3, 64), (b0 - 0.3, 64)], lw=1.2)
+
+    if UR5_PNG.exists():
+        r1 = sub_ax(3, 46, 21.5, 86)
+        r1.imshow(plt.imread(UR5_PNG)); r1.axis("off")
+    if KR16_PNG.exists():
+        r2 = sub_ax(20.5, 46, 39.5, 84)
+        r2.imshow(plt.imread(KR16_PNG)); r2.axis("off")
+    ax.text(12, 43.5, "UR5", ha="center", va="top", fontsize=6.2)
+    ax.text(29.5, 43.5, "KUKA KR16", ha="center", va="top", fontsize=6.2)
+    ax.text(21, 38.2, "six joints, one value\nper joint and cycle", ha="center", va="center", fontsize=5.8,
+            color="0.3", linespacing=1.15)
+
+    hb = [1.0, 1.15, 2.05, 0.95, 0.85, 1.1]
+    bx0, by0, bw, sy = 50.0, 62.5, 4.6, 6.2
+    med = float(np.median([v for j, v in enumerate(hb) if j != 2]))
+    ax.text(48, 84.5, "friction indicator $h_j$ (rises with wear)", fontsize=5.8, va="center")
+    for j, v in enumerate(hb):
+        worn = j == 2
+        ax.add_patch(plt.Rectangle((bx0 + j * bw + 0.5, by0), bw - 1.0, v * sy, fc=C_R if worn else "#BDBDBD",
+                                   ec="none", zorder=3))
+        ax.text(bx0 + j * bw + bw / 2, by0 - 1.4, f"J{j + 1}", ha="center", va="top", fontsize=5.3,
+                color=C_R if worn else "0.3", fontweight="bold" if worn else "normal")
+    ax.plot([bx0, bx0 + 6 * bw], [by0, by0], color="0.4", lw=0.5, zorder=3)
+    ax.plot([bx0, bx0 + 6 * bw], [by0 + med * sy] * 2, color="0.2", lw=0.6, ls=(0, (2, 1.2)), zorder=4)
+    ax.text(bx0 + 6 * bw + 0.8, by0 + med * sy, "median of\nthe others", fontsize=5.0, va="center",
+            color="0.25", linespacing=1.05)
+    xa = bx0 + 2 * bw + bw / 2
+    ax.add_patch(FancyArrowPatch((xa + 3.0, by0 + med * sy), (xa + 3.0, by0 + hb[2] * sy), arrowstyle="<|-|>",
+                                 mutation_scale=4.5, color="0.1", lw=0.6, zorder=5))
+    ax.text(xa + 3.8, by0 + (med + hb[2]) / 2 * sy, "$d_3$", fontsize=6.2, va="center", zorder=5)
+    ax.text(67, 53.2, "$d_j = z_j - \\mathrm{median}_{i\\neq j}\\, z_i$", ha="center", va="center", fontsize=6.2)
+    ax.text(67, 49.6, "a change in all joints cancels in $d$", ha="center", va="center", fontsize=5.4,
+            color="0.35", style="italic")
+    ax.text(48, 44.6, "12 columns per cycle:", fontsize=5.6, va="center")
+    for i in range(12):
+        ax.add_patch(plt.Rectangle((51 + i * 2.95, 38.0), 2.95, 2.9, fc="#BDBDBD" if i < 6 else "#9FD6C2",
+                                   ec="0.35", lw=0.35, zorder=3))
+    ax.text(51 + 3 * 2.95, 41.6, "raw $h$", ha="center", va="bottom", fontsize=5.2, color="0.3")
+    ax.text(51 + 9 * 2.95, 41.6, "peer $d$", ha="center", va="bottom", fontsize=5.2, color="0.3")
+    c3 = cols.index(8)
+    mid, slow, r = tr["sm"][m, 1, c3], tr["sm"][m, 2, c3], tr["r"][m, c3]
+    p3 = sub_ax(97, 46, 135, 81)
+    p3.axvspan(0.80, 0.966, color=PH_SLOW, lw=0, zorder=0)
+    p3.plot(x, mid, color=C_MID, lw=0.6, zorder=2)
+    p3.plot(x, slow, color=C_S, lw=1.0, zorder=3)
+    p3.step(x, r, where="post", color=C_R, lw=1.4, zorder=4)
+    p3.set_xlim(0.45, 0.97)
+    p3.set_ylim(-3.9, 0.6)
+    p3.set_xticks([]); p3.set_yticks([])
+    for s in p3.spines.values():
+        s.set_visible(True); s.set_linewidth(0.4); s.set_color("0.5")
+    p3.text(0.885, 0.45, "slow wear", ha="center", va="top", fontsize=5.4, color="0.3")
+    p3.text(0.47, -0.55, "level", color=C_MID, fontsize=5.6, va="center")
+    p3.annotate("self-updating reference\nfollows the wear", (0.93, slow[np.searchsorted(x, 0.93)]),
+                (0.66, 0.15), fontsize=5.4, color=C_S, ha="center", va="top", linespacing=1.1,
+                arrowprops=dict(arrowstyle="-", color=C_S, lw=0.5))
+    p3.annotate("one-way reference $r$\nholds, so the gap grows", (0.84, r[np.searchsorted(x, 0.84)]),
+                (0.62, -3.35), fontsize=5.4, color=C_R, ha="center", va="center", linespacing=1.1,
+                arrowprops=dict(arrowstyle="-", color=C_R, lw=0.5))
+    ax.text(115.5, 40.6, "$r_t = \\min(r_{t-1},\\, m^{s}_t)$", ha="center", va="center", fontsize=6.6,
+            color=C_R)
+    ax.text(115.5, 36.3, "follows falls, holds on rises", ha="center", va="center", fontsize=5.6,
+            color="0.35", style="italic")
+
+    sc, al, acol = tr["score"][m], tr["alarm"][m] == 1, tr["alarm_col"][m]
+    p4 = sub_ax(145, 60, 176, 81)
+    p4.plot(x, sc, color=C_R, lw=0.5)
+    p4.axhline(1, color="0.15", lw=0.6, ls=":")
+    j3 = al & np.isin(acol, [2, 8])
+    p4.plot(x[j3], np.full(j3.sum(), 1.55), "v", color=C_R, ms=2.6)
+    p4.set_xlim(0.45, 1.0); p4.set_ylim(0, 1.75)
+    p4.set_xticks([]); p4.set_yticks([])
+    for s in p4.spines.values():
+        s.set_visible(True); s.set_linewidth(0.4); s.set_color("0.5")
+    p4.text(0.46, 1.04, "threshold", fontsize=5.2, va="bottom", color="0.2")
+    p4.text(0.955, 1.55, "alarms on J3", fontsize=5.0, va="center", ha="right", color=C_R)
+    ax.text(160, 56.5, "alarm names a joint", ha="center", va="center", fontsize=5.8)
+    for j in range(6):
+        cx = 147.5 + j * 5.0
+        worn = j == 2
+        ax.add_patch(Circle((cx, 51), 1.9, fc=C_R if worn else "white", ec=C_R if worn else "0.45", lw=0.6,
+                            zorder=3))
+        ax.text(cx, 51, f"{j + 1}", ha="center", va="center", fontsize=5.2, color="white" if worn else "0.3",
+                fontweight="bold" if worn else "normal", zorder=4)
+    ax.text(160, 45.0, "peer column: one joint (Tier 1)\nraw column: whole robot (Tier 2)",
+            ha="center", va="center", fontsize=5.3, color="0.3", linespacing=1.2)
+    ax.text(160, 38.2, "family-wise false-alarm\nrate 5 %", ha="center", va="center", fontsize=5.3,
+            color="0.3", linespacing=1.2)
+
+    RE = dict(color=C_R, lw=0.9, ls=(0, (3, 1.5)))
+    _line(ax, [(150, TOP0), (150, 30), (124, 30), (124, TOP0 - 0.2)], **RE)
+    ax.text(137, 30.6, "re-arm on alarm", ha="center", va="bottom", fontsize=5.6, color=C_R)
+
+    _panel_box(ax, 45, 3, 178, 27, None, "Offline calibration", None, fc="white", ec="0.55", ls=(0, (4, 2)))
+    ax.text(100, 22.8, "healthy cycles only, once", fontsize=5.8, color="0.4", style="italic", va="center")
+    _mbox(ax, 50, 6, 98, 18, fc="#F7F7F7", ec="0.5", lw=0.6)
+    ax.text(74, 12, "per-task mean and sd of every column\n($\\mu_k$, $\\sigma_k$): makes tasks comparable",
+            ha="center", va="center", fontsize=5.8, linespacing=1.25)
+    _mbox(ax, 120, 6, 175, 18, fc="#F7F7F7", ec="0.5", lw=0.6)
+    ax.text(147.5, 12, "block bootstrap of the whole loop\nthreshold $h_c$ per column",
+            ha="center", va="center", fontsize=5.8, linespacing=1.25)
+    CAL = dict(color="0.45", lw=0.7, ls=(0, (2.5, 1.5)))
+    _line(ax, [(74, 18), (74, TOP0 - 0.2)], **CAL)
+    _line(ax, [(166, 18), (166, TOP0 - 0.2)], **CAL)
+
+    _panel_box(ax, 2, 3, 40, 27, None, "Evidence", None, fc="white", ec="0.55")
+    ax.text(4, 19.5, "real wear: gearbox campaigns\n(ME-AD), KUKA KR16 wear test\n"
+                     "no fault: NIST UR5\nsynthetic wear: voraus-AD", fontsize=6.0, va="top", linespacing=1.3,
+            color="0.2")
+
+    savefig(fig, "architecture")
+    CAPTIONS["architecture"] = (
+        "RATCHET-2X at a glance. (1) Each cycle gives the torque and speed of the six joints and the task "
+        "being run. (2) A friction indicator is computed per joint (bars are illustrative); a peer contrast (the joint minus the median "
+        "of the others) separates wear on one joint from changes shared by all joints. (3) The key step: a "
+        "one-way reference r that can move down but not up. A self-updating reference (blue) follows slow wear "
+        "and hides it; r (green) holds, so the gap between the current level (purple) and r grows with the wear. "
+        "(4) The gap, in units calibrated per column, raises an alarm at a threshold set for a family-wise "
+        "false-alarm rate of 5%; the alarm names a joint (Tier 1) or the whole robot (Tier 2), and re-arms the "
+        "reference. Offline, healthy cycles alone give the per-task statistics and the thresholds. The curves in "
+        "(3) and (4) are the real run on gearbox wear (ME-AD family 1, operation 1100, joint-3 peer column, "
+        "seed 0); in (4) the alarms naming joint 3 fall in the failure files. Robots are "
+        "rendered from the manufacturers' CAD meshes (Universal Robots ur_description, BSD-3-Clause; ROS-"
+        "Industrial kuka_experimental, KR16-2 model, drawn in grey).")
+
+
 MASK_ROWS = [
     ("E1f1_mid", "ae", "finetune", "AE, fine-tune"),
     ("E1f1_mid", "ae", "adabn", "AE, AdaBN"),
-    ("E1f1_mid", "ae", "conformal_adaptive", "AE, adaptive conformal threshold"),
+    ("E1f1_mid", "ae", "conformal_adaptive", "AE, adaptive threshold"),
     ("E1f1_mid", "vae", "finetune", "VAE, fine-tune"),
     ("E1f1_mid", "vae", "adabn", "VAE, AdaBN"),
     ("E1f1_mid", "iforest", "finetune", "Isolation Forest, refit"),
-    ("E1f1_mid", "iforest", "conformal_adaptive", "Isolation Forest, adaptive conformal"),
+    ("E1f1_mid", "iforest", "conformal_adaptive", "Isolation Forest, adaptive threshold"),
     ("E1f1_mvtflow", "mvtflow", "finetune", "MVT-Flow, fine-tune"),
     ("E1f1_moment", "moment", "finetune_head", "MOMENT, head fine-tune"),
     ("E1f1_moment", "moment", "finetune_online", "MOMENT, online fine-tune"),
@@ -425,8 +598,8 @@ def fig_masking() -> None:
     y = np.arange(n)[::-1]
     fig, (a, b) = plt.subplots(1, 2, figsize=(W2, 92 * MM), sharey=True,
                                gridspec_kw={"width_ratios": [1, 1], "wspace": 0.06})
-    for ax, kf, ka, xl in ((a, "rise_f", "rise_a", "Score rise in the slow-wear phase (z)"),
-                           (b, "rate_f", "rate_a", "Alarm rate in the slow-wear phase (%)")):
+    for ax, kf, ka, xl in ((a, "rise_f", "rise_a", "Change in anomaly score during slow wear (SD)"),
+                           (b, "rate_f", "rate_a", "Cycles flagged during slow wear (%)")):
         for yi, r in zip(y, rows):
             f, s = np.median(r[kf]), np.median(r[ka])
             ax.plot([f, s], [yi, yi], color="0.65", lw=0.9, zorder=1)
@@ -448,23 +621,27 @@ def fig_masking() -> None:
         worse = r["miss_a"] > r["miss_f"]
         b.text(1.03, yi, f"{r['miss_f']} → {r['miss_a']}", transform=b.get_yaxis_transform(), va="center",
                fontsize=6.5, color=C_S if worse else "0.35", fontweight="bold" if worse else "normal")
-    b.text(1.03, n - 0.35, "failure\nmissed (of 5)\nfrozen → upd.", transform=b.get_yaxis_transform(),
+    b.text(1.03, n - 0.35, "failures missed\n(of 5 seeds)", transform=b.get_yaxis_transform(),
            va="bottom", fontsize=6.0)
     from matplotlib.lines import Line2D
-    a.legend([Line2D([], [], marker="o", color=C_F, ls=""), Line2D([], [], marker="s", color=C_S, ls="")],
-             ["frozen (same detector, no updates)", "self-updating"], loc="lower left", frameon=False,
-             bbox_to_anchor=(0.0, 1.0), ncol=2)
-    panel(a, "a", x=-0.02, y=1.08)
-    panel(b, "b", x=-0.02, y=1.08)
-    fig.subplots_adjust(left=0.235, right=0.885, top=0.88, bottom=0.12)
+    fig.legend([Line2D([], [], marker="o", color=C_F, ls=""), Line2D([], [], marker="s", color=C_S, ls="")],
+               ["same detector, never updated", "same detector, self-updating (median; dots = seeds)"],
+               loc="lower center", frameon=False, ncol=2, bbox_to_anchor=(0.56, 0.0))
+    title(a, "a", "Updating often lowers the score under wear")
+    title(b, "b", "... and hides most alarms")
+    fig.subplots_adjust(left=0.235, right=0.885, top=0.88, bottom=0.17)
+    for ax in (a, b):
+        for yi in y[::2]:
+            ax.axhspan(yi - 0.5, yi + 0.5, color="0.965", lw=0, zorder=0)
+        ax.set_ylim(-0.6, n - 0.4)
     savefig(fig, "masking")
     drop = [r for r in rows if np.median(r["rate_a"]) <= 0.5 * np.median(r["rate_f"]) and np.median(r["rate_f"]) > 0]
     CAPTIONS["masking"] = (
         "Fault masking across detectors on real gearbox wear (ME-AD family 1, 5 seeds each). For each detector "
         "the self-updating variant (blue squares) is compared with the same detector without updates (black "
         "circles); large markers are medians, small dots are seeds. (a) Rise of the standardised anomaly score "
-        "over the slow-wear phase (time key 0.80-0.966). (b) Fraction of slow-wear cycles that raise an alarm "
-        "(symmetric-log axis); the right column gives how many of the 5 seeds miss the final failure, frozen "
+        "over the slow-wear phase (campaign progress 0.80-0.966). (b) Fraction of slow-wear cycles that raise an alarm "
+        "(symmetric-log axis); the right column gives how many of the 5 seeds miss the final failure, never updated "
         f"then self-updating (bold where updating makes it worse: {sum(r['miss_a'] > r['miss_f'] for r in rows)} "
         f"cases). Updating at least halves the median slow-wear alarm rate in {len(drop)} of {n} cases. Adaptive conformal "
         "thresholds leave the scores unchanged (a) and mask at the threshold (b). Frozen MOMENT does not respond "
@@ -511,15 +688,15 @@ def fig_benchmarks() -> None:
         txt.append((lab, mr, mf))
     a.set_yticks(y, [t[0] for t in BENCH])
     a.tick_params(axis="y", length=0)
-    a.set_xlabel("Detection delay after wear onset (cycles)\nmedian and 95% CI over streams")
+    a.set_xlabel("Detection delay (cycles after wear starts)")
     a.set_xlim(0, 500)
     a.grid(axis="x", color="0.92", lw=0.5)
     a.set_axisbelow(True)
-    a.text(1.02, len(BENCH) - 0.45, "detected", transform=a.get_yaxis_transform(), fontsize=6.2, va="bottom")
+    a.text(1.02, len(BENCH) - 0.45, "detected /\nstreams", transform=a.get_yaxis_transform(), fontsize=6.2, va="bottom")
     from matplotlib.lines import Line2D
     a.legend([Line2D([], [], marker="o", color=C_F), Line2D([], [], marker="s", color=C_R)],
-             ["frozen", "RATCHET-2X"], loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=2, frameon=False)
-    panel(a, "a", x=-0.6, y=1.04)
+             ["frozen (never updated)", "RATCHET-2X (median, 95% CI)"], loc="upper left", bbox_to_anchor=(-0.55, -0.17), ncol=2, frameon=False)
+    title(a, "a", "Synthetic wear: lower median delay in 5 of 6 settings", x=-0.62)
 
     for cond, ls, mk, lab in (("notask", "-", "o", "no task changes"), ("tasks", "--", "^", "task changes")):
         c = cells[(cells.monitor == "RATCHET-2X") & (cells.cond == cond)].sort_values("slope")
@@ -528,7 +705,7 @@ def fig_benchmarks() -> None:
                mfc="white" if cond == "tasks" else C_R)
     b.set_xscale("log")
     b.set_yscale("log")
-    b.set_xlabel("Ramp slope (calibration SD per cycle)")
+    b.set_xlabel("Wear speed (healthy SD per cycle)")
     b.set_ylabel("Median delay (cycles)")
     b.legend([Line2D([], [], color=C_F, lw=1.2), Line2D([], [], color=C_R, lw=1.2), Line2D([], [], color="0.4", ls="-", marker="o", ms=3), Line2D([], [], color="0.4", ls="--", marker="^", ms=3)],
              ["frozen", "RATCHET-2X", "no task changes", "task changes"], frameon=False, fontsize=6.2, loc="upper right")
@@ -537,8 +714,8 @@ def fig_benchmarks() -> None:
     b.set_yticks([50, 100, 200, 400])
     b.grid(color="0.92", lw=0.5, which="both")
     b.set_axisbelow(True)
-    panel(b, "b", x=-0.22, y=1.04)
-    fig.subplots_adjust(left=0.235, right=0.97, top=0.88, bottom=0.2)
+    title(b, "b", "Plain ramps: about the same", x=-0.22)
+    fig.subplots_adjust(left=0.235, right=0.97, top=0.88, bottom=0.26)
     savefig(fig, "benchmarks")
     nt = cells[(cells.monitor == "RATCHET-2X") & (cells.cond == "notask")].sort_values("slope")
     tk_ = cells[(cells.monitor == "RATCHET-2X") & (cells.cond == "tasks")].sort_values("slope")
@@ -565,7 +742,7 @@ def fig_matched() -> None:
     cur = pd.read_csv(MET / "E31_curve.csv")
     cur = cur[cur.monitor == "ratchet2_ra"]
     fig, (a, b) = plt.subplots(1, 2, figsize=(W2, 68 * MM), gridspec_kw={"width_ratios": [0.8, 1.2], "wspace": 0.75})
-    fams = [("f1", "family 1\n(ME-AD)"), ("f2", "family 2\n(ME-AD)")]
+    fams = [("f1", "campaign\nfamily 1"), ("f2", "campaign\nfamily 2")]
     for i, (fam, lab) in enumerate(fams):
         d = mp[mp.family == fam].sort_values("seed")
         assert d.matched.all() and (d.det == 1).all() and (d.frozen_det == 1).all()
@@ -574,16 +751,16 @@ def fig_matched() -> None:
             a.plot([i - 0.18 + jit, i + 0.18 + jit], [r.frozen_delay, r.delay], color="0.75", lw=0.6, zorder=1)
         a.scatter(i - 0.18 + (d.seed - 2) * 0.05, d.frozen_delay, s=12, color=C_F, zorder=2, marker="o")
         a.scatter(i + 0.18 + (d.seed - 2) * 0.05, d.delay, s=12, color=C_R, zorder=2, marker="s")
-        a.text(i, 1.0, f"{int(np.median(d.delay))} vs {int(np.median(d.frozen_delay))}", transform=a.get_xaxis_transform(),
+        a.text(i, (100 if fam == "f1" else 115), f"median\n{int(np.median(d.delay))} vs {int(np.median(d.frozen_delay))}",
                ha="center", va="bottom", fontsize=6.4)
     a.set_xticks([0, 1], [l for _, l in fams])
     a.set_xlim(-0.6, 1.6)
     a.set_ylim(0, 260)
-    a.set_ylabel("Delay to the first failure-file alarm\n(cycles), at matched false alarms")
+    a.set_ylabel("Detection delay (cycles)")
     from matplotlib.lines import Line2D
     a.legend([Line2D([], [], marker="o", color=C_F, ls=""), Line2D([], [], marker="s", color=C_R, ls="")],
-             ["frozen", "RATCHET-2X"], frameon=False, loc="upper left", fontsize=6.4)
-    panel(a, "a", x=-0.3, y=1.08)
+             ["frozen", "RATCHET-2X"], frameon=False, loc="lower right", fontsize=6.4)
+    title(a, "a", "Real wear, equal false alarms", x=-0.42)
 
     order = [("E1f1", k) for k in ["ae", "vae", "iforest", "mvtflow", "moment", "moment_norevin", "candi", "m2n2",
                                     "w1acas"]] + [("E4", "ae"), ("E4", "iforest")]
@@ -608,16 +785,16 @@ def fig_matched() -> None:
     b.set_yticks(y, labs)
     b.tick_params(axis="y", length=0)
     b.set_xlim(-0.7, 14.4)
-    b.set_xlabel("Frozen threshold (multiple of its calibrated value)")
+    b.set_xlabel("Threshold of the never-updated detector (× calibrated value)")
     for s in ("top", "right", "left"):
         b.spines[s].set_visible(False)
     b.legend([Line2D([], [], marker="s", color=C_R, ls=""), Line2D([], [], marker="s", color=C_F, ls=""),
               Line2D([], [], marker="s", mfc="white", mec="0.6", ls="")],
-             ["no slower than frozen", "slower", "FA rate not matched"],
-             frameon=False, ncol=3, loc="lower left", bbox_to_anchor=(-0.1, 1.0), fontsize=6.2, handletextpad=0.2,
+             ["RATCHET no slower", "RATCHET slower", "false-alarm rates not matchable"],
+             frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(-0.55, -0.2), fontsize=6.2, handletextpad=0.2,
              columnspacing=1.0)
-    panel(b, "b", x=-0.48, y=1.08)
-    fig.subplots_adjust(left=0.11, right=0.96, top=0.86, bottom=0.2)
+    title(b, "b", "On learned-detector scores, RATCHET rarely wins", x=-0.55)
+    fig.subplots_adjust(left=0.11, right=0.96, top=0.86, bottom=0.27)
     savefig(fig, "matched")
     f1 = mp[mp.family == "f1"]
     f2 = mp[mp.family == "f2"]
@@ -674,11 +851,11 @@ def fig_localisation() -> None:
                        color="white" if conf[i, jj] > 6 else "black")
     a.set_xticks(range(6), [f"J{i}" for i in range(1, 7)])
     a.set_yticks(range(6), [f"J{i}" for i in range(1, 7)])
-    a.set_xlabel("Joint named by the first alarm")
+    a.set_xlabel("Joint named by the alarm")
     a.set_ylabel("Worn joint")
-    a.set_title(f"wear on one joint: {np.trace(conf)}/{conf.sum()} named\n({peer.sum()} on peer columns)",
-                fontsize=6.8)
-    panel(a, "a", x=-0.38, y=1.17)
+    a.set_title(f"$\\bf{{(a)}}$  One worn joint: named in {np.trace(conf)}/{conf.sum()}", loc="left", x=-0.3,
+                fontsize=7.5)
+
 
     worn = [{int(v) - 1 for v in s.split("-")} for s in sets]
     a.tick_params(length=0)
@@ -697,20 +874,20 @@ def fig_localisation() -> None:
     b.tick_params(length=0)
     for s_ in b.spines.values():
         s_.set_visible(False)
-    b.set_xlabel("Joint named by the first alarm")
+    b.set_xlabel("Joint named by the alarm")
     b.set_ylabel("Worn joints")
     n_ok = sum(multi[i, list(worn[i])].sum() for i in range(len(sets)))
-    b.set_title(f"wear on 2-3 joints: a worn joint named\nin {n_ok}/{multi.sum()} (shaded = worn)", fontsize=6.8)
-    panel(b, "b", x=-0.42, y=1.17)
+    b.set_title(f"$\\bf{{(b)}}$  2-3 worn joints (shaded): one named in {n_ok}/{multi.sum()}", loc="left", x=-0.35, fontsize=7.5)
+
 
     c.bar([0, 1], [g_raw, g_peer], color=["0.55", C_R], width=0.6)
     for x_, v in ((0, g_raw), (1, g_peer)):
         c.text(x_, v + 1.5, str(v), ha="center", fontsize=6.8)
-    c.set_xticks([0, 1], ["raw\n(robot)", "peer\n(joint)"])
-    c.set_ylabel("Streams")
+    c.set_xticks([0, 1], ["whole robot\n(raw)", "one joint\n(peer)"])
+    c.set_ylabel(f"Streams (of {g_n})")
     c.set_ylim(0, g_n * 1.12)
-    c.set_title(f"whole-robot ramps ({g_n}):\ncolumn of first alarm", fontsize=6.8)
-    panel(c, "c", x=-0.75, y=1.17)
+    c.set_title(f"$\\bf{{(c)}}$  Wear on all joints", loc="left", x=-0.6, fontsize=7.5)
+
     savefig(fig, "localisation")
     CAPTIONS["localisation"] = (
         "Which joint RATCHET-2X names (voraus-AD with injected wear, first alarm after onset). "
@@ -722,7 +899,7 @@ def fig_localisation() -> None:
         f"{g_raw} of {g_n} streams, as intended, since peer contrasts cancel a common change.")
 
 
-FIGS = {"localisation": fig_localisation,"matched": fig_matched,"method": fig_method, "mechanism": fig_mechanism, "masking": fig_masking, "benchmarks": fig_benchmarks}
+FIGS = {"localisation": fig_localisation,"matched": fig_matched,"architecture": fig_architecture, "method_block": fig_method, "mechanism": fig_mechanism, "masking": fig_masking, "benchmarks": fig_benchmarks}
 
 
 def write_captions() -> None:
