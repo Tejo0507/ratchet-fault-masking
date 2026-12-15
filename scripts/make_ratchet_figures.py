@@ -181,6 +181,30 @@ def _robot(fig, rect):
     ax.text(1.05, -0.12, "worn gearbox: J3", ha="center", va="top", fontsize=6, color=C_R)
 
 
+UR5_PNG = FIG / "ur5_render.png"
+
+
+def _robot_img(fig, rect, png):
+    img = plt.imread(png)
+    h, w = img.shape[:2]
+    ax = fig.add_axes(rect)
+    ax.imshow(img, extent=(0, w, h, 0), interpolation="lanczos")
+    ax.set_xlim(-40, w + 40)
+    ax.set_ylim(h + 40, -40)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    lab = {"J1": ((640, 1450), (1150, 1620)), "J2": ((110, 1560), (150, 1900)),
+           "J3": ((520, 420), (900, 700)), "J4-J6\n(wrist)": ((1560, 330), (1350, 820))}
+    for t, ((px, py), (tx, ty)) in lab.items():
+        worn = t == "J3"
+        col = C_R if worn else "0.15"
+        ax.annotate(t, (px, py), (tx, ty), fontsize=6, ha="center", va="center", color=col,
+                    fontweight="bold" if worn else "normal", linespacing=1.0,
+                    arrowprops=dict(arrowstyle="-", color=col, lw=0.6, shrinkA=1, shrinkB=0))
+    ax.add_patch(Circle((440, 300), 230, fc="none", ec=C_R, lw=1.4, zorder=5))
+    return ax
+
+
 def _mbox(ax, x0, y0, x1, y1, fc="white", ec="0.25", lw=0.8, ls="-", z=2, r=1.2):
     ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle=f"round,pad=0,rounding_size={r}",
                                 fc=fc, ec=ec, lw=lw, ls=ls, zorder=z))
@@ -222,8 +246,11 @@ def fig_method() -> None:
     ax.text(32, 74.2, "every cycle $t$; state kept per task $k$", fontsize=S, va="top", color="0.4",
             style="italic")
 
-    _robot(fig, [0.004, 0.40, 0.15, 0.26])
-    ax.text(14.5, 43.0, "six-axis arm\nper cycle: joint torque $\\tau_j$,\nspeed $\\omega_j$, task id $k$",
+    if UR5_PNG.exists():
+        _robot_img(fig, [0.0, 0.385, 0.168, 0.305], UR5_PNG)
+    else:
+        _robot(fig, [0.004, 0.40, 0.15, 0.26])
+    ax.text(14.5, 43.0, "UR5 six-axis arm\nper cycle: joint torque $\\tau_j$,\nspeed $\\omega_j$, task id $k$",
             ha="center", va="top", fontsize=S, linespacing=1.3)
 
     cx, cy = 86, 96.5
@@ -361,7 +388,9 @@ def fig_method() -> None:
         "largest smoother-minus-reference gap in white-noise units; an alarm is raised when any column exceeds "
         "its threshold, and the column names a joint (peer column, Tier 1) or a whole-robot change (raw column, "
         "Tier 2). At each alarm every smoother and the reference are re-armed at the mid smoother. Each task "
-        "keeps its own smoothers and reference.")
+        "keeps its own smoothers and reference. The arm is a UR5 (the robot of the NIST dataset) rendered from "
+        "the manufacturer's CAD meshes (Universal Robots ur_description, BSD-3-Clause); the circled joint J3 marks "
+        "where wear is illustrated.")
 
 
 MASK_ROWS = [
