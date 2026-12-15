@@ -794,7 +794,7 @@ def fig_matched() -> None:
             b.scatter(xi, yi, s=22, marker="s", facecolor=fc, edgecolor=ec, lw=0.6)
         wins.append(int(c.win.sum()))
         b.text(13.2, yi, f"{wins[-1]}/13", va="center", fontsize=7.5)
-        labs.append(f"{DET_NAME[det]}" + (" (synthetic ramp)" if g == "E4" else ""))
+        labs.append(f"{DET_NAME[det]}" + (" (KUKA)" if g == "E4" else ""))
     cs = sorted(cur.c_frozen.unique())
     b.set_xticks(range(13), [f"{v:g}" for v in cs], fontsize=7.0)
     b.set_yticks(y, labs)
@@ -822,7 +822,7 @@ def fig_matched() -> None:
         f"{int(np.median(f1.delay))} vs {int(np.median(f1.frozen_delay))} cycles (family 1) and "
         f"{int(np.median(f2.delay))} vs {int(np.median(f2.frozen_delay))} cycles (family 2). "
         "(b) RATCHET-2 run on the anomaly-score stream of each learned detector instead of on physical indicators "
-        "(E31, ME-AD family 1 and the synthetic-ramp benchmark E4). Each square is one frozen operating point; "
+        "(E31, ME-AD family 1 and, descriptively, the KUKA leak). Each square is one frozen operating point; "
         "RATCHET's threshold is matched to its false-alarm rate, and the square is green if RATCHET is then no "
         "slower than frozen. On ME-AD family 1 this holds at "
         f"{tot} of {9 * 13} operating points over the nine detectors: run on a learned detector's score, RATCHET "

@@ -1,13 +1,24 @@
 \begin{table}[tbp]
 \centering
-\caption{Ablations of RATCHET-2X. [To build from the frozen results: spans, floor, re-arm, tiers, runtime.]}
+\caption{The road to RATCHET-2X and its ablations on the physical indicators of real gearbox wear (ME-AD, five seeds, threshold factor $c=1$). Delay is the median in cycles; false alarms are per 1000 reference cycles. Rows marked E16 re-arm only the one-way reference at an alarm; the main detector (E29) re-arms every smoother. Synthetic medians are delays in cycles over the 80 global ramps and the 60 single-joint streams.}
 \label{tab:ablation}
-\small
-\begin{tabular}{lll}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}@{}}
 \toprule
-Variant & Detection delay & False alarms \\
+Monitor & Change & Family 1 delay / FA & Family 2 delay / FA & Synthetic wear & Role \\
 \midrule
--- & -- & -- \\
+Frozen reference & none & 69 / 3.99 & 224 / 1.09 & ramps 175, one joint 218 & baseline \\
+RATCHET, one scale & span 25 & 67 / 6.94 & 210 / 3.33 & faster after a dip & superseded \\
+RATCHET-P (E12) & peer contrast only & 37 / 11.34 & 9 / 2.86 & one joint 0.90 of RATCHET & superseded \\
+RATCHET-2 (E14) & spans 5, 25, 100 & 64 / 15.95 & 70 / 4.16 & ramps 170 without tasks & superseded \\
+RATCHET-2P (E16) & RATCHET-2 on peer columns & 16 / 28.4 & 146 / 4.69 & one joint 148 & ablation \\
+RATCHET-2E (E15) & sieve bootstrap & missed 5/5 & 355 / -- & leak at 437 h & rejected \\
+RATCHET-2X (E16) & raw and peer columns & 18 / 31.4 & 70 / 5.99 & ramps 190, one joint 150 & replaced \\
+RATCHET-2X (E29) & full re-arm & 18 / 20.73 & 70 / 6.09 & ramps 190, one joint 150 & main \\
+Spans $\times 0.6$ (E21) & spans 3, 15, 60 & 41 / 15.91 & 170 / 6.04 & ramps 194, one joint 168 & sensitivity \\
+Spans $\times 2$ (E21) & spans 10, 50, 200 & 2 / 25.01 & 154 / 4.16 & ramps 208, one joint 143 & sensitivity \\
+Floor (E26) & floored reference & 26 / 10.1 & 184 / 4.16 & no return alarms, excursion 22\% slower & ablation \\
+Floor at 3 SD (E32) & floor of three SD & 18 / 14.1 & 70 / 6.09 & alarms changed in 9 of 250 runs & ablation \\
 \bottomrule
 \end{tabular}
 \end{table}
