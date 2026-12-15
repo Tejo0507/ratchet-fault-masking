@@ -37,7 +37,7 @@ def main():
     body = full.split(r"\begin{document}", 1)[-1]
     n_fig = len(re.findall(r"\\begin\{figure\*?\}", body))
     n_tab = len(re.findall(r"\\begin\{table\*?\}", body))
-    body = re.sub(r"\\begin\{abstract\}.*?\\end\{abstract\}", " ", body, flags=re.S)
+    body = re.sub(r"\\begin\{abstractbox\}.*?\\end\{abstractbox\}", " ", body, flags=re.S)
     body = re.sub(r"\\begin\{(figure|table|algorithm)\*?\}.*?\\end\{\1\*?\}", " ", body, flags=re.S)
     body = body.split(r"\section*{", 1)[0]
     parts = re.split(r"\\section\{([^}]*)\}", body)

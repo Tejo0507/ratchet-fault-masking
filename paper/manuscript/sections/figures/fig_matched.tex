@@ -1,0 +1,6 @@
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{ratchet_matched}
+\caption{Delay at equal false-alarm rates. (a) Real gearbox wear (ME-AD), physical indicators: for each seed the RATCHET-2X threshold is set so that its false-alarm rate on the reference window is no higher than the frozen detector's at its calibrated threshold (matched in 5/5 and 5/5 seeds); lines join the same seed. Median delay 65 vs.\ 69 cycles (family 1) and 194 vs.\ 224 cycles (family 2). (b) RATCHET-2 run on the anomaly-score stream of each learned detector instead of on physical indicators (E31, ME-AD family 1 and the synthetic-ramp benchmark E4). Each square is one frozen operating point; RATCHET's threshold is matched to its false-alarm rate, and the square is green if RATCHET is then no slower than frozen. On ME-AD family 1 this holds at 26 of 117 operating points over the nine detectors: run on a learned detector's score, RATCHET rarely beats the same score with a fixed threshold. The gain comes from the physical, per-joint indicators, not from the reference rule alone.}
+\label{fig:matched}
+\end{figure}

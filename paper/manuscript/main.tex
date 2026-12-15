@@ -1,41 +1,89 @@
-\documentclass[utf8]{FrontiersinHarvard}
-\usepackage{url,hyperref,lineno,microtype,subcaption}
-\usepackage[singlespacing]{setspace}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{libertinus-type1}
+\usepackage{libertinust1math}
+\usepackage[scale=0.92]{sourcesans}
+\usepackage[a4paper,left=25mm,right=25mm,top=25mm,bottom=27mm,headsep=8mm]{geometry}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage{amsmath,amsthm}
+\usepackage{booktabs,array}
 \usepackage{algorithm,algpseudocode}
+\usepackage[round,authoryear]{natbib}
+\usepackage{authblk}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[font={small,sf},labelfont=bf,labelsep=period,skip=6pt]{caption}
+\usepackage[switch,modulo]{lineno}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1F2A33}
+\definecolor{accent}{HTML}{00795A}
+
+\graphicspath{{../figures/}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt}
+\linespread{1.08}
+\renewcommand{\linenumberfont}{\normalfont\tiny\sffamily\color{gray}}
+
+\titleformat{\section}{\sffamily\bfseries\large\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\itshape\normalsize\color{ink}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{16pt plus 4pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 3pt minus 2pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt minus 2pt}{3pt}
+
+\newtheoremstyle{prop}{6pt}{6pt}{\itshape}{}{\sffamily\bfseries}{.}{0.5em}{}
+\theoremstyle{prop}
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
-\graphicspath{{../figures/}}
 
-\linenumbers
+\setlist{leftmargin=1.6em,itemsep=2pt,topsep=4pt}
 
-\def\keyFont{\fontsize{8}{11}\helveticabold }
-\def\firstAuthorLast{Sridhar}
-\def\Authors{Tejo Sridhar M V S\,$^{1,*}$}
-\def\Address{$^{1}$[Department, Organization, City, Country]}
-\def\corrAuthor{Tejo Sridhar M V S}
-\def\corrEmail{[corresponding e-mail]}
+\renewcommand\Authfont{\sffamily\normalsize}
+\renewcommand\Affilfont{\sffamily\footnotesize\color{ink!80}}
+\setlength{\affilsep}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{gray}Fault masking in self-updating anomaly detectors}
+\fancyhead[R]{\sffamily\footnotesize\color{gray}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\footnotesize\color{gray}\thepage}}
+
+\title{\sffamily\bfseries\color{ink}Self-Updating Anomaly Detectors Learn Slow Robot Wear as Normal, and a One-Way Reference That Does Not}
+
+\author[1,*]{Tejo Sridhar M V S}
+\author[2]{Jayavarshini D}
+\author[1]{T. Grace Shalini}
+\author[1]{Prabhas}
+\affil[1]{Department of Computational Intelligence, Faculty of Engineering and Technology, SRM Institute of Science and Technology, Kattankulathur, Chennai 603203, Tamil Nadu, India}
+\affil[2]{Department of Computing Technologies, Faculty of Engineering and Technology, SRM Institute of Science and Technology, Kattankulathur, Chennai 603203, Tamil Nadu, India}
+\affil[*]{Correspondence: [corresponding author and e-mail]}
+\date{}
+
+\newenvironment{abstractbox}{%
+  \par\vspace{2pt}\noindent{\color{ink}\rule{\linewidth}{0.6pt}}\par\vspace{6pt}
+  \noindent{\sffamily\bfseries\color{accent}Abstract}\par\vspace{3pt}\small}{%
+  \par\vspace{6pt}\noindent{\color{ink}\rule{\linewidth}{0.6pt}}\par\vspace{4pt}}
+\newcommand{\abslabel}[1]{\textsf{\textbf{#1:}}~}
+\newcommand{\keywords}[1]{\noindent{\small\sffamily\textbf{Keywords:} #1}\par}
 
 \begin{document}
-\onecolumn
-\firstpage{1}
-
-\title[Fault masking in self-updating detectors]{Self-Updating Anomaly Detectors Learn Slow Robot Wear as Normal, and a One-Way Reference That Does Not}
-
-\author[\firstAuthorLast ]{\Authors}
-\address{}
-\correspondance{}
-\extraAuth{}
 
 \maketitle
+\thispagestyle{plain}
 
-\begin{abstract}
+\begin{abstractbox}
 \input{sections/00_abstract}
+\end{abstractbox}
+\keywords{fault masking; anomaly detection; concept drift; predictive maintenance; industrial robots; gearbox wear; online adaptation; condition monitoring}
 
-\tiny
-\keyFont{\section{Keywords:} fault masking, anomaly detection, concept drift, predictive maintenance, industrial robots, gearbox wear, online adaptation, condition monitoring}
-\end{abstract}
+\linenumbers
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}
@@ -44,12 +92,10 @@
 \input{sections/05_discussion}
 \input{sections/06_conclusion}
 
+\nolinenumbers
 \input{sections/90_back_matter}
 
 \bibliographystyle{Frontiers-Harvard}
 \bibliography{../references}
-
-\input{sections/95_figures}
-\input{sections/96_tables}
 
 \end{document}

@@ -1,16 +1,34 @@
-\documentclass[utf8]{frontiers_suppmat}
-\usepackage{url,hyperref,lineno,microtype}
-\usepackage[singlespacing]{setspace}
-\usepackage{amsmath,amssymb,booktabs}
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{libertinus-type1}
+\usepackage{libertinust1math}
+\usepackage[scale=0.92]{sourcesans}
+\usepackage[a4paper,left=25mm,right=25mm,top=25mm,bottom=27mm]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{amsmath,amsthm}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage[font={small,sf},labelfont=bf,labelsep=period,skip=6pt]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{1F2A33}
 \graphicspath{{../../figures/}}
+\linespread{1.08}
+\titleformat{\section}{\sffamily\bfseries\large\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize\color{ink}}{\thesubsection}{0.6em}{}
+\renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 
 \begin{document}
-\onecolumn
-\firstpage{1}
-\title[Supplementary Material]{{\helveticaitalic{Supplementary Material}}}
-\maketitle
+
+\begin{center}
+{\sffamily\bfseries\Large\color{ink}Supplementary Material}
+\end{center}
 
 \section{Supplementary Figures}
 
@@ -18,6 +36,10 @@
 
 \section{Supplementary Tables}
 
+[To write.]
+
 \section{Supplementary Methods}
+
+[To write.]
 
 \end{document}

@@ -19,20 +19,22 @@ def tex(s: str) -> str:
     return s
 
 
-def block(name: str, cap: str, width: str = r"\textwidth") -> str:
-    return (f"\\begin{{figure}}[h!]\n\\centering\n\\includegraphics[width={width}]{{ratchet_{name}}}\n"
-            f"\\caption{{{tex(cap)}}}\n\\label{{fig:{name}}}\n\\end{{figure}}\n")
+def block(name: str, cap: str, prefix: str = "fig") -> str:
+    return (f"\\begin{{figure}}[tbp]\n\\centering\n\\includegraphics[width=\\textwidth]{{ratchet_{name}}}\n"
+            f"\\caption{{{tex(cap)}}}\n\\label{{{prefix}:{name}}}\n\\end{{figure}}\n")
 
 
 def main():
     text = CAPTIONS.read_text(encoding="utf-8")
     caps = dict(re.findall(r"^## (\w+)\n\n(.+?)(?=\n\n## |\Z)", text, flags=re.S | re.M))
     caps = {k: " ".join(v.split()) for k, v in caps.items()}
-    out = REPO / "paper" / "manuscript" / "sections" / "95_figures.tex"
-    out.write_text("\\section*{Figure Captions}\n\n" + "\n".join(block(n, caps[n]) for n in MAIN), encoding="utf-8")
+    fig_dir = REPO / "paper" / "manuscript" / "sections" / "figures"
+    fig_dir.mkdir(exist_ok=True)
+    for n in MAIN:
+        (fig_dir / f"fig_{n}.tex").write_text(block(n, caps[n]), encoding="utf-8")
     sup = REPO / "paper" / "manuscript" / "supplementary" / "figures_supp.tex"
-    sup.write_text("\n".join(block(n, caps[n]).replace("{fig:", "{sfig:") for n in SUPP), encoding="utf-8")
-    print("wrote", out.name, "and", sup.name, f"({len(MAIN)} + {len(SUPP)} captions)")
+    sup.write_text("\n".join(block(n, caps[n], "sfig") for n in SUPP), encoding="utf-8")
+    print(f"wrote {len(MAIN)} figure files in sections/figures and {sup.name}")
 
 
 if __name__ == "__main__":
