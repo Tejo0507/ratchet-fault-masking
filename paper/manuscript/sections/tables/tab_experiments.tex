@@ -1,0 +1,36 @@
+\begin{table}[tbp]
+\centering
+\caption{Experiments on RATCHET, in the order in which they were run. Each followed a protocol committed to the repository before its runs. Voraus-AD streams are the ten independent streams of Section~\ref{sec:data} unless stated otherwise, and real-data experiments use five seeds.}
+\label{tab:experiments}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}@{}}
+\toprule
+Exp. & Question & Data & Compared with \\
+\midrule
+E2F, E2LF & friction ramps at short and long horizon & voraus-AD, one stream & self-updating AE, frozen, symmetric \\
+E4, E5CS & real lubricant leak & KUKA & frozen, symmetric, CUSUM, Cox--Stuart, AE, IF \\
+E4T & temperature as covariate & KUKA without the filter & RATCHET without covariate \\
+E6S & RATCHET on detector scores & 9 ME-AD and 2 KUKA scores & frozen, symmetric, CUSUM, Cox--Stuart \\
+E2LFR & masking boundary and delay & voraus-AD, four slopes & frozen, symmetric, CUSUM, Cox--Stuart \\
+E7R & harmless dip, then wear & voraus-AD, dip of 1 or 2 SD & frozen, symmetric \\
+E8 & harmless excursion, then wear & voraus-AD, 3 or 6 SD & frozen, symmetric \\
+E8S & excursion in real scores & ME-AD scores, 3 or 6 SD & frozen \\
+E9, E10 & smoothing span and level $\beta$ & voraus-AD & frozen, symmetric \\
+E11 & equal false-alarm rates & ME-AD and KUKA scores & frozen \\
+E12 & peer reference (RATCHET-P) & voraus-AD local, global, return; ME-AD; NIST & RATCHET, frozen \\
+E13 & second real stream & ME-AD family 2 & RATCHET-P, frozen, AE \\
+E14--E16 & multi-scale (RATCHET-2), estimation-aware calibration (2E), combined (2X) & all of the above & RATCHET, RATCHET-P, frozen \\
+E17 & equal false-alarm rates & ME-AD friction, both families & frozen \\
+E18 & pooled calibration & synthetic, then ME-AD & stop rule \\
+E19, E20 & localisation on one, two or three joints & voraus-AD, ME-AD & RATCHET-2 \\
+E21 & span sets scaled by 0.6 and 2 & benchmarks, ME-AD & default spans \\
+E22 & alarm tiers & voraus-AD return and local wear, ME-AD & Tier 2 \\
+E23, E25 & wear-rate estimate at the alarm & voraus-AD & true slope \\
+E24 & harmless condition changes & NIST & frozen, RATCHET-2 \\
+E26--E28, E32 & floored reference & benchmarks, ME-AD, scores & RATCHET-2X \\
+E29 & full re-arm & all of the above & re-arm of the reference only \\
+E30 & plain ramps on fresh streams & 20 new voraus-AD streams & frozen \\
+E31 & every operating point & ME-AD and KUKA scores & frozen \\
+\bottomrule
+\end{tabular}
+\end{table}

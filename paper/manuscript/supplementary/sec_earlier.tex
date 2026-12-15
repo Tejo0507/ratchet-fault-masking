@@ -1,0 +1,15 @@
+\subsection{Earlier anchor-based monitors}
+\label{sec:earlier}
+
+Before RATCHET we designed three monitors that leave a self-updating detector in place and add frozen copies of it as anchors. They are reported because they were part of the study, and RATCHET replaced them.
+
+\emph{Anchor guard.} Each task keeps one frozen snapshot of the detector, the trained model for the training task and, for every other task, a copy whose normalisation statistics were re-estimated on the first ten cycles of that task and then frozen. The monitored signal is the anchor score of each cycle, standardised per task, and the guard alarms when a one-sided CUSUM of this signal or a Mann--Kendall trend test on a sliding window exceeds its limit ($h = 10$ for the CUSUM). All state is kept per task, so the guard works on interleaved operations.
+
+\emph{Guard with pooled e-detector.} The successor uses the same anchors but turns each anchor score into a conformal p-value, the conservative rank of the score within the first 20 anchor scores of its task. The p-values of all tasks feed one Shiryaev--Roberts e-detector in stream order, $R \gets (R + 1)\,(1 + \lambda(1 - 2p))$ with $\lambda = 1$, which alarms when $R \ge 10^5$ and then restarts at zero. For independent and exchangeable p-values the average run length to a false alarm would be at least $10^5$ cycles, but the fixed bag of calibration scores makes the p-values dependent, so the limit acts as a sensitivity setting.
+
+\emph{Two-level rule.} Recalibrated fine-tuning proposes alarms, and the anchor guard confirms a proposal made within the last $w$ cycles once its own CUSUM statistic exceeds a lower confirmation level, while still alarming on its own when its statistic reaches its full limit. The window and the confirmation level were selected on voraus-AD ramps only, before any ME-AD run, and the rule was then tested on ME-AD family 2.
+
+\subsection{W1-ACAS with one pooled conformal sequence}
+\label{sec:w1acas-pooled}
+
+The main W1-ACAS runs use one conformal sequence per task. A secondary run pooled all eight ME-AD tasks into one sequence with all 200 calibration cycles and a level of 0.01. Both the adaptive and the static form then ranked worn cycles at chance level (AUROC 0.53 for both), most likely because the tasks have different healthy forecast errors that one calibration set mixes, so the pooled run cannot measure masking and is not used in the main text.

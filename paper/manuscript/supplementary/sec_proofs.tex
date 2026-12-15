@@ -3,7 +3,11 @@
 
 The numbering of propositions, corollaries and equations follows the main text, and the notation is that of its Section~\ref{M-sec:ratchet}.
 
-\paragraph{Proof of Proposition~\ref{M-prop:noabsorb}.} Unrolling Equation~\eqref{M-eq:ratchet} gives $r^w_t = \min\{0, \min_{u \le t} m^w_u\} = \min\{0, \min_{u \le t} (m^0_u + \bar w_u)\}$. Since $\bar w_u = 0$ for $u \le t_0$, restricting the inner minimum to $u \le t_0$ can only increase it, so $r^w_t \le \min\{0, \min_{u \le t_0} m^0_u\} = r^0_{t_0}$. Adding $m^w_t = m^0_t + \bar w_t$ gives Equation~\eqref{M-eq:noabsorb}. The argument uses only that the reference is a running minimum of a causal linear smoothing of the signal that is identical for both streams up to $t_0$.
+\paragraph{Proof of Proposition~\ref{M-prop:noabsorb}.} Unrolling Equation~\eqref{M-eq:ratchet} gives
+\[
+  r^w_t = \min\Bigl\{0, \min_{u \le t} m^w_u\Bigr\} = \min\Bigl\{0, \min_{u \le t} (m^0_u + \bar w_u)\Bigr\}.
+\]
+Since $\bar w_u = 0$ for $u \le t_0$, restricting the inner minimum to $u \le t_0$ can only increase it, so $r^w_t \le \min\{0, \min_{u \le t_0} m^0_u\} = r^0_{t_0}$. Adding $m^w_t = m^0_t + \bar w_t$ gives Equation~\eqref{M-eq:noabsorb}. The argument uses only that the reference is a running minimum of a causal linear smoothing of the signal that is identical for both streams up to $t_0$.
 
 \paragraph{Proof of Corollary~\ref{M-cor:delay}.} (i) By Proposition~\ref{M-prop:noabsorb} and $-r^0_{t_0} \ge 0$, no alarm by $t$ implies $m^0_t \le h\,\sigma_{\mathrm{eff}} - \bar w_t$, and by Chebyshev's inequality the probability of this event tends to zero as $\bar w_t \to \infty$. (ii) For a ramp starting at $\bar w_{t_0} = 0$, the recursion gives $\bar w_{t_0+\tau} = s\,[\tau - \ell\,(1 - (1-\alpha)^\tau)] \ge s\,(\tau - \ell)$. Inserting this lower bound into Equation~\eqref{M-eq:noabsorb} shows that an alarm is certain by the first $\tau$ at which $s\,(\tau - \ell) > h\,\sigma_{\mathrm{eff}} - (m^0_{t_0+\tau} - r^0_{t_0})$, and replacing $m^0_{t_0+\tau} - r^0_{t_0}$ by its mean $\Delta$ gives Equation~\eqref{M-eq:delay}.
 
