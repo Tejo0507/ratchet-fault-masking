@@ -279,14 +279,14 @@ def fig_method() -> None:
     for xx in (cx - 7, cx + 7):
         ax.plot([xx, xx], [cy - 5, cy + 5], color="0.3", lw=0.7, zorder=3)
     ax.text(cx, cy - 0.6, "healthy\ncycles", ha="center", va="center", fontsize=S, zorder=4)
-    _mbox(ax, 36, 87, 74, 105)
+    _mbox(ax, 36, 86, 74, 105)
     head(55, 103.3, "Threshold calibration")
-    ax.text(55, 99.0, "block bootstrap of the online\nloop on healthy runs:\n$h_c$ per column, family-wise\n"
-            "$\\beta$ = 0.05 over horizon $T$", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.25)
-    _mbox(ax, 98, 87, 140, 105)
+    ax.text(55, 99.8, "block bootstrap of the online\nloop on healthy runs:\n$h_c$ per column, family-wise\n"
+            "$\\beta$ = 0.05 over horizon $T$", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.12)
+    _mbox(ax, 98, 86, 140, 105)
     head(119, 103.3, "Per-task statistics")
-    ax.text(119, 99.0, "mean $\\mu_{k}$ and sd $\\sigma_{k}$ of every\nindicator and column,\nseparately for "
-            "each task $k$", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.25)
+    ax.text(119, 99.8, "mean $\\mu_{k}$ and sd $\\sigma_{k}$ of every\nindicator and column,\nseparately for "
+            "each task $k$", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.12)
     _line(ax, [(cx - 7, 96), (74, 96)])
     _line(ax, [(cx + 7, 96), (98, 96)])
 
@@ -379,7 +379,7 @@ def fig_method() -> None:
     _cells(ax, 36, 14.4, [RAW], w=2.6)
     ax.text(39.6, 15.7, "raw: Tier 2, robot", fontsize=S, va="center")
 
-    _line(ax, [(dx, dy - 4), (dx, 7.5), (177, 7.5), (177, 66.0), (176, 66.0)], **RE)
+    _line(ax, [(dx, dy - 4), (dx, 7.5), (177, 7.5), (177, 73.0), (173.5, 73.0), (173.5, 70.2)], **RE)
     _line(ax, [(158, 7.5), (158, YB0)], **RE)
     ax.text(118, 6.7, "re-arm on alarm: $m^{f}$, $m^{s}$, $r \\leftarrow m^{mid}$ (every column of task $k$)",
             fontsize=B, color=C_R, ha="center", va="top")
