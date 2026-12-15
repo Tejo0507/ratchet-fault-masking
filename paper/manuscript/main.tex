@@ -1,0 +1,57 @@
+
+\documentclass[utf8]{FrontiersinHarvard}
+\usepackage{url,hyperref,lineno,microtype,subcaption}
+\usepackage[singlespacing]{setspace}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{algorithm,algpseudocode}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\graphicspath{{../figures/}}
+
+\linenumbers
+
+
+\def\keyFont{\fontsize{8}{11}\helveticabold }
+\def\firstAuthorLast{Sridhar}
+\def\Authors{Tejo Sridhar M V S\,$^{1,*}$}
+\def\Address{$^{1}$[Department, Organization, City, Country]}
+\def\corrAuthor{Tejo Sridhar M V S}
+\def\corrEmail{[corresponding e-mail]}
+
+\begin{document}
+\onecolumn
+\firstpage{1}
+
+\title[Fault masking in self-updating detectors]{Self-Updating Anomaly Detectors Learn Slow Robot Wear as Normal, and a One-Way Reference That Does Not}
+
+\author[\firstAuthorLast ]{\Authors}
+\address{}
+\correspondance{}
+\extraAuth{}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/00_abstract}
+
+\tiny
+\keyFont{\section{Keywords:} fault masking, anomaly detection, concept drift, predictive maintenance, industrial robots, gearbox wear, online adaptation, condition monitoring}
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methods}
+\input{sections/04_results}
+\input{sections/05_discussion}
+\input{sections/06_conclusion}
+
+\input{sections/90_back_matter}
+
+\bibliographystyle{Frontiers-Harvard}
+\bibliography{../references}
+
+\input{sections/95_figures}
+\input{sections/96_tables}
+
+\end{document}
