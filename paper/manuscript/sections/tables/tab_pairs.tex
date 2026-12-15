@@ -1,13 +1,25 @@
 \begin{table}[tbp]
 \centering
-\caption{Detector and updating-strategy pairs in the masking study. [To build from the 13 pairs in Figure~\ref{fig:masking}.]}
+\caption{The 13 pairs of a self-updating detector and the same detector without updates, run on ME-AD family 1 with five seeds each. Window and period are in stream cycles.}
 \label{tab:pairs}
 \small
-\begin{tabular}{lll}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
 \toprule
-Detector & Updating strategy & Reference \\
+Detector & Updating strategy & Update rule \\
 \midrule
--- & -- & -- \\
+Autoencoder & fine-tuning & all weights, every 20 on the latest 100 \\
+Autoencoder & batch-norm re-estimation \citep{li2018adabn} & statistics, every 10 on the latest 50 \\
+Autoencoder & adaptive conformal threshold \citep{gibbs2021adaptive} & threshold = largest of the last 100 scores \\
+Variational autoencoder & fine-tuning & as for the autoencoder \\
+Variational autoencoder & batch-norm re-estimation & as for the autoencoder \\
+Isolation Forest \citep{liu2008isolation} & refit on a sliding window \citep{ding2013iforestasd} & forest, every 20 on the latest 100 \\
+Isolation Forest & adaptive conformal threshold & as for the autoencoder \\
+MVT-Flow \citep{brockmann2024voraus} & fine-tuning & all weights, every 20 on the latest 100 \\
+MOMENT \citep{goswami2024moment} & head fine-tuned on healthy cycles & head, once before the stream \\
+MOMENT & online head updates & head, every 20 on the latest 100 \\
+M2N2 \citep{kim2024m2n2} & detrending and test-time updates & predicted-normal steps only \\
+CANDI \citep{kim2026candi} & curated test-time adaptation & selected samples, added layers \\
+W1-ACAS \citep{martinezgil2026w1acas} & online-weighted conformal scores & weights of past errors \\
 \bottomrule
 \end{tabular}
 \end{table}

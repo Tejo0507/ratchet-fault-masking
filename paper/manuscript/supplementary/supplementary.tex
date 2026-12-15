@@ -12,7 +12,9 @@
 \usepackage{booktabs}
 \usepackage{titlesec}
 \usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
+\usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
+\externaldocument[M-]{../main}
 
 \graphicspath{{../../figures/}}
 \linespread{1.05}
@@ -38,6 +40,6 @@
 
 \section{Supplementary Methods}
 
-[To write.]
+\input{sec_proofs}
 
 \end{document}

@@ -1,16 +1,18 @@
 \begin{table}[tbp]
 \centering
-\caption{Datasets. [To build: robot, joints, cycles, source of wear, use in this study.]}
+\caption{Datasets. Stream cycles are those monitored after training and calibration. ME-AD family 2 is the second recording campaign, which holds the operations of the dataset's families 2 and 3.}
 \label{tab:datasets}
 \small
-\begin{tabular}{lllll}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedleft\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}@{}}
 \toprule
-Dataset & Robot & Joints & Wear & Used for \\
+Dataset & Robot & Change & Stream cycles & Used for \\
 \midrule
-ME-AD & -- & -- & real, run to failure & -- \\
-voraus-AD & -- & -- & injected & -- \\
-NIST UR5 & UR5 & 6 & none & -- \\
-KUKA & KR16 & 6 & -- & -- \\
+ME-AD family 1 & Mitsubishi RV-7FM & real gearbox wear (joint 3) & 15,580 & masking study, real wear \\
+ME-AD family 2 & Mitsubishi RV-7FM & real gearbox wear (joint 3) & 12,506 & real wear \\
+KUKA & KUKA KR16 & real lubricant leak (joint 3) & 10,116 & masking, real wear \\
+voraus-AD & six-axis cobot & injected friction wear & 1,320 per stream & benchmarks, boundary test \\
+NIST & UR5 & payload, speed, cold start & 1,098 & false alarms \\
+IMS bearings & test rig & real bearing wear & 4 bearings & score suppression \\
 \bottomrule
 \end{tabular}
 \end{table}

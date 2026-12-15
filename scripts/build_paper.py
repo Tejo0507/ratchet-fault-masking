@@ -20,6 +20,8 @@ def latex(cwd: Path, name: str, bib: bool):
     steps = [["pdflatex", "-interaction=nonstopmode", f"{name}.tex"]]
     if bib:
         steps += [["bibtex", name]] + steps * 2
+    else:
+        steps = steps * 2
     for cmd in steps:
         run(cmd, cwd)
     log = (cwd / f"{name}.log").read_text(encoding="latin-1")
