@@ -2,36 +2,64 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{libertinus-type1}
-\usepackage{libertinust1math}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
 \usepackage[a4paper,left=28mm,right=28mm,top=26mm,bottom=28mm]{geometry}
 \usepackage{microtype}
-\usepackage{xcolor}
+\usepackage[dvipsnames]{xcolor}
 \usepackage{graphicx}
-\usepackage{amsmath,amsthm}
-\usepackage{booktabs}
+\usepackage{booktabs,array}
+\usepackage[scale=0.88,varqu]{zi4}
 \usepackage{titlesec}
+\usepackage{enumitem}
 \usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
 \usepackage{xr-hyper}
-\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
 \externaldocument[M-]{../main}
+\definecolor{linkblue}{RGB}{0,70,160}
+\hypersetup{colorlinks=true,citecolor=linkblue,linkcolor=linkblue,urlcolor=linkblue,pdftitle={Supplementary Material: Overcoming Wear Blindness in Self-Adapting Machine Learning Anomaly Detection for Industrial Robots},pdfauthor={Tejo, Sridhar M V S; D, Jayavarshini; Prabhas, CH. Lakshmi; Shalini, T. Grace}}
+\urlstyle{same}
 
 \graphicspath{{../../figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt plus 2pt minus 1pt}
+\renewcommand{\arraystretch}{1.25}
 \linespread{1.05}
+
 \titleformat{\section}{\bfseries\large}{\thesection}{1em}{}
 \titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\itshape\normalsize}{\thesubsubsection}{1em}{}
+\titleformat{\paragraph}[runin]{\bfseries\normalsize}{}{0pt}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{9pt plus 2pt minus 2pt}{4pt}
+\titlespacing*{\paragraph}{0pt}{7pt plus 2pt minus 1pt}{0.5em}
+\setlist{leftmargin=1.6em,itemsep=2pt,topsep=4pt}
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\pagestyle{plain}
 
 \begin{document}
 
 \begin{center}
 {\fontsize{17}{22}\selectfont Supplementary Material\par}
+\vspace{8pt}
+{\large Overcoming Wear Blindness in Self-Adapting Machine Learning\\ Anomaly Detection for Industrial Robots\par}
+\vspace{8pt}
+{\normalsize Tejo Sridhar M V S,\hspace{0.5em} Jayavarshini D,\hspace{0.5em} CH. Lakshmi Prabhas\hspace{0.5em} and\hspace{0.5em} T. Grace Shalini\par}
+\vspace{4pt}
+{\small\itshape Faculty of Engineering and Technology, SRM Institute of Science and Technology, Kattankulathur, Chennai 603203, India\par}
 \end{center}
+\vspace{6pt}
 
+Section, figure, table, equation and proposition numbers without the prefix S refer to the main text.
 
 \section{Supplementary Tables}
+
+Table~\ref{tab:register} lists every experiment note with the commit that fixed its protocol before the runs and the commit that added its results, so the order of protocol and results can be checked for each experiment.
 
 \input{tab_register}
 
