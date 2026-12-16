@@ -255,16 +255,16 @@ def fig_method() -> None:
         ax.text(x, y, t, ha="center", va="top", fontsize=B, zorder=3, linespacing=1.35, **kw)
 
     _mbox(ax, 1, 137.5, 153, 167, fc="#F4F4F4", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=0.8)
-    ax.text(6, 165.6, "Offline calibration", fontsize=T, fontweight="bold", va="top", color="0.3")
-    ax.text(39, 165.6, "healthy cycles, once", fontsize=B, va="top", color="0.4", style="italic")
+    ax.text(6, 165.0, "Offline calibration", fontsize=T, fontweight="bold", va="top", color="0.3")
+    ax.text(39, 165.0, "healthy cycles, once", fontsize=B, va="top", color="0.4", style="italic")
     _mbox(ax, 1, 2, 153, 134.5, fc="#FAFAFA", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=0.8)
-    ax.text(6, 133.2, "Online monitoring", fontsize=T, fontweight="bold", va="top", color="0.3")
-    ax.text(37, 133.2, "every cycle $t$, state kept per task $k$", fontsize=B, va="top", color="0.4",
+    ax.text(6, 132.6, "Online monitoring", fontsize=T, fontweight="bold", va="top", color="0.3")
+    ax.text(37, 132.6, "every cycle $t$, state kept per task $k$", fontsize=B, va="top", color="0.4",
             style="italic")
 
     _mbox(ax, 6, 140, 62, 160)
-    head(34, 158.6, "Threshold calibration")
-    body(34, 154.3, "block bootstrap of the online loop\ngives one threshold $h_c$ per column\n"
+    head(34, 157.4, "Threshold calibration")
+    body(34, 153.2, "block bootstrap of the online loop\ngives one threshold $h_c$ per column\n"
          "for a family-wise level $\\beta$ = 0.05")
     cx, cy = 77, 150
     ax.add_patch(plt.Rectangle((cx - 8, cy - 5.5), 16, 11, fc="white", ec="none", zorder=2))
@@ -275,8 +275,8 @@ def fig_method() -> None:
         ax.plot([xx, xx], [cy - 5.5, cy + 5.5], color="0.3", lw=0.7, zorder=3)
     ax.text(cx, cy - 0.8, "healthy\ncycles", ha="center", va="center", fontsize=B, zorder=4, linespacing=1.3)
     _mbox(ax, 92, 140, 148, 160)
-    head(120, 158.6, "Per-task statistics")
-    body(120, 154.3, "mean $\\mu_k$ and sd $\\sigma_k$ of every\nindicator and column,\nseparately for each task $k$")
+    head(120, 157.4, "Per-task statistics")
+    body(120, 153.2, "mean $\\mu_k$ and sd $\\sigma_k$ of every\nindicator and column,\nseparately for each task $k$")
     _line(ax, [(cx - 8, 150), (62, 150)])
     _line(ax, [(cx + 8, 150), (92, 150)])
 
@@ -289,17 +289,17 @@ def fig_method() -> None:
             fontsize=B, linespacing=1.3)
     for x0, x1 in ((35, 70), (76, 116), (122, 150)):
         _mbox(ax, x0, YA0, x1, YA1)
-    head(52.5, YA1 - 1.4, "Joint indicators")
-    body(52.5, 121.6, "friction power $P_{tj}$\nfrom $\\tau_j$ and $\\omega_j$")
+    head(52.5, YA1 - 2.6, "Joint indicators")
+    body(52.5, 120.5, "friction power $P_{tj}$\nfrom $\\tau_j$ and $\\omega_j$")
     _cells(ax, 52.5 - 9, 102.5, [RAW, RAW, C_R, RAW, RAW, RAW], w=3.0, h=3.0)
     ax.text(52.5, 106.3, "6 joints", ha="center", va="bottom", fontsize=B)
-    head(96, YA1 - 1.4, "Peer contrast")
-    body(96, 121.6, "$z_{tj} = (P_{tj}-\\mu_{kj})/\\sigma_{kj}$\n$d_{tj} = z_{tj} - \\mathrm{med}_{i\\neq j}\\,z_{ti}$")
+    head(96, YA1 - 2.6, "Peer contrast")
+    body(96, 120.5, "$z_{tj} = (P_{tj}-\\mu_{kj})/\\sigma_{kj}$\n$d_{tj} = z_{tj} - \\mathrm{med}_{i\\neq j}\\,z_{ti}$")
     _cells(ax, 96 - 15.6, 102.5, [RAW] * 6 + [PEER] * 6, w=2.6, h=3.0)
     ax.text(96 - 7.8, 106.3, "raw $z$", ha="center", va="bottom", fontsize=B)
     ax.text(96 + 7.8, 106.3, "peer $d$", ha="center", va="bottom", fontsize=B)
-    head(136, YA1 - 1.4, "Standardise")
-    body(136, 121.6, "12 columns $c$,\neach by $\\mu_{kc}$, $\\sigma_{kc}$")
+    head(136, YA1 - 2.6, "Standardise")
+    body(136, 120.5, "12 columns $c$,\neach by $\\mu_{kc}$, $\\sigma_{kc}$")
     _cells(ax, 136 - 12.6, 102.5, [RAW] * 6 + [PEER] * 6, w=2.1, h=3.0)
     ax.text(136, 106.3, "$x_t$", ha="center", va="bottom", fontsize=B)
     _line(ax, [(31.5, 114), (35, 114)])
@@ -315,7 +315,7 @@ def fig_method() -> None:
 
     YB0, YB1 = 58, 92
     _mbox(ax, 112, YB0, 150, YB1)
-    head(131, YB1 - 1.4, "Smoother bank")
+    head(131, YB1 - 2.6, "Smoother bank")
     for i, (span, lab, col) in enumerate(((5, "f", "0.55"), (25, "mid", C_MID), (100, "s", C_S))):
         yy = 80 - i * 7.5
         _mbox(ax, 116, yy - 2.6, 134, yy + 2.6, fc="white", ec=col, lw=0.9, z=3, r=0.6)
@@ -323,9 +323,9 @@ def fig_method() -> None:
         ax.text(136.5, yy, f"$m^{{{lab}}}_{{tc}}$", ha="left", va="center", fontsize=B, color=col)
 
     _mbox(ax, 58, YB0, 106, YB1, fc="#F2F2F2", ec="0.15", lw=1.3)
-    head(82, YB1 - 1.4, "One-way reference")
-    body(82, 85.3, "$r_{tc} = \\min(r_{t-1,c},\\, m^{s}_{tc})$")
-    ax.text(82, 78.6, "follows falls, holds on rises", ha="center", va="top", fontsize=B, color="0.2",
+    head(82, YB1 - 2.6, "One-way reference")
+    body(82, 84.3, "$r_{tc} = \\min(r_{t-1,c},\\, m^{s}_{tc})$")
+    ax.text(82, 77.8, "follows falls, holds on rises", ha="center", va="top", fontsize=B, color="0.2",
             style="italic", zorder=3)
     mx, my, mr = 94, 70, 3.6
     ax.add_patch(Circle((mx, my), mr, fc="white", ec="0.15", lw=1.0, zorder=4))
@@ -341,7 +341,7 @@ def fig_method() -> None:
     ax.text(89, 62.8, "$r_{t-1}$", fontsize=B, ha="center", va="top")
 
     _mbox(ax, 7, YB0, 52, YB1)
-    head(29.5, YB1 - 1.4, "Statistic")
+    head(29.5, YB1 - 2.6, "Statistic")
     ax.text(29.5, 79.5, "$S_{tc} = \\max_\\kappa \\dfrac{m^{\\kappa}_{tc}-r_{tc}}{\\sigma_{\\kappa}}$", ha="center",
             va="center", fontsize=B + 0.4, zorder=3)
     body(29.5, 70.5, "$\\kappa \\in \\{$f, mid, s$\\}$, $\\sigma_\\kappa$ = sd of\nthe EWMA of unit\nwhite noise")
@@ -351,8 +351,8 @@ def fig_method() -> None:
 
     YC0, YC1 = 16, 48
     _mbox(ax, 7, YC0, 60, YC1)
-    head(33.5, YC1 - 1.4, "Decision")
-    body(33.5, 42.0, "$R_t = \\max_c S_{tc}/h_c$")
+    head(33.5, YC1 - 2.6, "Decision")
+    body(33.5, 41.2, "$R_t = \\max_c S_{tc}/h_c$")
     dx, dy = 33.5, 27
     ax.add_patch(Polygon([(dx - 10, dy), (dx, dy + 5.5), (dx + 10, dy), (dx, dy - 5.5)], closed=True,
                          fc="#F2F2F2", ec="0.25", lw=0.8, zorder=4))
@@ -361,8 +361,8 @@ def fig_method() -> None:
     ax.text(54.5, dy + 0.7, "yes", fontsize=B, ha="center", va="bottom")
 
     _mbox(ax, 66, YC0, 108, YC1)
-    head(87, YC1 - 1.4, "Alarm output")
-    ax.text(87, 42.0, "$c^* = \\arg\\max_c S_{tc}/h_c$\njoint $j$ = $c^*$ mod 6", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.8)
+    head(87, YC1 - 2.6, "Alarm output")
+    ax.text(87, 41.2, "$c^* = \\arg\\max_c S_{tc}/h_c$\njoint $j$ = $c^*$ mod 6", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.8)
     _cells(ax, 69, 25.0, [PEER], w=2.8, h=2.8)
     ax.text(73.5, 26.4, "peer: Tier 1, joint $j$", fontsize=B, va="center")
     _cells(ax, 69, 19.5, [RAW], w=2.8, h=2.8)
@@ -444,7 +444,7 @@ def fig_architecture() -> None:
             color="0.3", linespacing=1.15)
 
     hb = [1.0, 1.15, 2.05, 0.95, 0.85, 1.1]
-    bx0, by0, bw, sy = 50.0, 62.5, 4.6, 6.2
+    bx0, by0, bw, sy = 49.5, 62.5, 4.3, 6.2
     med = float(np.median([v for j, v in enumerate(hb) if j != 2]))
     ax.text(48, 84.5, "friction indicator $h_j$ (rises with wear)", fontsize=6.8, va="center")
     for j, v in enumerate(hb):
@@ -521,11 +521,11 @@ def fig_architecture() -> None:
             color="0.3", linespacing=1.2)
 
     RE = dict(color=C_R, lw=0.9, ls=(0, (3, 1.5)))
-    _line(ax, [(150, TOP0), (150, 30.8), (124, 30.8), (124, TOP0 - 0.2)], **RE)
-    ax.text(137, 30.3, "re-arm on alarm", ha="center", va="top", fontsize=6.8, color=C_R)
+    _line(ax, [(150, TOP0), (150, 31.2), (124, 31.2), (124, TOP0 - 0.2)], **RE)
+    ax.text(137, 30.7, "re-arm on alarm", ha="center", va="top", fontsize=6.8, color=C_R)
 
-    _panel_box(ax, 45, 3, 178, 27, None, "Offline calibration", None, fc="white", ec="0.55", ls=(0, (4, 2)))
-    ax.text(100, 22.8, "healthy cycles only, once", fontsize=6.8, color="0.4", style="italic", va="center")
+    _panel_box(ax, 45, 3, 178, 26, None, "Offline calibration", None, fc="white", ec="0.55", ls=(0, (4, 2)))
+    ax.text(100, 21.8, "healthy cycles only, once", fontsize=6.8, color="0.4", style="italic", va="center")
     _mbox(ax, 50, 6, 98, 18, fc="#F7F7F7", ec="0.5", lw=0.6)
     ax.text(74, 12, "per-task mean and sd of every column\n($\\mu_k$, $\\sigma_k$): makes tasks comparable",
             ha="center", va="center", fontsize=6.8, linespacing=1.25)
@@ -536,9 +536,9 @@ def fig_architecture() -> None:
     _line(ax, [(74, 18), (74, TOP0 - 0.2)], **CAL)
     _line(ax, [(166, 18), (166, TOP0 - 0.2)], **CAL)
 
-    _panel_box(ax, 2, 3, 40, 27, None, "Evidence", None, fc="white", ec="0.55")
-    ax.text(4, 19.5, "real wear: gearbox campaigns\n(ME-AD), KUKA KR16 wear test\n"
-                     "no fault: NIST UR5\nsynthetic wear: voraus-AD", fontsize=7.0, va="top", linespacing=1.3,
+    _panel_box(ax, 2, 3, 40, 26, None, "Evidence", None, fc="white", ec="0.55")
+    ax.text(5, 18.6, "real wear: gearbox campaigns\n(ME-AD), KUKA KR16 wear test\n"
+                     "no fault: NIST UR5\nsynthetic wear: voraus-AD", fontsize=6.8, va="top", linespacing=1.3,
             color="0.2")
 
     savefig(fig, "architecture")
@@ -620,7 +620,7 @@ def fig_masking() -> None:
                loc="lower center", frameon=False, ncol=2, bbox_to_anchor=(0.56, 0.0))
     title(a, "a", "Updating often lowers the score")
     title(b, "b", "... and hides most alarms")
-    fig.subplots_adjust(left=0.235, right=0.885, top=0.88, bottom=0.2)
+    fig.subplots_adjust(left=0.255, right=0.885, top=0.88, bottom=0.2)
     for ax in (a, b):
         for yi in y[::2]:
             ax.axhspan(yi - 0.5, yi + 0.5, color="0.965", lw=0, zorder=0)
@@ -686,7 +686,7 @@ def fig_benchmarks() -> None:
     a.text(1.02, len(BENCH) - 0.45, "detected /\nstreams", transform=a.get_yaxis_transform(), fontsize=7.0, va="bottom")
     from matplotlib.lines import Line2D
     a.legend([Line2D([], [], marker="o", color=C_F), Line2D([], [], marker="s", color=C_R)],
-             ["frozen (never updated)", "RATCHET-2X (median, 95% CI)"], loc="upper left", bbox_to_anchor=(-0.55, -0.17), ncol=2, frameon=False)
+             ["frozen (never updated)", "RATCHET-2X (median, 95% CI)"], loc="upper left", bbox_to_anchor=(-0.55, -0.25), ncol=2, frameon=False)
     title(a, "a", "Synthetic wear: lower median delay in 5 of 6 settings", x=-0.62)
 
     for cond, ls, mk, lab in (("notask", "-", "o", "no task changes"), ("tasks", "--", "^", "task changes")):
@@ -706,7 +706,7 @@ def fig_benchmarks() -> None:
     b.grid(color="0.92", lw=0.5, which="both")
     b.set_axisbelow(True)
     title(b, "b", "Plain ramps: about the same", x=-0.22)
-    fig.subplots_adjust(left=0.235, right=0.97, top=0.88, bottom=0.26)
+    fig.subplots_adjust(left=0.235, right=0.97, top=0.88, bottom=0.31)
     savefig(fig, "benchmarks")
     nt = cells[(cells.monitor == "RATCHET-2X") & (cells.cond == "notask")].sort_values("slope")
     tk_ = cells[(cells.monitor == "RATCHET-2X") & (cells.cond == "tasks")].sort_values("slope")
@@ -772,7 +772,7 @@ def fig_matched() -> None:
         b.text(13.2, yi, f"{wins[-1]}/13", va="center", fontsize=7.5)
         labs.append(f"{DET_NAME[det]}" + (" (KUKA)" if g == "E4" else ""))
     cs = sorted(cur.c_frozen.unique())
-    b.set_xticks(range(13), [f"{v:g}" for v in cs], fontsize=7.0)
+    b.set_xticks(range(13), [f"{v:g}" for v in cs], fontsize=6.2)
     b.set_yticks(y, labs)
     b.tick_params(axis="y", length=0)
     b.set_xlim(-0.7, 14.4)
@@ -782,10 +782,10 @@ def fig_matched() -> None:
     b.legend([Line2D([], [], marker="s", color=C_R, ls=""), Line2D([], [], marker="s", color=C_F, ls=""),
               Line2D([], [], marker="s", mfc="white", mec="0.6", ls="")],
              ["RATCHET no slower", "RATCHET slower", "false-alarm rates not matchable"],
-             frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(-0.55, -0.2), fontsize=7.0, handletextpad=0.2,
+             frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(-0.55, -0.31), fontsize=7.0, handletextpad=0.2,
              columnspacing=1.0)
     title(b, "b", "On learned-detector scores, RATCHET rarely wins", x=-0.55)
-    fig.subplots_adjust(left=0.11, right=0.96, top=0.86, bottom=0.27)
+    fig.subplots_adjust(left=0.11, right=0.96, top=0.86, bottom=0.32)
     savefig(fig, "matched")
     f1 = mp[mp.family == "f1"]
     f2 = mp[mp.family == "f2"]
