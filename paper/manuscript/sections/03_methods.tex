@@ -11,7 +11,7 @@ A robot repeats cycles $t = 1, 2, \dots$, and each cycle yields a signal that we
 \end{equation}
 where $\bar w_t$ is the smoothed wear and $r^0_t$ is the reference the monitor would hold on the healthy stream. The third term is the wear that the update has moved into the reference, and we call its presence, $r_t - r^0_t > 0$, \emph{fault masking}. A frozen reference absorbs neither wear nor harmless shifts, which then appear as false alarms, and an adaptive reference absorbs both by the same mechanism.
 
-A reference with an exponential memory of $L$ cycles leaves a ramp of slope $s$ only the visible part $s\,L$ and so misses every ramp slower than a boundary $s^\ast \propto 1/L$ (Proposition~\ref{prop:symmetric}). We test this boundary on existing detectors and build RATCHET to avoid it.
+A reference with an exponential memory of $L$ cycles leaves a ramp of slope $s$ only the visible part $s\,L$ and so misses every ramp slower than a boundary $s^\ast \propto 1/L$ (Proposition~\ref{prop:symmetric}).
 
 \subsection{Datasets and wear indicators}
 \label{sec:data}

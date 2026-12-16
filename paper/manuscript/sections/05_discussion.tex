@@ -19,7 +19,7 @@ Where neither mechanism applies, the one-way reference brings little. On plain r
 
 The price of the asymmetry is that a harmless rise looks like wear. By Proposition~\ref{prop:dip}, detecting wear early after a harmless dip means also alarming when such a dip recovers, as RATCHET-2X did on its raw columns. We chose this side of the trade because a false alarm costs an inspection while a missed fault costs a failure. The tiers limit the cost, as a recovery of the whole robot raised no joint-level alarm, and the floored reference removes recovery alarms at the price of slower detection on the second real family.
 
-CUSUM paid for accumulating small harmless rises with 17.8 false alarms per 1000 on KUKA against 1.93 for RATCHET. The Cox--Stuart test of CATS \citep{nentwich2021cats} asks a different question, whether a window trends upwards, and answered it later on the KUKA leak and on the slowest ramps (Section~\ref{sec:res-oneway}). Our earlier monitors, which changed only how the alarm on a frozen score was set (Supplementary Section~S2), led us to constrain the direction of the reference instead.
+The Cox--Stuart test of CATS \citep{nentwich2021cats} asks a different question, whether a window trends upwards, and answered it later on the KUKA leak and on the slowest ramps (Section~\ref{sec:res-oneway}). Our earlier monitors, which changed only how the alarm on a frozen score was set (Supplementary Section~S2), led us to constrain the direction of the reference instead.
 
 \subsection{Implications for deployment}
 \label{sec:disc-guidance}
