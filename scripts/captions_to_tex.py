@@ -5,6 +5,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CAPTIONS = REPO / "paper" / "figures" / "RATCHET_CAPTIONS.md"
+WIDTH = {"method_block": "0.88\\textwidth"}
 MAIN = ["architecture", "method_block", "masking", "mechanism", "benchmarks", "matched", "localisation"]
 SUPP = []
 
@@ -20,7 +21,8 @@ def tex(s: str) -> str:
 
 
 def block(name: str, cap: str, prefix: str = "fig") -> str:
-    return (f"\\begin{{figure}}[tbp]\n\\centering\n\\includegraphics[width=\\textwidth]{{ratchet_{name}}}\n"
+    width = WIDTH.get(name, "\\textwidth")
+    return (f"\\begin{{figure}}[tbp]\n\\centering\n\\includegraphics[width={width}]{{ratchet_{name}}}\n"
             f"\\caption{{{tex(cap)}}}\n\\label{{{prefix}:{name}}}\n\\end{{figure}}\n")
 
 
