@@ -4,12 +4,12 @@
 \subsection{Problem formulation}
 \label{sec:problem}
 
-A robot repeats cycles $t = 1, 2, \dots$, each yielding a signal $x_t = x^0_t + w_t$ that wear pushes upwards, such as a joint friction indicator or an anomaly score, where $x^0_t$ is the value without wear and $w_t \ge 0$ is zero before the onset $t_0$ and never decreases. A monitor smooths the signal to $m_t$ and alarms when $m_t - r_t$ exceeds a threshold, where the reference $r_t$ stays at its pre-deployment level in a frozen monitor and is updated from the data in an adaptive one. Comparing the worn stream with the healthy stream splits the gap into three parts,
+A robot repeats cycles $t = 1, 2, \dots$, and each cycle yields a signal that wear pushes upwards, such as a joint friction indicator or an anomaly score. We write it as $x_t = x^0_t + w_t$, where $x^0_t$ is the value without wear and the wear $w_t \ge 0$ is zero before the onset $t_0$ and never decreases. A monitor smooths the signal to $m_t$ and alarms when $m_t - r_t$ exceeds a threshold. In a frozen monitor the reference $r_t$ stays at its pre-deployment level, and in an adaptive monitor it is updated from the data. Comparing the worn stream with the healthy stream splits the gap into three parts,
 \begin{equation}
   m_t - r_t \;=\; \underbrace{\left(m^0_t - r^0_t\right)}_{\text{healthy fluctuation}} \;+\; \underbrace{\bar w_t}_{\text{smoothed wear}} \;-\; \underbrace{\left(r_t - r^0_t\right)}_{\text{absorbed wear}} ,
   \label{eq:decomp}
 \end{equation}
-where $\bar w_t$ is the smoothed wear and $r^0_t$ is the reference the monitor would hold on the healthy stream. The third term is the wear that the update has moved into the reference, and we call its presence, $r_t - r^0_t > 0$, \emph{fault masking}. A frozen reference absorbs no wear but no harmless shift either, which then appears as a false alarm, whereas an adaptive reference absorbs harmless shifts and, by the same mechanism, wear.
+where $\bar w_t$ is the smoothed wear and $r^0_t$ is the reference the monitor would hold on the healthy stream. The third term is the wear that the update has moved into the reference, and we call its presence, $r_t - r^0_t > 0$, \emph{fault masking}. A frozen reference absorbs no wear, but it absorbs no harmless shift either, and every such shift appears as a false alarm. An adaptive reference absorbs harmless shifts and, by the same mechanism, wear.
 
 A reference with an exponential memory of $L$ cycles leaves a ramp of slope $s$ only the visible part $s\,L$ and so misses every ramp slower than a boundary $s^\ast \propto 1/L$ (Proposition~\ref{prop:symmetric}). We test this boundary on existing detectors and build RATCHET so that the third term stays at zero.
 
@@ -59,7 +59,7 @@ To test whether masking generalises beyond one dataset, we fixed a score-suppres
   D_c = D - D_{\mathrm{ref}},
   \label{eq:suppression}
 \end{equation}
-where $\mathcal{P}$ is the slow or the final phase and $D_{\mathrm{ref}}$ the same difference on the reference, so that $D_c$ removes a constant offset, and a positive $D$ means that updating has lowered the score. The test covered 1,130 adaptive runs in 160 groups of dataset, detector and strategy on ME-AD, voraus-AD ramps and the IMS bearings, with a one-sided Wilcoxon signed-rank test of $D > 0$ over groups, and the fault-free NIST data served as a control.
+where $\mathcal{P}$ is the slow or the final phase and $D_{\mathrm{ref}}$ is the same difference on the reference, so $D_c$ removes a constant offset. A positive $D$ means that updating has lowered the score. The test covered 1,130 adaptive runs in 160 groups of dataset, detector and strategy on ME-AD, voraus-AD ramps and the IMS bearings, with a one-sided Wilcoxon signed-rank test of $D > 0$ over groups, and the fault-free NIST data served as a control.
 
 To predict which detectors miss a slow ramp, we used the boundary of Section~\ref{sec:problem} with no fitted constant. The memory $L$ was read from each detector's update code and the gain $G(d)$ of the frozen score for a drift of $d$ standard deviations from frozen runs. The model replays each healthy score sequence $b_t$ with the drift $e_t$ the detector still sees and predicts an alarm when $b_t + G(e_t)$ exceeds the threshold, or $h_0 + G(R_t)$ for a threshold recalibrated after absorbing a drift $R_t$. We wrote down the predicted boundaries before running six new slopes, from $1.2 \times 10^{-3}$ to $5.5 \times 10^{-3}$ per cycle, in 300 new adaptive runs.
 

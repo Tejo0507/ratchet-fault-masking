@@ -806,7 +806,7 @@ FUNCTION {format.journal.pages}
     { swap$ duplicate$ empty$
         { pop$ pop$ format.pages }
         {
-          ", " *
+          ":" *
           swap$
           n.dashify
           "pages" bibinfo.check
@@ -959,7 +959,6 @@ FUNCTION {article}
       "journal" bibinfo.check
       emphasize
       "journal" output.check
-      volume empty$ { } { add.blank } if$
       format.vol.num.pages output
     }
     { format.article.crossref output.nonnull

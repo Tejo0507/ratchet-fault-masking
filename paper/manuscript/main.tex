@@ -2,13 +2,13 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{libertinus-type1}
-\usepackage{libertinust1math}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
 \usepackage[a4paper,left=28mm,right=28mm,top=26mm,bottom=28mm]{geometry}
 \usepackage{microtype}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{graphicx}
-\usepackage{amsmath,amsthm}
 \usepackage{booktabs,array}
 \usepackage{algorithm,algpseudocode}
 \usepackage[round,authoryear]{natbib}
@@ -17,7 +17,11 @@
 \usepackage{enumitem}
 \usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
 \usepackage[switch,modulo]{lineno}
-\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{0,70,160}
+\hypersetup{colorlinks=true,citecolor=linkblue,linkcolor=linkblue,urlcolor=linkblue}
+\urlstyle{same}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
 
 \graphicspath{{../figures/}}
 \setlength{\parindent}{0pt}

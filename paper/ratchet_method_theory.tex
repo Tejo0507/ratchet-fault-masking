@@ -141,7 +141,7 @@ In the setting of Proposition~\ref{prop:noabsorb}, let $\bar w^c_t$ be the EWMA 
 (iii) A slower channel $c$ therefore alarms first exactly when its noise floor is lower, $h_c\sigma_c < h_{c'}\sigma_{c'}$, and the wear is slower than $s_{cc'} = (h_{c'}\sigma_{c'} - h_c\sigma_c)/(\ell_c - \ell_{c'})$ for a faster channel $c'$.
 \end{proposition}
 
-The slow channel sets the delay for slow wear and the fast channel, with a lag of 2 cycles, for abrupt change. Part (i) holds for every channel, so the extra scales keep the guarantee against absorption, and their possible cost is false alarms on real streams that depart from the bootstrap at short time scales.
+The slow channel sets the delay for slow wear, and the fast channel, with a lag of 2 cycles, sets it for abrupt change. Part (i) holds for every channel, so the extra scales keep the guarantee against absorption. Their possible cost is extra false alarms on real streams that depart from the bootstrap at short time scales.
 
 \subsubsection{Combined detector (RATCHET-2X)}
 \label{sec:ratchet2x}
@@ -162,11 +162,11 @@ Common wear is visible to the raw columns and wear on one joint to both, usually
   c^\ast_t = \arg\max_{c} \max_{k} \frac{m^{(k)}_{t,c} - r_{t,c}}{\sigma_k h_k},
   \label{eq:attrib}
 \end{equation}
-where $k$ runs over the three time scales, together with the joint $j^\ast_t = c^\ast_t \bmod J$ and a tier. The alarm is a Tier-1 (joint) alarm if $c^\ast_t$ is a peer column and a Tier-2 (robot) alarm if it is a raw column. Detection is unchanged, since an alarm in either tier is an alarm.
+where $k$ runs over the three time scales, together with the joint $j^\ast_t = c^\ast_t \bmod J$ and a tier. The alarm is a Tier-1 (joint) alarm if $c^\ast_t$ is a peer column and a Tier-2 (robot) alarm if it is a raw column. The tiers do not change detection, because an alarm in either tier counts as an alarm.
 
 \begin{proposition}[Localisation and common-mode immunity of Tier 1]
 \label{prop:tiers}
 (i) Let wear raise joint $i$ only. The raw columns of all other joints then keep their healthy distribution, so an alarm attributed to one of them requires those healthy columns alone to cross their thresholds within the detection delay, with a probability that is at most their false-alarm probability over that interval. (ii) Let a harmless change add the same $c_t$ to every $z_{t,j}$. Up to the first alarm, every peer column, with its smoothed values, reference and statistic, is exactly what it would be without the change, so the probability of a Tier-1 alarm before the first alarm of any tier keeps its healthy value.
 \end{proposition}
 
-Part (ii) holds up to the first alarm, since a Tier-2 alarm re-arms every column, and part (i) bounds the risk of naming the wrong joint by a false-alarm probability that falls as the delay shrinks.
+Part (ii) holds only up to the first alarm, because a Tier-2 alarm re-arms every column, and part (i) bounds the risk of naming the wrong joint by a false-alarm probability that falls as the delay shrinks.
