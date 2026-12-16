@@ -1,7 +1,7 @@
 \subsection{The RATCHET detector}
 \label{sec:ratchet}
 
-Wear moves a friction indicator in one known direction, whereas a change of task, payload or temperature can move it either way. The RATCHET reference therefore follows the signal downwards, absorbing harmless decreases, but never upwards, so the third term of Equation~\eqref{eq:decomp} stays at zero. We define the single-scale monitor and its properties and then add a contrast between joints (RATCHET-P) and several time scales (RATCHET-2), which together form RATCHET-2X. Each result is followed by its proof, and Supplementary Section~S2.2 writes out the steps in more detail.
+Following the asymmetry described in the Introduction, the RATCHET reference follows the signal downwards, absorbing harmless decreases, but never upwards, so the third term of Equation~\eqref{eq:decomp} stays at zero. Each result is followed by its proof, and Supplementary Section~S2.2 writes out the steps in more detail.
 
 \subsubsection{Single-scale monitor}
 \label{sec:ratchet-def}
@@ -59,7 +59,7 @@ Let $r_{\mathrm{in}}$ be the level of the last reset before $t_0$, or the calibr
 where $u$ runs over the cycles since that reset and the inequality keeps only $u \le t_0$, where $\bar w_u = 0$. Adding $m^w_t = m^0_t + \bar w_t$ gives Equation~\eqref{eq:noabsorb}.
 \end{proof}
 
-The whole smoothed wear enters the statistic, on top of a healthy term that is non-negative on average. The proof uses only a running minimum of a causal linear smoothing, so it also covers the forms below.
+The whole smoothed wear enters the statistic, on top of a healthy term that is non-negative on average. The proof uses neither the sign nor the monotonicity of the wear after $t_0$, so the bound also holds when the indicator falls back for a while. It uses only a running minimum of a causal linear smoothing, so it also covers the forms below.
 
 The limit to the first alarm is where re-arming enters. A re-arm at time $a$ restarts the reference from the smoothed level $m^w_a = m^0_a + \bar w_a$, so the wear accumulated up to that alarm becomes the new baseline. That wear has already been reported. Until the next alarm the running minimum keeps $r^w_t \le m^w_a$, so $m^w_t - r^w_t \ge (m^0_t - m^0_a) + (\bar w_t - \bar w_a)$ and every further increase of the wear enters the statistic in full.
 
@@ -157,7 +157,7 @@ For changes common to all joints, the peer contrast resolves the ambiguity of Pr
 \subsubsection{Multi-scale reference (RATCHET-2)}
 \label{sec:ratchet2}
 
-A short smoothing span reacts quickly but is noisy, and a long span is quiet but lags. RATCHET-2 avoids this trade-off and runs three EWMAs of $z_{tj}$, indexed by $c \in \{\mathrm{f}, \mathrm{m}, \mathrm{s}\}$ with spans 5, 25 and 100 cycles, so that $\alpha_c = 2/(n_c+1)$, $\sigma_c = \sqrt{\alpha_c/(2-\alpha_c)}$ and the lag is $\ell_c = (1-\alpha_c)/\alpha_c$. All three are measured against one reference, the running minimum of the slowest channel,
+To avoid choosing between a quick but noisy span and a quiet but lagging one, RATCHET-2 runs three EWMAs of $z_{tj}$, indexed by $c \in \{\mathrm{f}, \mathrm{m}, \mathrm{s}\}$ with spans 5, 25 and 100 cycles, so that $\alpha_c = 2/(n_c+1)$, $\sigma_c = \sqrt{\alpha_c/(2-\alpha_c)}$ and the lag is $\ell_c = (1-\alpha_c)/\alpha_c$. All three are measured against one reference, the running minimum of the slowest channel,
 \begin{equation}
   r_{tj} = \min\!\left(r_{t'j},\, m^{\mathrm{s}}_{tj}\right), \qquad
   S^{c}_t = \max_j \frac{m^{c}_{tj} - r_{tj}}{\sigma_c}, \qquad
