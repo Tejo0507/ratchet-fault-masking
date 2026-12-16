@@ -203,7 +203,7 @@ def _robot(fig, rect):
 UR5_PNG = FIG / "ur5_render.png"
 
 
-def _robot_img(fig, rect, png):
+def _robot_img(fig, rect, png, fs=7.0, wrist=True):
     img = plt.imread(png)
     h, w = img.shape[:2]
     ax = fig.add_axes(rect)
@@ -214,10 +214,12 @@ def _robot_img(fig, rect, png):
     ax.axis("off")
     lab = {"J1": ((640, 1450), (1150, 1620)), "J2": ((110, 1560), (150, 1900)),
            "J3": ((520, 420), (900, 700)), "J4-J6\n(wrist)": ((1560, 330), (1350, 820))}
+    if not wrist:
+        lab.pop("J4-J6\n(wrist)")
     for t, ((px, py), (tx, ty)) in lab.items():
         worn = t == "J3"
         col = C_R if worn else "0.15"
-        ax.annotate(t, (px, py), (tx, ty), fontsize=7.0, ha="center", va="center", color=col,
+        ax.annotate(t, (px, py), (tx, ty), fontsize=fs, ha="center", va="center", color=col,
                     fontweight="bold" if worn else "normal", linespacing=1.0,
                     arrowprops=dict(arrowstyle="-", color=col, lw=0.6, shrinkA=1, shrinkB=0))
     ax.add_patch(Circle((440, 300), 230, fc="none", ec=C_R, lw=1.4, zorder=5))
@@ -243,13 +245,13 @@ def _line(ax, pts, color="0.2", lw=0.9, ls="-", head=True, z=4):
 
 
 def fig_method() -> None:
-    W, H = 180, 112
+    W, H = 154, 168
     fig = plt.figure(figsize=(W * MM, H * MM))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
     ax.set_ylim(0, H)
     ax.axis("off")
-    T, B, S = 7.8, 6.6, 6.3
+    T, B = 8.6, 8.0
     RAW, PEER = "#BDBDBD", "#9FD6C2"
     CAL = dict(color="0.45", lw=0.8, ls=(0, (3, 2)))
     RE = dict(color=C_R, lw=1.0, ls=(0, (4, 1.5)))
@@ -257,159 +259,153 @@ def fig_method() -> None:
     def head(x, y, t):
         ax.text(x, y, t, ha="center", va="top", fontsize=T, fontweight="bold", zorder=3)
 
-    _mbox(ax, 30, 83, 178, 110, fc="#F4F4F4", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=2)
-    ax.text(32, 109.0, "Offline calibration", fontsize=T, fontweight="bold", va="top", color="0.3")
-    ax.text(58.5, 109.0, "healthy cycles, once", fontsize=S, va="top", color="0.4", style="italic")
-    _mbox(ax, 30, 3, 178, 79, fc="#F4FAF7", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=2)
-    ax.text(32, 77.3, "Online monitoring", fontsize=T, fontweight="bold", va="top", color="0.3")
-    ax.text(32, 74.2, "every cycle $t$; state kept per task $k$", fontsize=S, va="top", color="0.4",
+    def body(x, y, t, **kw):
+        ax.text(x, y, t, ha="center", va="top", fontsize=B, zorder=3, linespacing=1.35, **kw)
+
+    _mbox(ax, 1, 137.5, 153, 167, fc="#F4F4F4", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=2)
+    ax.text(6, 165.6, "Offline calibration", fontsize=T, fontweight="bold", va="top", color="0.3")
+    ax.text(39, 165.6, "healthy cycles, once", fontsize=B, va="top", color="0.4", style="italic")
+    _mbox(ax, 1, 2, 153, 134.5, fc="#F4FAF7", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=2)
+    ax.text(6, 133.2, "Online monitoring", fontsize=T, fontweight="bold", va="top", color="0.3")
+    ax.text(37, 133.2, "every cycle $t$, state kept per task $k$", fontsize=B, va="top", color="0.4",
             style="italic")
 
+    _mbox(ax, 6, 140, 62, 160)
+    head(34, 158.6, "Threshold calibration")
+    body(34, 154.3, "block bootstrap of the online loop\ngives one threshold $h_c$ per column\n"
+         "for a family-wise level $\\beta$ = 0.05")
+    cx, cy = 77, 150
+    ax.add_patch(plt.Rectangle((cx - 8, cy - 5.5), 16, 11, fc="white", ec="none", zorder=2))
+    ax.add_patch(matplotlib.patches.Ellipse((cx, cy + 5.5), 16, 3.2, fc="white", ec="0.3", lw=0.7, zorder=3))
+    ax.add_patch(matplotlib.patches.Arc((cx, cy - 5.5), 16, 3.2, theta1=180, theta2=360, color="0.3", lw=0.7,
+                                        zorder=3))
+    for xx in (cx - 8, cx + 8):
+        ax.plot([xx, xx], [cy - 5.5, cy + 5.5], color="0.3", lw=0.7, zorder=3)
+    ax.text(cx, cy - 0.8, "healthy\ncycles", ha="center", va="center", fontsize=B, zorder=4, linespacing=1.3)
+    _mbox(ax, 92, 140, 148, 160)
+    head(120, 158.6, "Per-task statistics")
+    body(120, 154.3, "mean $\\mu_k$ and sd $\\sigma_k$ of every\nindicator and column,\nseparately for each task $k$")
+    _line(ax, [(cx - 8, 150), (62, 150)])
+    _line(ax, [(cx + 8, 150), (92, 150)])
+
+    YA0, YA1 = 100, 128
     if UR5_PNG.exists():
-        _robot_img(fig, [0.0, 0.385, 0.168, 0.305], UR5_PNG)
+        _robot_img(fig, [6 / W, 106 / H, 25 / W, 22 / H], UR5_PNG, fs=8.0, wrist=False)
     else:
-        _robot(fig, [0.004, 0.40, 0.15, 0.26])
-    ax.text(14.5, 43.0, "UR5 six-axis arm\nper cycle: joint torque $\\tau_j$,\nspeed $\\omega_j$, task id $k$",
-            ha="center", va="top", fontsize=S, linespacing=1.3)
-
-    cx, cy = 86, 96.5
-    ax.add_patch(plt.Rectangle((cx - 7, cy - 5), 14, 10, fc="white", ec="none", zorder=2))
-    ax.add_patch(matplotlib.patches.Ellipse((cx, cy + 5), 14, 3, fc="white", ec="0.3", lw=0.7, zorder=3))
-    ax.add_patch(matplotlib.patches.Arc((cx, cy - 5), 14, 3, theta1=180, theta2=360, color="0.3", lw=0.7, zorder=3))
-    for xx in (cx - 7, cx + 7):
-        ax.plot([xx, xx], [cy - 5, cy + 5], color="0.3", lw=0.7, zorder=3)
-    ax.text(cx, cy - 0.6, "healthy\ncycles", ha="center", va="center", fontsize=S, zorder=4)
-    _mbox(ax, 36, 86, 74, 105)
-    head(55, 103.3, "Threshold calibration")
-    ax.text(55, 99.8, "block bootstrap of the online\nloop on healthy runs:\n$h_c$ per column, family-wise\n"
-            "$\\beta$ = 0.05 over horizon $T$", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.12)
-    _mbox(ax, 98, 86, 140, 105)
-    head(119, 103.3, "Per-task statistics")
-    ax.text(119, 99.8, "mean $\\mu_{k}$ and sd $\\sigma_{k}$ of every\nindicator and column,\nseparately for "
-            "each task $k$", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.12)
-    _line(ax, [(cx - 7, 96), (74, 96)])
-    _line(ax, [(cx + 7, 96), (98, 96)])
-
-    YA0, YA1 = 47, 70
-    for x0, x1 in ((34, 63), (70, 108), (114, 140), (146, 176)):
+        _robot(fig, [6 / W, 106 / H, 25 / W, 22 / H])
+    ax.text(18.5, 104.6, "UR5 arm: torque $\\tau_j$,\nspeed $\\omega_j$, task $k$", ha="center", va="top",
+            fontsize=B, linespacing=1.3)
+    for x0, x1 in ((35, 70), (76, 116), (122, 150)):
         _mbox(ax, x0, YA0, x1, YA1)
-    head(48.5, YA1 - 1.6, "Joint indicators")
-    ax.text(48.5, 65.2, "dissipation $h_{tj}$\nfrom $\\tau_j$, $\\omega_j$; rises\nwith friction", ha="center",
-            va="top", fontsize=B, linespacing=1.25)
-    _cells(ax, 48.5 - 6.6, 50, [RAW, RAW, C_R, RAW, RAW, RAW])
-    ax.text(48.5, 53.6, "$h_t \\in \\mathbb{R}^6$", ha="center", va="bottom", fontsize=S)
-    head(89, YA1 - 1.6, "Peer contrast")
-    ax.text(89, 65.2, "$z_{tj} = (h_{tj}-\\mu_{kj})/\\sigma_{kj}$\n$d_{tj} = z_{tj} - \\mathrm{median}_{i\\neq j}\\,"
-            "z_{ti}$", ha="center", va="top", fontsize=B, linespacing=1.45)
-    _cells(ax, 89 - 13.2, 50, [RAW] * 6 + [PEER] * 6)
-    ax.text(89 - 6.6, 53.6, "raw $h$", ha="center", va="bottom", fontsize=S)
-    ax.text(89 + 6.6, 53.6, "peer $d$", ha="center", va="bottom", fontsize=S)
-    head(127, YA1 - 1.6, "Standardise")
-    ax.text(127, 65.2, "$x_{tc} = (\\cdot - \\mu_{kc})/\\sigma_{kc}$\n12 columns $c$", ha="center", va="top",
-            fontsize=B, linespacing=1.45)
-    _cells(ax, 127 - 10.8, 50, [RAW] * 6 + [PEER] * 6, w=1.8)
-    ax.text(127, 53.6, "$x_t \\in \\mathbb{R}^{12}$", ha="center", va="bottom", fontsize=S)
-    head(161, YA1 - 1.6, "Smoother bank")
+    head(52.5, YA1 - 1.4, "Joint indicators")
+    body(52.5, 121.6, "friction power $P_{tj}$\nfrom $\\tau_j$ and $\\omega_j$")
+    _cells(ax, 52.5 - 9, 102.5, [RAW, RAW, C_R, RAW, RAW, RAW], w=3.0, h=3.0)
+    ax.text(52.5, 106.3, "6 joints", ha="center", va="bottom", fontsize=B)
+    head(96, YA1 - 1.4, "Peer contrast")
+    body(96, 121.6, "$z_{tj} = (P_{tj}-\\mu_{kj})/\\sigma_{kj}$\n$d_{tj} = z_{tj} - \\mathrm{med}_{i\\neq j}\\,z_{ti}$")
+    _cells(ax, 96 - 15.6, 102.5, [RAW] * 6 + [PEER] * 6, w=2.6, h=3.0)
+    ax.text(96 - 7.8, 106.3, "raw $z$", ha="center", va="bottom", fontsize=B)
+    ax.text(96 + 7.8, 106.3, "peer $d$", ha="center", va="bottom", fontsize=B)
+    head(136, YA1 - 1.4, "Standardise")
+    body(136, 121.6, "12 columns $c$,\neach by $\\mu_{kc}$, $\\sigma_{kc}$")
+    _cells(ax, 136 - 12.6, 102.5, [RAW] * 6 + [PEER] * 6, w=2.1, h=3.0)
+    ax.text(136, 106.3, "$x_t$", ha="center", va="bottom", fontsize=B)
+    _line(ax, [(31.5, 114), (35, 114)])
+    _line(ax, [(70, 114), (76, 114)])
+    _line(ax, [(116, 114), (122, 114)])
+    _line(ax, [(136, YA0), (136, 92)])
+
+    _line(ax, [(100, 140), (100, 131), (96, 131), (96, YA1)], **CAL)
+    _line(ax, [(140, 140), (140, YA1)], **CAL)
+    ax.text(141.5, 136.0, "$\\mu_k$, $\\sigma_k$", fontsize=B, color="0.35", va="center")
+    _line(ax, [(12, 140), (12, 136), (3.5, 136), (3.5, 32), (7, 32)], **CAL)
+    ax.text(13.5, 136.8, "$h_c$", fontsize=B, color="0.35", va="center", ha="left")
+
+    YB0, YB1 = 58, 92
+    _mbox(ax, 112, YB0, 150, YB1)
+    head(131, YB1 - 1.4, "Smoother bank")
     for i, (span, lab, col) in enumerate(((5, "f", "0.55"), (25, "mid", C_MID), (100, "s", C_S))):
-        yy = 61.5 - i * 4.6
-        _mbox(ax, 149, yy - 1.7, 162, yy + 1.7, fc="white", ec=col, lw=0.8, z=3, r=0.6)
-        ax.text(155.5, yy, f"EWMA {span}", ha="center", va="center", fontsize=S, zorder=4)
-        _line(ax, [(162, yy), (165.5, yy)], color=col, lw=0.8)
-        ax.text(166, yy, f"$m^{{{lab}}}_{{tc}}$", ha="left", va="center", fontsize=B, color=col)
-        _line(ax, [(147.2, yy), (149, yy)], lw=0.8)
-    ax.plot([147.2, 147.2], [61.5 - 2 * 4.6, 61.5], color="0.2", lw=0.8, zorder=3)
-    _line(ax, [(25.5, 58.5), (34, 58.5)])
-    _line(ax, [(63, 58.5), (70, 58.5)])
-    _line(ax, [(108, 58.5), (114, 58.5)])
-    _line(ax, [(140, 56.9), (147.2, 56.9)], head=False)
+        yy = 80 - i * 7.5
+        _mbox(ax, 116, yy - 2.6, 134, yy + 2.6, fc="white", ec=col, lw=0.9, z=3, r=0.6)
+        ax.text(125, yy, f"EWMA {span}", ha="center", va="center", fontsize=B, zorder=4)
+        ax.text(136.5, yy, f"$m^{{{lab}}}_{{tc}}$", ha="left", va="center", fontsize=B, color=col)
 
-    _line(ax, [(110, 87), (110, 76), (89, 76), (89, 70)], **CAL)
-    _line(ax, [(127, 87), (127, 70)], **CAL)
-    ax.text(128, 80.5, "$\\mu_k$, $\\sigma_k$", fontsize=S, color="0.35", va="center")
-    _line(ax, [(55, 87), (55, 81), (66.5, 81), (66.5, 38)], **CAL)
-    ax.text(65.8, 79.2, "$h_c$", fontsize=S, color="0.35", ha="right", va="center")
+    _mbox(ax, 58, YB0, 106, YB1, fc="#DCF0E9", ec=C_R, lw=1.2)
+    head(82, YB1 - 1.4, "One-way reference")
+    body(82, 85.3, "$r_{tc} = \\min(r_{t-1,c},\\, m^{s}_{tc})$")
+    ax.text(82, 78.6, "follows falls, holds on rises", ha="center", va="top", fontsize=B, color=C_R,
+            style="italic", zorder=3)
+    mx, my, mr = 94, 70, 3.6
+    ax.add_patch(Circle((mx, my), mr, fc="white", ec=C_R, lw=1.0, zorder=4))
+    ax.text(mx, my, "min", ha="center", va="center", fontsize=B, fontweight="bold", zorder=5)
+    _mbox(ax, 74, 60.5, 84, 66.5, fc="white", ec="0.3", lw=0.8, z=4, r=0.5)
+    ax.text(79, 63.5, "$z^{-1}$", ha="center", va="center", fontsize=B, zorder=5)
+    _line(ax, [(116, 65), (109, 65), (109, my), (mx + mr, my)], color=C_S, lw=0.9)
+    ax.text(102.5, my + 0.6, "$m^{s}$", fontsize=B, color=C_S, ha="center", va="bottom")
+    _line(ax, [(mx - mr, my), (52, my)])
+    ax.text(55, my + 0.6, "$r_t$", fontsize=B, ha="center", va="bottom")
+    _line(ax, [(68, my), (68, 63.5), (74, 63.5)], lw=0.8)
+    _line(ax, [(84, 63.5), (mx, 63.5), (mx, my - mr)], lw=0.8)
+    ax.text(89, 62.8, "$r_{t-1}$", fontsize=B, ha="center", va="top")
 
-    YB0, YB1 = 13, 38
-    _mbox(ax, 140, YB0, 176, YB1, fc="#DCF0E9", ec=C_R, lw=1.2)
-    head(158, YB1 - 1.6, "One-way reference")
-    ax.text(158, 31.3, "$r_{tc} = \\min(r_{t-1,c},\\, m^{s}_{tc})$", ha="center", va="center", fontsize=B,
-            zorder=3)
-    ax.text(158, 28.4, "follows falls, holds on rises", ha="center", va="center",
-            fontsize=S, color=C_R, style="italic", zorder=3)
-    mx, my = 152, 21.5
-    ax.add_patch(Circle((mx, my), 3.3, fc="white", ec=C_R, lw=1.0, zorder=4))
-    ax.text(mx, my, "min", ha="center", va="center", fontsize=S, fontweight="bold", zorder=5)
-    _mbox(ax, 162, 15.5, 170, 21.5, fc="white", ec="0.3", lw=0.8, z=4, r=0.5)
-    ax.text(166, 18.5, "$z^{-1}$", ha="center", va="center", fontsize=B, zorder=5)
-    _line(ax, [(171.6, 52.3), (173.5, 52.3), (173.5, my), (mx + 3.3, my)], color=C_S, lw=0.9)
-    ax.text(174.3, 44, "$m^{s}$", fontsize=S, color=C_S, ha="left", va="center")
-    _line(ax, [(mx + 2.3, my - 2.3), (158, 18.5), (162, 18.5)], lw=0.8)
-    _line(ax, [(170, 18.5), (171.5, 18.5), (171.5, 14.6), (148, 14.6), (148, my - 1.8), (mx - 2.8, my - 1.8)],
-          lw=0.8)
-    ax.text(147.4, 17.2, "$r_{t-1}$", fontsize=S, ha="right", va="center")
-    _line(ax, [(mx - 3.3, my + 1.2), (134, my + 1.2)])
-    ax.text(137.5, my + 1.9, "$r_t$", fontsize=S, ha="center", va="bottom")
+    _mbox(ax, 7, YB0, 52, YB1)
+    head(29.5, YB1 - 1.4, "Statistic")
+    ax.text(29.5, 79.5, "$S_{tc} = \\max_\\kappa \\dfrac{m^{\\kappa}_{tc}-r_{tc}}{\\sigma_{\\kappa}}$", ha="center",
+            va="center", fontsize=B + 0.4, zorder=3)
+    body(29.5, 70.5, "$\\kappa \\in \\{$f, mid, s$\\}$, $\\sigma_\\kappa$ = sd of\nthe EWMA of unit\nwhite noise")
+    _line(ax, [(118, YB1), (118, 95.5), (40, 95.5), (40, YB1)])
+    ax.text(79, 96.2, "$m^{f}$, $m^{mid}$, $m^{s}$", fontsize=B, ha="center", va="bottom")
+    _line(ax, [(29.5, YB0), (29.5, 48)])
 
-    _mbox(ax, 98, YB0, 134, YB1)
-    head(116, YB1 - 1.6, "Statistic")
-    ax.text(116, 29.0, "$S_{tc}$ = max$_\\kappa$ $\\dfrac{m^{\\kappa}_{tc}-r_{tc}}{\\sigma_{\\kappa}}$",
-            ha="center", va="center", fontsize=B + 0.4)
-    ax.text(116, 19.0, "$\\kappa \\in$ {f, mid, s};  $\\sigma_\\kappa = \\sqrt{a_\\kappa/(2-a_\\kappa)}$,\nsd of an "
-            "EWMA of unit\nwhite noise", ha="center", va="center", fontsize=S, linespacing=1.3)
-    _line(ax, [(146, 49.0), (146, 43), (124, 43), (124, YB1)])
-    ax.text(125, 40.5, "$m^{f}, m^{mid}, m^{s}$", fontsize=S, ha="left", va="center")
+    YC0, YC1 = 16, 48
+    _mbox(ax, 7, YC0, 60, YC1)
+    head(33.5, YC1 - 1.4, "Decision")
+    body(33.5, 42.0, "$R_t = \\max_c S_{tc}/h_c$")
+    dx, dy = 33.5, 27
+    ax.add_patch(Polygon([(dx - 10, dy), (dx, dy + 5.5), (dx + 10, dy), (dx, dy - 5.5)], closed=True,
+                         fc="#F2F2F2", ec="0.25", lw=0.8, zorder=4))
+    ax.text(dx, dy, "$R_t > 1$?", ha="center", va="center", fontsize=B, zorder=5)
+    _line(ax, [(dx + 10, dy), (66, dy)])
+    ax.text(54.5, dy + 0.7, "yes", fontsize=B, ha="center", va="bottom")
 
-    _mbox(ax, 64, YB0, 92, YB1)
-    head(78, YB1 - 1.6, "Decision")
-    ax.text(78, 30.2, "$R_t$ = max$_c$ $S_{tc}/h_c$", ha="center", va="center", fontsize=B)
-    dx, dy = 78, 20.5
-    ax.add_patch(Polygon([(dx - 6, dy), (dx, dy + 4), (dx + 6, dy), (dx, dy - 4)], closed=True, fc="#F2F2F2",
-                         ec="0.25", lw=0.8, zorder=4))
-    ax.text(dx, dy, "$R_t > 1$?", ha="center", va="center", fontsize=S, zorder=5)
-    _line(ax, [(98, 25.5), (92, 25.5)])
-    _line(ax, [(dx - 6, dy), (58, dy)])
-    ax.text(61.2, dy + 0.7, "yes", fontsize=S, ha="center", va="bottom")
+    _mbox(ax, 66, YC0, 108, YC1)
+    head(87, YC1 - 1.4, "Alarm output")
+    body(87, 42.0, "$c^* = \\arg\\max_c S_{tc}/h_c$\njoint $j$ = $c^*$ mod 6")
+    _cells(ax, 69, 25.0, [PEER], w=2.8, h=2.8)
+    ax.text(73.5, 26.4, "peer: Tier 1, joint $j$", fontsize=B, va="center")
+    _cells(ax, 69, 19.5, [RAW], w=2.8, h=2.8)
+    ax.text(73.5, 20.9, "raw: Tier 2, robot", fontsize=B, va="center")
 
-    _mbox(ax, 34, YB0, 58, YB1)
-    head(46, YB1 - 1.6, "Alarm output")
-    ax.text(46, 32.0, "$c^*$ = arg max$_c$ $S_{tc}/h_c$\njoint $j$ = $c^*$ mod 6", ha="center", va="top",
-            fontsize=B, linespacing=1.45)
-    _cells(ax, 36, 18.0, [PEER], w=2.6)
-    ax.text(39.6, 19.3, "peer: Tier 1, joint $j$", fontsize=S, va="center")
-    _cells(ax, 36, 14.4, [RAW], w=2.6)
-    ax.text(39.6, 15.7, "raw: Tier 2, robot", fontsize=S, va="center")
-
-    _line(ax, [(dx, dy - 4), (dx, 7.5), (177, 7.5), (177, 73.0), (173.5, 73.0), (173.5, 70.2)], **RE)
-    _line(ax, [(158, 7.5), (158, YB0)], **RE)
-    ax.text(118, 6.7, "re-arm on alarm: $m^{f}$, $m^{s}$, $r \\leftarrow m^{mid}$ (every column of task $k$)",
+    _line(ax, [(dx, dy - 5.5), (dx, 11), (151, 11), (151, 75), (150, 75)], **RE)
+    _line(ax, [(111, 11), (111, 54), (82, 54), (82, YB0)], **RE)
+    ax.text(70, 9.6, "re-arm on alarm: $m^{f}$, $m^{s}$, $r \\leftarrow m^{mid}$ for every column of task $k$",
             fontsize=B, color=C_R, ha="center", va="top")
 
-    lx, ly = 2, 30
+    lx, ly = 115, 44.5
     for i, (lab, kw) in enumerate((("per-cycle data", dict(color="0.2", lw=0.9)),
-                                   ("calibration parameter", CAL), ("re-arm on alarm", RE))):
-        yy = ly - i * 4.2
+                                   ("calibration input", CAL), ("re-arm on alarm", RE))):
+        yy = ly - i * 4.6
         ax.plot([lx, lx + 6], [yy, yy], **kw)
-        ax.text(lx + 7, yy, lab, fontsize=S, va="center")
+        ax.text(lx + 7.5, yy, lab, fontsize=B, va="center")
     for i, (lab, c) in enumerate((("raw column", RAW), ("peer column", PEER), ("worn joint", C_R))):
-        yy = ly - (3 + i) * 4.2
-        ax.add_patch(plt.Rectangle((lx + 1.8, yy - 1.2), 2.4, 2.4, fc=c, ec="0.35", lw=0.4))
-        ax.text(lx + 7, yy, lab, fontsize=S, va="center")
+        yy = ly - (3 + i) * 4.6
+        ax.add_patch(plt.Rectangle((lx + 1.6, yy - 1.4), 2.8, 2.8, fc=c, ec="0.35", lw=0.4))
+        ax.text(lx + 7.5, yy, lab, fontsize=B, va="center")
     savefig(fig, "method_block")
     CAPTIONS["method_block"] = (
-        "RATCHET-2X. Offline, from healthy cycles only: per-task means and standard deviations, and per-column "
-        "thresholds h_c from a block bootstrap of the online loop, set for a family-wise false-alarm level of "
-        "0.05 over the deployment horizon. Online, per cycle t of task k: a friction-dissipation indicator per "
-        "joint is computed from joint torque and speed; peer contrasts (each standardised joint minus the median "
-        "of the others) are appended, so a change shared by all joints cancels in the peer columns; the 12 "
-        "columns are standardised per task and smoothed by three EWMAs (spans 5, 25, 100). The one-way reference "
-        "r is a register updated as the minimum of its last value and the slow smoother: it follows harmless "
-        "decreases and holds when the level rises, so slow wear is not absorbed into it. The statistic is the "
-        "largest smoother-minus-reference gap in white-noise units; an alarm is raised when any column exceeds "
-        "its threshold, and the column names a joint (peer column, Tier 1) or a whole-robot change (raw column, "
-        "Tier 2). At each alarm every smoother and the reference are re-armed at the mid smoother. Each task "
-        "keeps its own smoothers and reference. The arm is a UR5 (the robot of the NIST dataset) rendered from "
-        "the manufacturer's CAD meshes (Universal Robots ur_description, BSD-3-Clause); the circled joint J3 marks "
-        "where wear is illustrated.")
+        "Structure of RATCHET-2X. Offline, from healthy cycles only, the detector estimates the mean and standard "
+        "deviation of every indicator and column for each task and sets one threshold h_c per column by a block "
+        "bootstrap of the online loop, for a family-wise false-alarm level of 0.05 over the deployment horizon. "
+        "Online, each cycle of task k gives a friction indicator per joint from joint torque and speed. Peer "
+        "contrasts, each standardised joint minus the median of the others, are appended, so that a change shared "
+        "by all joints cancels in the peer columns. The 12 columns are standardised per task and smoothed by "
+        "exponentially weighted moving averages with spans of 5, 25 and 100 cycles. The one-way reference r is "
+        "the minimum of its last value and the slow smoother, so it follows harmless decreases and holds when the "
+        "level rises. The statistic is the largest gap between a smoother and the reference in white-noise units, "
+        "and an alarm is raised when any column exceeds its threshold. A peer column names a joint (Tier 1) and a "
+        "raw column a change of the whole robot (Tier 2). At each alarm every smoother and the reference are "
+        "re-armed at the middle smoother. The arm is a UR5 rendered from the manufacturer's CAD meshes (Universal "
+        "Robots ur_description, BSD-3-Clause), and the circled joint J3 marks where wear is illustrated.")
 
 
 KR16_PNG = FIG / "kr16_render.png"
