@@ -20,16 +20,8 @@ TRACE = REPO / "results" / "cache_owa" / "trace_me_ad_f1_seed0.npz"
 
 MM = 1 / 25.4
 W1, W2 = 85 * MM, 180 * MM
-from matplotlib import font_manager as _fm
-_FONT_DIR = REPO / "assets" / "fonts"
-for _f in _FONT_DIR.glob("SourceSans3-*.ttf"):
-    _fm.fontManager.addfont(str(_f))
-FONT = "Source Sans 3" if any(_FONT_DIR.glob("SourceSans3-*.ttf")) else "Arial"
+FONT = "Arial"
 FS_TITLE, FS_BODY, FS_TICK, FS_SMALL = 8.5, 8.0, 7.5, 6.5
-if FONT == "Source Sans 3":
-    import matplotlib.text as _mtext
-    _orig_ls = _mtext.Text.set_linespacing
-    _mtext.Text.set_linespacing = lambda self, s: _orig_ls(self, 0.8 * s if isinstance(s, (int, float)) else s)
 plt.rcParams.update({
     "font.family": "sans-serif", "font.sans-serif": [FONT, "Arial", "DejaVu Sans"],
     "font.size": FS_BODY, "axes.labelsize": FS_BODY, "axes.titlesize": FS_TITLE, "xtick.labelsize": FS_TICK,
@@ -40,8 +32,8 @@ plt.rcParams.update({
     "mathtext.fontset": "custom", "mathtext.rm": FONT, "mathtext.it": f"{FONT}:italic",
     "mathtext.bf": f"{FONT}:bold", "mathtext.sf": FONT, "mathtext.default": "it",
 })
-C_R, C_F, C_S, C_G = "#009E73", "#000000", "#0072B2", "#7F7F7F"
-C_MID = "#CC79A7"
+C_R, C_F, C_S, C_G = "#D55E00", "#000000", "#0072B2", "#7F7F7F"
+C_MID = "#6F4E9C"
 PH_REF, PH_SLOW, PH_FAIL = "#E8E8E8", "#D6E6F2", "#EBCFE0"
 CAPTIONS: dict[str, str] = {}
 
@@ -137,7 +129,7 @@ def fig_mechanism() -> None:
     a.text(0.9875, 8.2, "failure", ha="center", va="top", fontsize=FS_SMALL, color="0.25", rotation=90)
     h1, l1 = a.get_legend_handles_labels()
     h2, l2 = d.get_legend_handles_labels()
-    fig.legend(h1 + h2, l1 + l2, ncol=4, loc="upper center", frameon=False, bbox_to_anchor=(0.5, 0.995))
+    fig.legend(h1 + h2, l1 + l2, ncol=4, loc="upper center", frameon=False, bbox_to_anchor=(0.5, 0.995), columnspacing=0.9, handlelength=1.4, fontsize=7.0)
     fig.subplots_adjust(left=0.08, right=0.98, top=0.87, bottom=0.095)
     savefig(fig, "mechanism")
 
@@ -150,7 +142,7 @@ def fig_mechanism() -> None:
         "replayed to record its internal state, with all alarms and alarm columns identical to the stored run). "
         "(a) The joint-3 peer-contrast column: per-cycle indicator (grey), its mid smoother (purple), the frozen "
         "reference (dashed), a two-way reference that follows the slow smoother (blue), and RATCHET's one-way "
-        "reference r (green). The indicator first drifts down (harmless); r follows it down and then holds, "
+        "reference r (vermilion). The indicator first drifts down (harmless); r follows it down and then holds, "
         "while the slow smoother rises with the wear. Upward steps of r are re-arms at alarms. "
         "(b) The gap between the current level and each reference: the two-way gap stays near zero during the "
         f"slow-wear phase (masking), the RATCHET gap grows. Over the slow-wear phase the median gap is "
@@ -226,7 +218,7 @@ def _robot_img(fig, rect, png, fs=7.0, wrist=True):
     return ax
 
 
-def _mbox(ax, x0, y0, x1, y1, fc="white", ec="0.25", lw=0.8, ls="-", z=2, r=1.2):
+def _mbox(ax, x0, y0, x1, y1, fc="white", ec="0.25", lw=0.8, ls="-", z=2, r=0.4):
     ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle=f"round,pad=0,rounding_size={r}",
                                 fc=fc, ec=ec, lw=lw, ls=ls, zorder=z))
 
@@ -252,7 +244,7 @@ def fig_method() -> None:
     ax.set_ylim(0, H)
     ax.axis("off")
     T, B = 8.6, 8.0
-    RAW, PEER = "#BDBDBD", "#9FD6C2"
+    RAW, PEER = "#BDBDBD", "#C6DBEF"
     CAL = dict(color="0.45", lw=0.8, ls=(0, (3, 2)))
     RE = dict(color=C_R, lw=1.0, ls=(0, (4, 1.5)))
 
@@ -262,10 +254,10 @@ def fig_method() -> None:
     def body(x, y, t, **kw):
         ax.text(x, y, t, ha="center", va="top", fontsize=B, zorder=3, linespacing=1.35, **kw)
 
-    _mbox(ax, 1, 137.5, 153, 167, fc="#F4F4F4", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=2)
+    _mbox(ax, 1, 137.5, 153, 167, fc="#F4F4F4", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=0.8)
     ax.text(6, 165.6, "Offline calibration", fontsize=T, fontweight="bold", va="top", color="0.3")
     ax.text(39, 165.6, "healthy cycles, once", fontsize=B, va="top", color="0.4", style="italic")
-    _mbox(ax, 1, 2, 153, 134.5, fc="#F4FAF7", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=2)
+    _mbox(ax, 1, 2, 153, 134.5, fc="#FAFAFA", ec="0.55", lw=0.7, ls=(0, (4, 2)), z=0, r=0.8)
     ax.text(6, 133.2, "Online monitoring", fontsize=T, fontweight="bold", va="top", color="0.3")
     ax.text(37, 133.2, "every cycle $t$, state kept per task $k$", fontsize=B, va="top", color="0.4",
             style="italic")
@@ -330,7 +322,7 @@ def fig_method() -> None:
         ax.text(125, yy, f"EWMA {span}", ha="center", va="center", fontsize=B, zorder=4)
         ax.text(136.5, yy, f"$m^{{{lab}}}_{{tc}}$", ha="left", va="center", fontsize=B, color=col)
 
-    _mbox(ax, 58, YB0, 106, YB1, fc="#DCF0E9", ec=C_R, lw=1.2)
+    _mbox(ax, 58, YB0, 106, YB1, fc="#EDEDED", ec=C_R, lw=1.2)
     head(82, YB1 - 1.4, "One-way reference")
     body(82, 85.3, "$r_{tc} = \\min(r_{t-1,c},\\, m^{s}_{tc})$")
     ax.text(82, 78.6, "follows falls, holds on rises", ha="center", va="top", fontsize=B, color=C_R,
@@ -370,7 +362,7 @@ def fig_method() -> None:
 
     _mbox(ax, 66, YC0, 108, YC1)
     head(87, YC1 - 1.4, "Alarm output")
-    body(87, 42.0, "$c^* = \\arg\\max_c S_{tc}/h_c$\njoint $j$ = $c^*$ mod 6")
+    ax.text(87, 42.0, "$c^* = \\arg\\max_c S_{tc}/h_c$\njoint $j$ = $c^*$ mod 6", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.8)
     _cells(ax, 69, 25.0, [PEER], w=2.8, h=2.8)
     ax.text(73.5, 26.4, "peer: Tier 1, joint $j$", fontsize=B, va="center")
     _cells(ax, 69, 19.5, [RAW], w=2.8, h=2.8)
@@ -412,16 +404,11 @@ KR16_PNG = FIG / "kr16_render.png"
 
 
 def _panel_box(ax, x0, y0, x1, y1, num, title, sub=None, fc="#F7F7F7", ec="0.6", ls="-"):
-    _mbox(ax, x0, y0, x1, y1, fc=fc, ec=ec, lw=0.7, ls=ls, z=0, r=2.2)
-    if num:
-        ax.add_patch(Circle((x0 + 4.2, y1 - 4.2), 2.3, fc="0.2", ec="none", zorder=3))
-        ax.text(x0 + 4.2, y1 - 4.25, num, ha="center", va="center", color="white", fontsize=7.5,
-                fontweight="bold", zorder=4)
-    ax.text(x0 + (8 if num else 3), y1 - 4.2, title, ha="left", va="center", fontsize=8.5,
-            fontweight="bold", zorder=3)
+    _mbox(ax, x0, y0, x1, y1, fc=fc, ec=ec, lw=0.7, ls=ls, z=0, r=0.5)
+    head = f"{num}. {title}" if num else title
+    ax.text(x0 + 3, y1 - 4.2, head, ha="left", va="center", fontsize=8.5, fontweight="bold", zorder=3)
     if sub:
-        ax.text(x0 + (8 if num else 3), y1 - 8.3, sub, ha="left", va="center", fontsize=6.8, color="0.35",
-                zorder=3)
+        ax.text(x0 + 3, y1 - 8.3, sub, ha="left", va="center", fontsize=6.8, color="0.35", zorder=3)
 
 
 def fig_architecture() -> None:
@@ -447,7 +434,7 @@ def fig_architecture() -> None:
     _panel_box(ax, *P[0][:1], TOP0, P[0][1], TOP1, "1", "Robot signals", "torque $\\tau_j$, speed $\\omega_j$, task $k$")
     _panel_box(ax, P[1][0], TOP0, P[1][1], TOP1, "2", "Joint wear indicators", "friction per joint, peer contrast")
     _panel_box(ax, P[2][0], TOP0, P[2][1], TOP1, "3", "One-way reference", "the RATCHET step",
-               fc="#E9F5F0", ec=C_R)
+               fc="#F2F2F2", ec=C_R)
     _panel_box(ax, P[3][0], TOP0, P[3][1], TOP1, "4", "Calibrated alarm", "names the worn joint")
     for (a0, a1), (b0, b1) in zip(P[:-1], P[1:]):
         _line(ax, [(a1 + 0.3, 64), (b0 - 0.3, 64)], lw=1.2)
@@ -486,7 +473,7 @@ def fig_architecture() -> None:
             color="0.35", style="italic")
     ax.text(48, 46.6, "12 columns per cycle:", fontsize=6.8, va="center")
     for i in range(12):
-        ax.add_patch(plt.Rectangle((51 + i * 2.95, 38.0), 2.95, 2.9, fc="#BDBDBD" if i < 6 else "#9FD6C2",
+        ax.add_patch(plt.Rectangle((51 + i * 2.95, 38.0), 2.95, 2.9, fc="#BDBDBD" if i < 6 else "#C6DBEF",
                                    ec="0.35", lw=0.35, zorder=3))
     ax.text(51 + 3 * 2.95, 41.6, "raw $h$", ha="center", va="bottom", fontsize=6.5, color="0.3")
     ax.text(51 + 9 * 2.95, 41.6, "peer $d$", ha="center", va="bottom", fontsize=6.5, color="0.3")
@@ -567,7 +554,7 @@ def fig_architecture() -> None:
         "being run. (2) A friction indicator is computed per joint (bars are illustrative); a peer contrast (the joint minus the median "
         "of the others) separates wear on one joint from changes shared by all joints. (3) The key step: a "
         "one-way reference r that can move down but not up. A self-updating reference (blue) follows slow wear "
-        "and hides it; r (green) holds, so the gap between the current level (purple) and r grows with the wear. "
+        "and hides it; r (vermilion) holds, so the gap between the current level (purple) and r grows with the wear. "
         "(4) The gap, in units calibrated per column, raises an alarm at a threshold set for a family-wise "
         "false-alarm rate of 5%; the alarm names a joint (Tier 1) or the whole robot (Tier 2), and re-arms the "
         "reference. Offline, healthy cycles alone give the per-task statistics and the thresholds. The curves in "
@@ -675,8 +662,8 @@ def _parse_med_ci(s: str):
 BENCH = [
     ("global ramp, no task changes", "global ramps, no tasks: RATCHET-2X", "global ramps, no tasks: frozen"),
     ("global ramp, task changes", "global ramps, tasks: RATCHET-2X", "global ramps, tasks: frozen"),
-    ("harmless 2-SD dip, then wear", "persistent 2-SD dip, then wear: RATCHET-2X", "persistent 2-SD dip, then wear: frozen"),
-    ("harmless 6-SD excursion, then wear", "6-SD excursion, then wear: RATCHET-2X", "6-SD excursion, then wear: frozen"),
+    ("2-SD dip, then wear", "persistent 2-SD dip, then wear: RATCHET-2X", "persistent 2-SD dip, then wear: frozen"),
+    ("6-SD excursion, then wear", "6-SD excursion, then wear: RATCHET-2X", "6-SD excursion, then wear: frozen"),
     ("wear on one joint", "local wear, one joint (60): RATCHET-2X", "local wear: frozen"),
     ("wear on 2-3 joints", "wear on 2-3 joints (50): RATCHET-2X", "wear on 2-3 joints (50): frozen"),
 ]
@@ -819,7 +806,7 @@ def fig_matched() -> None:
         f"{int(np.median(f2.delay))} vs {int(np.median(f2.frozen_delay))} cycles (family 2). "
         "(b) RATCHET-2 run on the anomaly-score stream of each learned detector instead of on physical indicators "
         "(E31, ME-AD family 1 and, descriptively, the KUKA leak). Each square is one frozen operating point; "
-        "RATCHET's threshold is matched to its false-alarm rate, and the square is green if RATCHET is then no "
+        "RATCHET's threshold is matched to its false-alarm rate, and the square is vermilion if RATCHET is then no "
         "slower than frozen. On ME-AD family 1 this holds at "
         f"{tot} of {9 * 13} operating points over the nine detectors: run on a learned detector's score, RATCHET "
         "rarely beats the same score with a fixed threshold. The gain comes from the physical, per-joint "
@@ -873,7 +860,7 @@ def fig_localisation() -> None:
     for i, s in enumerate(sets):
         for jj in range(6):
             isw = jj in worn[i]
-            b.add_patch(plt.Rectangle((jj - 0.45, i - 0.45), 0.9, 0.9, fc="#D5EEE5" if isw else "white",
+            b.add_patch(plt.Rectangle((jj - 0.45, i - 0.45), 0.9, 0.9, fc="#E3E3E3" if isw else "white",
                                       ec=C_R if isw else "0.85", lw=0.6))
             if multi[i, jj]:
                 b.text(jj, i, f"{multi[i, jj]}", ha="center", va="center", fontsize=7.5,

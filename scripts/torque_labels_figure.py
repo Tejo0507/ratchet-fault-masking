@@ -7,6 +7,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial"], "pdf.fonttype": 42})
 import numpy as np
 import pandas as pd
 
@@ -42,9 +43,9 @@ def main() -> int:
                         ref_sd=sd, slow_shift_sd=(slow.median() - ref.median()) / sd,
                         slow_last_fifth_shift_sd=(last.median() - ref.median()) / sd,
                         final_shift_sd=(fin.median() - ref.median()) / sd))
-        ax.axvspan(lo, hi, color="tab:green", alpha=0.12, lw=0)
-        ax.axvspan(hi, o[o.label == 1].tk.min(), color="tab:orange", alpha=0.15, lw=0)
-        ax.axvspan(o[o.label == 1].tk.min(), 1.0, color="tab:red", alpha=0.15, lw=0)
+        ax.axvspan(lo, hi, color="#BDBDBD", alpha=0.35, lw=0)
+        ax.axvspan(hi, o[o.label == 1].tk.min(), color="#9ECAE1", alpha=0.45, lw=0)
+        ax.axvspan(o[o.label == 1].tk.min(), 1.0, color="#F4A582", alpha=0.6, lw=0)
         ax.plot(o.tk, o.rms, ".", ms=1.2, color="0.55", rasterized=True)
         ax.plot(o.tk, o.rms.rolling(50, center=True, min_periods=10).median(), color="k", lw=1)
         q = o.rms.quantile([0.005, 0.995]).to_numpy()
@@ -56,9 +57,9 @@ def main() -> int:
     for ax in axes[:, 0]:
         ax.set_ylabel("Joint-3 torque RMS (N m)", fontsize=8)
     from matplotlib.patches import Patch
-    fig.legend(handles=[Patch(color="tab:green", alpha=0.3, label="Healthy reference window"),
-                        Patch(color="tab:orange", alpha=0.4, label="Slow-wear phase"),
-                        Patch(color="tab:red", alpha=0.4, label="Failure phase")],
+    fig.legend(handles=[Patch(color="#BDBDBD", alpha=0.35, label="Healthy reference window"),
+                        Patch(color="#9ECAE1", alpha=0.45, label="Slow-wear phase"),
+                        Patch(color="#F4A582", alpha=0.6, label="Failure phase")],
                loc="upper center", ncol=3, fontsize=8, frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     figdir = REPO / "paper" / "figures"
