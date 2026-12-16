@@ -1,9 +1,9 @@
-\subsection{RATCHET, a reference that cannot follow wear}
+\subsection{The RATCHET detector}
 \label{sec:ratchet}
 
-Wear moves a friction indicator in one known direction, whereas a change of task, payload or temperature can move it either way. The RATCHET reference therefore follows the signal downwards, absorbing harmless decreases, but never upwards, so the third term of Equation~\eqref{eq:decomp} stays at zero. We define the single-scale monitor and its properties and then add a contrast between joints (RATCHET-P) and several time scales (RATCHET-2), which together form RATCHET-2X. Proofs are given in Supplementary Section~S3.
+Wear moves a friction indicator in one known direction, whereas a change of task, payload or temperature can move it either way. The RATCHET reference therefore follows the signal downwards, absorbing harmless decreases, but never upwards, so the third term of Equation~\eqref{eq:decomp} stays at zero. We define the single-scale monitor and its properties and then add a contrast between joints (RATCHET-P) and several time scales (RATCHET-2), which together form RATCHET-2X. Proofs are given in Supplementary Section~S2.
 
-\subsubsection{Definition}
+\subsubsection{Single-scale monitor}
 \label{sec:ratchet-def}
 
 \paragraph{Monitored signal.} RATCHET monitors $J$ scalar signals per cycle, which are either friction indicators (Equation~\ref{eq:friction}) or the logarithm of a frozen detector's anomaly score. Each signal is oriented so that wear increases it. For a cycle $t$ of task $k$, signal $j$ is standardised with the mean $\mu_{kj}$ and standard deviation $\sigma_{kj}$ of the calibration cycles of that task, $z_{tj} = (x_{tj} - \mu_{kj})/\sigma_{kj}$, and smoothed within the task by an exponentially weighted moving average (EWMA),
@@ -29,14 +29,14 @@ After an alarm, the reference of the alarming task is reset to the current smoot
 
 \paragraph{Threshold.} The threshold $h$ bounds the probability of any false alarm over the horizon of $T$ cycles. A moving-block bootstrap \citep{kunsch1989bootstrap} of each task's standardised calibration cycles, with blocks of 10 cycles and $B = 200$ resamples, generates healthy streams of length $T$ with the task schedule of the real stream. Then $h$ is the $(1-\beta)$ quantile of their maxima $\max_{t \le T} S_t$ under Equations~\eqref{eq:ewma}--\eqref{eq:stat}, with $\beta = 0.05$, and the frozen and symmetric references are calibrated the same way.
 
-\paragraph{Explain or ratchet.} When a measured covariate $c_t$ such as the joint temperature changes a signal harmlessly, RATCHET applies the one-way reference to what the covariate leaves unexplained. A least-squares slope $\hat b_{kj}$ of $x_{tj}$ on $c_t$, fitted per task and signal on healthy cycles, is restricted to the sign that physics allows, for temperature $b_{kj} = \min(\hat b_{kj}, 0)$, because a colder joint, with more viscous lubricant, may explain a higher friction indicator but never a lower one. The monitor then runs on the residual
+\paragraph{Covariate adjustment.} When a measured covariate $c_t$ such as the joint temperature changes a signal harmlessly, RATCHET applies the one-way reference to what the covariate leaves unexplained. A least-squares slope $\hat b_{kj}$ of $x_{tj}$ on $c_t$, fitted per task and signal on healthy cycles, is restricted to the sign that physics allows, for temperature $b_{kj} = \min(\hat b_{kj}, 0)$, because a colder joint, with more viscous lubricant, may explain a higher friction indicator but never a lower one. The monitor then runs on the residual
 \begin{equation}
   \tilde x_{tj} = x_{tj} - b_{kj}\,(c_t - \bar c_k),
   \label{eq:cov}
 \end{equation}
 where $\bar c_k$ is the mean covariate of task $k$ in the fitting cycles.
 
-\subsubsection{Formal properties}
+\subsubsection{Properties of the one-way reference}
 \label{sec:ratchet-theory}
 
 As in Section~\ref{sec:problem}, for one task and signal the worn stream is $z^w_t = z^0_t + w_t$, with wear $w_t \ge 0$ that is zero up to $t_0$ and non-decreasing afterwards. Equation~\eqref{eq:ewma} is linear, so $m^w_t = m^0_t + \bar w_t$ with $\bar w_t$ the non-negative, non-decreasing EWMA of $w_t$. All statements concern the period up to the first alarm after the onset, and $S^0_t$ and $S^w_t$ are the statistics on the healthy and the worn stream.
@@ -102,7 +102,7 @@ A frozen monitor reset at each alarm thus adapts upwards, and a past false alarm
 
 \paragraph{Remark on false alarms.} The bound $\beta$ holds only on streams distributed like the bootstrap streams. Real calibration means are estimated, healthy signals can wander more slowly than the bootstrap blocks, unseen harmless increases look like wear, and a running minimum of noise keeps setting new lows, the extreme-value effect that \citet{hernandez2026ratchetpollution} describe for running maxima. We therefore report the observed false-alarm rate in every experiment.
 
-\subsubsection{Peer reference (RATCHET-P)}
+\subsubsection{Peer contrast (RATCHET-P)}
 \label{sec:ratchetp}
 
 Gearbox wear is usually local to one joint, whereas warm-up, payload and speed act on all joints at once. For $J \ge 4$ joints we therefore compare each joint with the others in the same cycle,
@@ -146,7 +146,9 @@ The slow channel sets the delay for slow wear and the fast channel, with a lag o
 \subsubsection{Combined detector (RATCHET-2X)}
 \label{sec:ratchet2x}
 
-RATCHET-2X runs RATCHET-2 on the $2J$ columns $(z_{t,1}, \dots, z_{t,J}, d_{t,1}, \dots, d_{t,J})$, each standardised with its own calibration statistics (Figure~\ref{fig:architecture}). The bootstrap resamples whole calibration rows, keeping the relation between $z$ and $d$, and one budget $\beta$ covers all columns and time scales.
+RATCHET-2X runs RATCHET-2 on the $2J$ columns $(z_{t,1}, \dots, z_{t,J}, d_{t,1}, \dots, d_{t,J})$, each standardised with its own calibration statistics (Figures~\ref{fig:architecture} and~\ref{fig:method_block}). The bootstrap resamples whole calibration rows, keeping the relation between $z$ and $d$, and one budget $\beta$ covers all columns and time scales.
+
+\input{sections/figures/fig_method_block}
 
 \begin{corollary}[RATCHET-2X absorbs neither global nor local wear]
 \label{cor:ratchet2x}

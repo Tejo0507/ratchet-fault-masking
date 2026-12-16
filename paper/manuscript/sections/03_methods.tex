@@ -1,7 +1,7 @@
 \section{Materials and Methods}
 \label{sec:methods}
 
-\subsection{Problem setting}
+\subsection{Problem formulation}
 \label{sec:problem}
 
 A robot repeats cycles $t = 1, 2, \dots$, each yielding a signal $x_t = x^0_t + w_t$ that wear pushes upwards, such as a joint friction indicator or an anomaly score, where $x^0_t$ is the value without wear and $w_t \ge 0$ is zero before the onset $t_0$ and never decreases. A monitor smooths the signal to $m_t$ and alarms when $m_t - r_t$ exceeds a threshold, where the reference $r_t$ stays at its pre-deployment level in a frozen monitor and is updated from the data in an adaptive one. Comparing the worn stream with the healthy stream splits the gap into three parts,
@@ -13,12 +13,14 @@ where $\bar w_t$ is the smoothed wear and $r^0_t$ is the reference the monitor w
 
 A reference with an exponential memory of $L$ cycles leaves a ramp of slope $s$ only the visible part $s\,L$ and so misses every ramp slower than a boundary $s^\ast \propto 1/L$ (Proposition~\ref{prop:symmetric}). We test this boundary on existing detectors and build RATCHET so that the third term stays at zero.
 
-\subsection{Robots, data and wear}
+\subsection{Datasets and wear indicators}
 \label{sec:data}
 
-We used four public robot datasets and one bearing dataset, summarised in Table~\ref{tab:datasets}. All splits were made by time, and the statistics used for standardisation were estimated on training or calibration cycles and never refitted on the stream. The preparation of each dataset is described in full in Supplementary Section~S3.
+We used four public robot datasets and one bearing dataset, summarised in Table~\ref{tab:datasets}. All splits were made by time, and the statistics used for standardisation were estimated on training or calibration cycles and never refitted on the stream. The preparation of each dataset is described in full in Supplementary Section~S2.
 
-\emph{Real gearbox wear (ME-AD).} ME-AD records a six-axis Mitsubishi RV-7FM robot whose joint-3 gearbox gradually lost its grease until the joint failed \citep{giacomuzzo2026mead,giacomuzzo2026meaddata}. Each file holds one cycle of joint positions, velocities, accelerations and motor torques at about 281~Hz, with the torque of the manufacturer's dynamic model. Ordering the cycles of each of two campaigns by the normalised loop counter gives a time key between 0 and 1 and a stream whose task changes almost every cycle. The campaigns, family 1 and family 2, have eight operations and 15,580 and 12,506 stream cycles. From the joint-3 torque alone, which is flat until about the last 4\% of the counter range, we fixed a healthy reference window (time key 0.50--0.80), a slow-wear phase (from 0.80 to the final files) and a failure phase (the last 50 files of each operation, which begin between time keys 0.966 and 0.976).
+\emph{Real gearbox wear (ME-AD).} ME-AD records a six-axis Mitsubishi RV-7FM robot whose joint-3 gearbox gradually lost its grease until the joint failed \citep{giacomuzzo2026mead,giacomuzzo2026meaddata}. Each file holds one cycle of joint positions, velocities, accelerations and motor torques at about 281~Hz, with the torque of the manufacturer's dynamic model. Ordering the cycles of each of two campaigns by the normalised loop counter gives a time key between 0 and 1 and a stream whose task changes almost every cycle. The campaigns, family 1 and family 2, have eight operations and 15,580 and 12,506 stream cycles. From the joint-3 torque alone, which is flat until about the last 4\% of the counter range, we fixed a healthy reference window (time key 0.50--0.80), a slow-wear phase (from 0.80 to the final files) and a failure phase (the last 50 files of each operation, which begin between time keys 0.966 and 0.976), as shown in Figure~\ref{fig:torque}.
+
+\input{sections/figures/fig_torque}
 
 \emph{Real lubricant leak (KUKA).} A KUKA KR16 ran its joint-3 gearbox around the clock at full speed and payload for 13 months until an oil leak drained it \citep{moore2025kukadata}. Each of its periodic fingerprints moved joints 3 and 2 at three speeds while current, vibration and temperatures were recorded, giving six tasks. The stream of 10,116 cycles holds 3,108 healthy cycles, the leak, the oil draining and the crash, labelled as in the dataset.
 
@@ -35,10 +37,12 @@ where $\rho_{ij}$ is the corrected effort at sample $i$, $\bar\rho_j$ its mean o
 
 \input{sections/tables/tab_datasets}
 
-\subsection{Measuring masking in existing detectors}
+\input{sections/tables/tab_experiments}
+
+\subsection{Self-updating detectors and masking measures}
 \label{sec:masking-protocol}
 
-We measured masking by pairing each self-updating detector with the same detector without updates, trained on the same cycles with the same seed. The 13 main pairs are listed in Table~\ref{tab:pairs}, and the settings of every detector are given in Supplementary Section~S3.
+We measured masking by pairing each self-updating detector with the same detector without updates, trained on the same cycles with the same seed. The 13 main pairs are listed in Table~\ref{tab:pairs}, and the settings of every detector are given in Supplementary Section~S2.
 
 \emph{Core detectors and updating strategies.} We built a one-dimensional convolutional autoencoder, a variational autoencoder \citep{kingma2014vae} and an Isolation Forest \citep{liu2008isolation} and ran each with seven strategies. Fine-tuning retrained all weights every 20 cycles on the latest 100 stream cycles, and for Isolation Forest it refitted the forest on that window \citep{ding2013iforestasd}. Batch-normalisation re-estimation \citep{li2018adabn} recomputed the normalisation statistics every 10 cycles, and a TAAD-style test-time adaptation \citep{sun2024taad} updated an adapter that sees only the commanded motion. Two variants recalibrated the threshold after every update on held-out calibration cycles, and two strategies move only the threshold, a split-conformal \citep{angelopoulos2023conformal} and an adaptive conformal threshold \citep{gibbs2021adaptive}.
 
@@ -46,7 +50,7 @@ We measured masking by pairing each self-updating detector with the same detecto
 
 \emph{Where masking was measured.} The main measurement used ME-AD family 1, and the core detectors also ran on all 16 ME-AD operations as one stream, on family 2, on voraus-AD, NIST and KUKA. Every cycle was scored before any update used it, with thresholds at the 99th percentile of the calibration scores unless the strategy moves them.
 
-For each pair and each of five seeds we recorded whether the failure phase raised any alarm, the share of slow-wear cycles that alarmed, which falls when wear is masked, and the rise of the standardised score from the healthy window to the slow-wear phase. We repeated the analysis with the phase cut at 0.75 and 0.85 instead of 0.80 and with phases set by a change point in the joint-3 torque. An EWMA chart and a periodic threshold re-check on the frozen scores served as textbook alternatives, and three anchor-based monitors designed before RATCHET are reported in Supplementary Section~S3.
+For each pair and each of five seeds we recorded whether the failure phase raised any alarm, the share of slow-wear cycles that alarmed, which falls when wear is masked, and the rise of the standardised score from the healthy window to the slow-wear phase. We repeated the analysis with the phase cut at 0.75 and 0.85 instead of 0.80 and with phases set by a change point in the joint-3 torque. An EWMA chart and a periodic threshold re-check on the frozen scores served as textbook alternatives, and three anchor-based monitors designed before RATCHET are reported in Supplementary Section~S2.
 
 To test whether masking generalises beyond one dataset, we fixed a score-suppression statistic before the script that computes it existed. For each adaptive run and the frozen run of the same detector and seed, both scores are standardised with the mean and standard deviation of the frozen score on the healthy reference, and
 \begin{equation}
@@ -65,7 +69,7 @@ To predict which detectors miss a slow ramp, we used the boundary of Section~\re
 
 \input{../ratchet2x_algorithm}
 
-\subsection{Evaluation protocol}
+\subsection{Experimental protocol}
 \label{sec:eval}
 
 All monitors ran on the same streams with thresholds for the same family-wise level $\beta = 0.05$. RATCHET was compared with a frozen reference ($r_t = 0$) and a symmetric reference with the memory of the fine-tuning window ($L = 49.5$ cycles) on the same indicators, and with the one-sided CUSUM \citep{page1954continuous} and the Cox--Stuart trend test as used in CATS \citep{cox1955trend,nentwich2021cats}. The detection delay is the number of cycles from the onset to the first alarm, a run without an alarm after the onset is missed, and false alarms are counted per 1000 healthy cycles. Table~\ref{tab:experiments} lists the experiments.
@@ -76,6 +80,5 @@ A comparison at one nominal level can favour the monitor that spends more of its
 
 Localisation was scored on the first alarm after the onset, against the worn joint in the synthetic runs and against joint 3 on ME-AD, where the share of healthy false alarms that named joint 3 gives the rate expected by chance. A peer-column alarm counted as a Tier-1 (joint) alarm and a raw-column alarm as a Tier-2 (robot) alarm.
 
-\input{sections/tables/tab_experiments}
 
 Synthetic results are medians over ten streams with 95\% bootstrap confidence intervals, paired comparisons use the one-sided Wilcoxon signed-rank test, and real-data results cover five seeds. Each experiment followed a protocol with hypotheses and decision rules committed to the project repository before its runs, and every hypothesis is reported, including those that failed.

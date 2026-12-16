@@ -1,9 +1,9 @@
 \section{Results}
 \label{sec:results}
 
-We report the masking and the model that predicts it, then the path from the one-way reference to RATCHET-2X and its performance, localisation, ablations and losses. Every experiment in the register (Supplementary Table S1) appears below or in the Supplementary Material, where Section S4 gives the values that are only summarised here.
+We report the masking and the model that predicts it, then the path from the one-way reference to RATCHET-2X and its performance, localisation, ablations and losses. Every experiment in the register (Supplementary Table S1) appears below or in the Supplementary Material, where Section~S3 gives the values that are only summarised here.
 
-\subsection{Self-updating detectors hide most of the slow wear}
+\subsection{Fault masking in self-updating detectors}
 \label{sec:res-masking}
 
 On the real gearbox wear of ME-AD family 1, updating at least halved the median share of slow-wear cycles that raised an alarm in 8 of the 13 pairs (Figure~\ref{fig:masking}, Supplementary Table S4). Fine-tuning masked most strongly. The score of the fine-tuned autoencoder fell by 0.26 standard deviations over the slow-wear phase while its frozen copy rose by 0.23, and the fine-tuned VAE and MVT-Flow fell by 0.44 and 1.19 against frozen rises of 0.09 and 0.21. All three missed the final failure in five of five seeds, whereas their frozen versions caught it in every seed within two cycles, and fine-tuning turned the AUROC of MVT-Flow from 0.76 to 0.31, so that worn cycles ranked as more normal than healthy ones. TAAD missed the failure in two of five seeds with the autoencoder and in five of five with the VAE. Re-estimating batch statistics did not mask on this stream, with slow-wear alarms rising from 13.7\% to 18.0\% of cycles, but it raised the false alarms from 68.3 to 116.5 per 1000 reference cycles.
@@ -24,14 +24,14 @@ Across the three wear datasets, the scores of self-updating detectors stayed bel
 
 \input{sections/figures/fig_masking}
 
-\subsection{A plain boundary model predicts which detectors miss}
+\subsection{Prediction of missed wear}
 \label{sec:res-boundary}
 
 The boundary of Equation~\eqref{eq:boundary} predicted the missed failures on ramps without task changes. On the 300 existing adaptive runs it agreed with the outcome in 0.97 of runs, against 0.82 for the guess that no run is missed, and in 57 of 60 groups (Spearman 0.96). For 300 new runs at new slopes, whose predictions we committed before running them, it agreed in 0.96 of runs against 0.70 for the trivial guess, in 60 of 60 groups (Spearman 0.93). It correctly predicted that recalibration raises the boundary of fine-tuning, from 0.0013 to 0.0022 per cycle, and its predictions for the long friction ramps held for every monitor, with the delays of the one-way and frozen references within 12\% and 21\% of the predicted values.
 
 The model fails where its assumptions fail. With task changes its delays and masking scores disagree with the runs (Spearman 0.19 and 0.26), it underpredicts the masking of Isolation Forest, and it does not explain why recalibrated fine-tuning detects the ME-AD failure. On the IMS bearings both predictions committed before the runs lost to the guess that an adaptive detector behaves like the frozen one, which was right for 0.92 of the run-phases against 0.84 for the model replay and 0.76 for a stress test. The sign of masking was right in 220 of 240 run-phases, but its size was not, at 0.92 to 0.99 for the autoencoder on two bearings against 0.13 to 0.78 predicted.
 
-\subsection{A one-way reference removes masking, but one time scale is slow}
+\subsection{Single-scale one-way reference}
 \label{sec:res-oneway}
 
 The single-scale RATCHET of Section~\ref{sec:ratchet-def}, with a span of 25, masked no wear in any experiment. On ten independent streams per cell it detected 80 of 80 friction ramps, with no alarm before the onset and none on 20 healthy streams, while the symmetric reference missed 10 of 10 ramps at each of the two slowest slopes, as Proposition~\ref{prop:symmetric} predicts. After a harmless dip of two standard deviations the frozen reference had to wait for the wear to climb back and took 613 cycles at a slope of 0.0002, against 325 for RATCHET, which was faster in all four cells without task changes ($p = 9.1\times10^{-13}$). After an excursion of six standard deviations the frozen reference took 1107 cycles, and 640 at three, while RATCHET stayed at 300 to 305, as Proposition~\ref{prop:rearm} predicts. With task changes these gains disappeared (305 against 304 cycles). CUSUM was faster on the slowest ramp (432 against 578 cycles) but raised 17.8 false alarms per 1000 on KUKA, and the Cox--Stuart test of CATS detected the slowest ramp in only 6 of 10 streams, after 688 cycles.
@@ -40,9 +40,9 @@ On the KUKA leak RATCHET detected the fault in five of five seeds with 1.93 fals
 
 On the scores of learned detectors the monitoring layer mattered more than the one-way reference. On the logarithm of the frozen scores of nine ME-AD detectors RATCHET raised 4 to 51 times fewer false alarms than eight of the detectors' own thresholds and never lost a detection. It caught the failure in every seed for the three detectors whose own thresholds never did, W1-ACAS after 27 cycles and MOMENT with and without RevIN after 73. On KUKA it cut the false alarms of the autoencoder from 59.5 to 5.4 per 1000 and of Isolation Forest from 62.5 to 5.7, detecting the leak after 55.4 and 153.8 hours. A frozen reference in the same monitor did better still (6.0 against 19.2 false alarms per 1000 on the autoencoder, 29.6 and 85.2 hours on KUKA). The gain on scores therefore comes from the standardisation, smoothing and family-wise threshold that both share, and the predicted advantage over the symmetric reference held for only five of nine detectors.
 
-Raising these score streams by three or six standard deviations over 50 healthy cycles never made RATCHET miss the wear (0 of 90 runs), but the predicted excursion effect appeared for few detectors, since the wear on these scores rises abruptly. At equal false-alarm rates RATCHET was 2.2 to 5.4 times faster on the gradual scores (116 against 277 cycles on MOMENT and 27 against 147 on W1-ACAS) but no slower for only four of nine detectors. Other spans and levels left the synthetic results intact, whereas on real gearbox wear one time scale was no faster than the frozen reference and raised more false alarms (67 against 69 cycles and 6.94 against 3.99 per 1000 on family 1). Earlier anchor monitors and textbook baselines are reported in Supplementary Section S3.
+Raising these score streams by three or six standard deviations over 50 healthy cycles never made RATCHET miss the wear (0 of 90 runs), but the predicted excursion effect appeared for few detectors, since the wear on these scores rises abruptly. At equal false-alarm rates RATCHET was 2.2 to 5.4 times faster on the gradual scores (116 against 277 cycles on MOMENT and 27 against 147 on W1-ACAS) but no slower for only four of nine detectors. Other spans and levels left the synthetic results intact, whereas on real gearbox wear one time scale was no faster than the frozen reference and raised more false alarms (67 against 69 cycles and 6.94 against 3.99 per 1000 on family 1). Earlier anchor monitors and textbook baselines are reported in Supplementary Section~S2.
 
-\subsection{Peer contrasts and several time scales give RATCHET-2X}
+\subsection{Peer contrast and multi-scale reference}
 \label{sec:res-mechanism}
 
 Peer contrasts (Section~\ref{sec:ratchetp}) addressed wear on one joint. RATCHET-P detected 60 of 60 single-joint streams with a median delay 0.90 times that of RATCHET, and after a harmless dip took 198 cycles against 226 ($p = 9.9\times10^{-12}$). A harmless change of the whole robot raised an alarm in 0 of 10 streams against 10 of 10 for RATCHET, and a non-uniform return in 3 of 10. On family 1 it caught the fault after 37 cycles against 67, but with 11.34 instead of 6.94 false alarms per 1000, so the prediction of fewer false alarms failed. Wear of every joint was still detected in all ten runs, though later than by RATCHET (216 against 148 cycles).
@@ -59,7 +59,7 @@ Figure~\ref{fig:mechanism} follows the detector through one real run. On operati
 
 \input{sections/figures/fig_mechanism}
 
-\subsection{RATCHET-2X detects synthetic wear earlier in five of six settings}
+\subsection{Synthetic wear benchmarks}
 \label{sec:res-benchmarks}
 
 RATCHET-2X detected every injected wear case and was faster than the frozen reference in five of the six benchmark settings (Figure~\ref{fig:benchmarks}a). On global ramps without task changes it took a median of 172 cycles against 205, after a harmless dip 196 against 259, and after an excursion 174 against 394. On wear of one joint it took 150 cycles against 218, and on wear of two or three joints 138 against 152 for RATCHET-2 and 208 for the frozen reference. On global ramps with task changes it was slower, with 196 against 175 cycles, which leaves all 80 global ramps at 190 against 175.
@@ -70,7 +70,7 @@ On healthy data the detector raised few false alarms. Two of 20 healthy streams 
 
 \input{sections/figures/fig_benchmarks}
 
-\subsection{At equal false-alarm rates, the gain comes from per-joint indicators}
+\subsection{Comparison at equal false-alarm rates}
 \label{sec:res-matched}
 
 With its threshold raised until it made no more false alarms than the frozen reference, RATCHET-2X remained faster on both real families (Figure~\ref{fig:matched}a). The matching succeeded in five of five seeds for each family, and the median delay was 65 against 69 cycles on family 1 and 194 against 224 on family 2. RATCHET-2 without peer columns gave 69 and 210 cycles, the floored reference 52 and 240 and the floor of three standard deviations 28 and 194, so RATCHET-2X was the only monitor never slower than the frozen reference on either family.
@@ -79,7 +79,7 @@ On the scores of learned detectors the comparison went the other way (Figure~\re
 
 \input{sections/figures/fig_matched}
 
-\subsection{The first alarm names the worn joint and ranks the wear rate}
+\subsection{Fault localisation and wear-rate estimation}
 \label{sec:res-localisation}
 
 The first alarm after the onset named the worn joint in every synthetic case of local wear (Figure~\ref{fig:localisation}). With wear on one joint it named that joint in 60 of 60 streams, 56 of them through its peer column, against about 10 of 60 expected by chance. With wear on two or three joints it named a worn joint in 50 of 50 streams, against about 20 of 50 by chance, as Proposition~\ref{prop:peer} predicts, and the gain over RATCHET-2 reached 47 cycles on joints 5 and 6. On global ramps the first alarm came from a raw column, the Tier-2 alarm for the whole robot, in 79 of 80 streams. On real gearbox wear the first fault alarm named joint 3 in five of five seeds on both families, while only 4.0\% and 4.3\% of the healthy false alarms named joint 3. No Tier-1 alarm fired on the harmless return of the whole robot (0 of 10), and every real joint-3 fault raised a Tier-1 alarm.
@@ -88,7 +88,7 @@ The rate reported at the first alarm ranked the wear. Over the 80 global ramps i
 
 \input{sections/figures/fig_localisation}
 
-\subsection{Ablations and sensitivity}
+\subsection{Ablation and sensitivity analysis}
 \label{sec:res-ablation}
 
 Table~\ref{tab:ablation} traces RATCHET-2X back through the variants that led to it. Neither peer contrasts nor several time scales alone gave both speed and coverage, since RATCHET-P was slow on wear of every joint and RATCHET-2 no faster than the frozen reference on family 1, while RATCHET-2X took the faster of the two on every case. RATCHET-S, with a slower reference, cut the false alarms of RATCHET on scores by up to 45\% but stayed within twice the frozen rate for only two of nine detectors, and RATCHET-D, with a deadband, met no detector's limit (0 of 9), so both were rejected.
@@ -101,7 +101,7 @@ RATCHET-2X costs 50 microseconds per cycle on a laptop processor, and its calibr
 
 \input{sections/tables/tab_ablation}
 
-\subsection{Where RATCHET-2X does not help}
+\subsection{Failure cases}
 \label{sec:res-losses}
 
 RATCHET-2X is no faster than a frozen reference on plain ramps with task changes, since every new task is first learned and during that time the one-way reference can only fall.

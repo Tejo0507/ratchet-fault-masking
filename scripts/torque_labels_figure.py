@@ -29,7 +29,7 @@ def main() -> int:
     st = d[d.split == "stream"]
     lo, hi = me_ad.MID_LO, me_ad.MID_HI
     out = []
-    fig, axes = plt.subplots(2, 4, figsize=(11, 4.8), sharex=True)
+    fig, axes = plt.subplots(2, 4, figsize=(7.2, 4.2), sharex=True)
     for ax, op in zip(axes.ravel(), F1):
         o = st[st.op == op].sort_values("tk")
         ref = o[o.label == 0].rms
@@ -49,16 +49,16 @@ def main() -> int:
         ax.plot(o.tk, o.rms.rolling(50, center=True, min_periods=10).median(), color="k", lw=1)
         q = o.rms.quantile([0.005, 0.995]).to_numpy()
         ax.set_ylim(q[0] - 2, q[1] + 2)
-        ax.set_title(f"op {op}", fontsize=9)
-        ax.tick_params(labelsize=7)
+        ax.set_title(f"Operation {op}", fontsize=9)
+        ax.tick_params(labelsize=7.5)
     for ax in axes[-1]:
-        ax.set_xlabel("time key (record counter / campaign max)", fontsize=8)
+        ax.set_xlabel("Time key", fontsize=8)
     for ax in axes[:, 0]:
-        ax.set_ylabel("joint-3 torque RMS [Nm]", fontsize=8)
+        ax.set_ylabel("Joint-3 torque RMS (N m)", fontsize=8)
     from matplotlib.patches import Patch
-    fig.legend(handles=[Patch(color="tab:green", alpha=0.3, label="healthy reference (label 0)"),
-                        Patch(color="tab:orange", alpha=0.4, label="slow wear (scored separately)"),
-                        Patch(color="tab:red", alpha=0.4, label="final wear (label 1)")],
+    fig.legend(handles=[Patch(color="tab:green", alpha=0.3, label="Healthy reference window"),
+                        Patch(color="tab:orange", alpha=0.4, label="Slow-wear phase"),
+                        Patch(color="tab:red", alpha=0.4, label="Failure phase")],
                loc="upper center", ncol=3, fontsize=8, frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     figdir = REPO / "paper" / "figures"

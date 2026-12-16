@@ -5,8 +5,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CAPTIONS = REPO / "paper" / "figures" / "RATCHET_CAPTIONS.md"
-MAIN = ["architecture", "masking", "mechanism", "benchmarks", "matched", "localisation"]
-SUPP = ["method_block"]
+MAIN = ["architecture", "method_block", "masking", "mechanism", "benchmarks", "matched", "localisation"]
+SUPP = []
 
 
 def tex(s: str) -> str:
