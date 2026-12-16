@@ -43,7 +43,7 @@ As in Section~\ref{sec:problem}, for one task and signal the worn stream is $z^w
 
 \begin{proposition}[RATCHET absorbs no wear]
 \label{prop:noabsorb}
-For the RATCHET reference~\eqref{eq:ratchet} and every $t \ge t_0$,
+For the RATCHET reference~\eqref{eq:ratchet} and every $t \ge t_0$ up to the first alarm after the onset,
 \begin{equation}
   m^w_t - r^w_t \;\ge\; \left(m^0_t - r^0_{t_0}\right) + \bar w_t .
   \label{eq:noabsorb}
@@ -51,6 +51,8 @@ For the RATCHET reference~\eqref{eq:ratchet} and every $t \ge t_0$,
 \end{proposition}
 
 The whole smoothed wear enters the statistic, on top of a healthy term that is non-negative on average. The proof needs only a running minimum of a causal linear smoothing, so it also covers the forms below.
+
+The limit to the first alarm is where re-arming enters. A re-arm at time $a$ restarts the reference from the smoothed level $m^w_a = m^0_a + \bar w_a$, so the wear accumulated up to that alarm becomes the new baseline. That wear has already been reported, and the same argument then holds from $a$, giving $m^w_t - r^w_t \ge (m^0_t - m^0_a) + (\bar w_t - \bar w_a)$ until the next alarm, so every further increase of the wear enters the statistic in full.
 
 \begin{corollary}[No masking boundary]
 \label{cor:delay}
@@ -133,7 +135,7 @@ The thresholds are calibrated jointly. For a common tail level $\gamma$, $h_c(\g
 
 \begin{proposition}[RATCHET-2 absorbs no wear and is as fast as its best channel]
 \label{prop:ratchet2}
-In the setting of Proposition~\ref{prop:noabsorb}, let $\bar w^c_t$ be the EWMA of $w_t$ with weight $\alpha_c$. (i) For every channel $c$ and every $t \ge t_0$, $m^{c,w}_t - r^w_t \ge (m^{c,0}_t - r^0_{t_0}) + \bar w^c_t$. (ii) For a ramp $w_t = s\,(t-t_0)$, the delay along the mean path is about
+In the setting of Proposition~\ref{prop:noabsorb}, let $\bar w^c_t$ be the EWMA of $w_t$ with weight $\alpha_c$. (i) For every channel $c$ and every $t \ge t_0$ up to the first alarm after the onset, $m^{c,w}_t - r^w_t \ge (m^{c,0}_t - r^0_{t_0}) + \bar w^c_t$. (ii) For a ramp $w_t = s\,(t-t_0)$, the delay along the mean path is about
 \begin{equation}
   \tau \approx \min_c \left[\ell_c + \frac{h_c\,\sigma_c - \Delta}{s}\right].
   \label{eq:delay2}
