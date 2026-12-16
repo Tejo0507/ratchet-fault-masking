@@ -1,7 +1,7 @@
 \subsection{RATCHET, a reference that cannot follow wear}
 \label{sec:ratchet}
 
-An adaptive reference hides slow wear because it follows the signal in both directions. Wear, however, moves a friction indicator in one known direction only, since a worn gearbox needs more torque for the same motion, whereas a change of task, payload or temperature can move the indicator either way. RATCHET (Reference Adaptation That Cannot Hide Emerging Trends) uses this asymmetry. Its reference may follow the signal downwards, so that harmless decreases are absorbed, but it never moves upwards, so that the third term of Equation~\eqref{eq:decomp} stays at zero. The update is a running minimum of the smoothed signal, the rule with which \citet{martin2001noise} tracks the noise floor in speech enhancement. We first define the single-scale monitor and state its properties, and then extend it with a contrast between joints (RATCHET-P) and with several time scales (RATCHET-2), which together form RATCHET-2X. The proofs are given in Supplementary Section~S3.
+Wear moves a friction indicator in one known direction, whereas a change of task, payload or temperature can move it either way. The RATCHET reference therefore follows the signal downwards, absorbing harmless decreases, but never upwards, so the third term of Equation~\eqref{eq:decomp} stays at zero. We define the single-scale monitor and its properties and then add a contrast between joints (RATCHET-P) and several time scales (RATCHET-2), which together form RATCHET-2X. Proofs are given in Supplementary Section~S3.
 
 \subsubsection{Definition}
 \label{sec:ratchet-def}
@@ -15,20 +15,21 @@ where $t'$ is the previous cycle of the same task and the span is $n_s = 25$ cyc
 
 \paragraph{Reference, statistic and alarm.} RATCHET keeps one reference per task and signal, which starts at the calibration level of zero and is updated by
 \begin{equation}
-  r_{tj} = \min\left(r_{t'j},\, m_{tj}\right).
+  r_{tj} = \min\left(r_{t'j},\, m_{tj}\right),
   \label{eq:ratchet}
 \end{equation}
-We compare it with two references on the same signal. A symmetric reference is an EWMA of the smoothed signal, $r_{tj} = (1-b)\, r_{t'j} + b\, m_{tj}$ with $b = 2/(n_r+1)$, whose memory is $L = (1-b)/b$ cycles ($n_r = 100$, $L = 49.5$), and a frozen reference stays at $r_{tj} = 0$. For every reference, the statistic and the alarm rule are
+a running minimum of the smoothed signal, the rule with which \citet{martin2001noise} track the noise floor in speech enhancement.
+The symmetric reference we compare with is an EWMA of the smoothed signal, $r_{tj} = (1-b)\, r_{t'j} + b\, m_{tj}$ with $b = 2/(n_r+1)$ and memory $L = (1-b)/b$ cycles ($n_r = 100$, $L = 49.5$), and the frozen reference stays at $r_{tj} = 0$. For every reference, the statistic and the alarm rule are
 \begin{equation}
   S_t = \max_{j} \frac{m_{tj} - r_{tj}}{\sigma_{\mathrm{eff}}}, \qquad
   \text{alarm at } t \iff S_t > h .
   \label{eq:stat}
 \end{equation}
-After an alarm, the reference of the alarming task is reset to the current smoothed level, $r_{tj} \leftarrow m_{tj}$, so that the monitor reports further deterioration as a new event instead of staying latched. A task that did not occur in calibration is learned on its first $n_s$ cycles, during which no alarm is raised.
+After an alarm, the reference of the alarming task is reset to the current smoothed level, $r_{tj} \leftarrow m_{tj}$, so further deterioration is reported as a new event. A task not seen in calibration is learned on its first $n_s$ cycles without alarms.
 
-\paragraph{Threshold.} The threshold $h$ bounds the probability of any false alarm over the monitored horizon of $T$ cycles. We generate healthy streams of length $T$, with the task schedule of the real stream, by a moving-block bootstrap \citep{kunsch1989bootstrap} of each task's standardised calibration cycles, with blocks of 10 cycles and $B = 200$ resamples. Each resampled stream is passed through Equations~\eqref{eq:ewma}--\eqref{eq:stat} with alarms disabled, and $h$ is the $(1-\beta)$ quantile of the $B$ stream maxima $\max_{t \le T} S_t$, with $\beta = 0.05$. The same procedure applied to the frozen and the symmetric reference gives every compared monitor the same nominal false-alarm budget.
+\paragraph{Threshold.} The threshold $h$ bounds the probability of any false alarm over the horizon of $T$ cycles. A moving-block bootstrap \citep{kunsch1989bootstrap} of each task's standardised calibration cycles, with blocks of 10 cycles and $B = 200$ resamples, generates healthy streams of length $T$ with the task schedule of the real stream. Then $h$ is the $(1-\beta)$ quantile of their maxima $\max_{t \le T} S_t$ under Equations~\eqref{eq:ewma}--\eqref{eq:stat}, with $\beta = 0.05$, and the frozen and symmetric references are calibrated the same way.
 
-\paragraph{Explain or ratchet.} When a measured covariate $c_t$, such as the joint temperature, changes a signal for a harmless reason, RATCHET first removes the part that the covariate explains and applies the one-way reference only to the remainder. Per task and signal, a least-squares slope $\hat b_{kj}$ of $x_{tj}$ on $c_t$ is fitted on healthy training and calibration cycles and then restricted to the sign that physics allows. For temperature this gives $b_{kj} = \min(\hat b_{kj}, 0)$, because a colder joint, with more viscous lubricant, may explain a higher friction indicator but never a lower one. The monitor then runs on the residual
+\paragraph{Explain or ratchet.} When a measured covariate $c_t$ such as the joint temperature changes a signal harmlessly, RATCHET applies the one-way reference to what the covariate leaves unexplained. A least-squares slope $\hat b_{kj}$ of $x_{tj}$ on $c_t$, fitted per task and signal on healthy cycles, is restricted to the sign that physics allows, for temperature $b_{kj} = \min(\hat b_{kj}, 0)$, because a colder joint, with more viscous lubricant, may explain a higher friction indicator but never a lower one. The monitor then runs on the residual
 \begin{equation}
   \tilde x_{tj} = x_{tj} - b_{kj}\,(c_t - \bar c_k),
   \label{eq:cov}
@@ -38,7 +39,7 @@ where $\bar c_k$ is the mean covariate of task $k$ in the fitting cycles.
 \subsubsection{Formal properties}
 \label{sec:ratchet-theory}
 
-We compare a healthy stream with the same stream plus wear, as in Section~\ref{sec:problem}. For one task and one signal, let $z^0_t$ be the standardised healthy signal and let wear add $w_t \ge 0$, which is zero up to the onset $t_0$ and non-decreasing afterwards, so that the worn stream is $z^w_t = z^0_t + w_t$. Equation~\eqref{eq:ewma} is linear, so $m^w_t = m^0_t + \bar w_t$, where $\bar w_t$ is the EWMA of $w_t$, which is itself non-negative and non-decreasing. All statements concern the period up to the first alarm after the onset, and $S^0_t$ and $S^w_t$ denote the statistic on the healthy and on the worn stream.
+As in Section~\ref{sec:problem}, for one task and signal the worn stream is $z^w_t = z^0_t + w_t$, with wear $w_t \ge 0$ that is zero up to $t_0$ and non-decreasing afterwards. Equation~\eqref{eq:ewma} is linear, so $m^w_t = m^0_t + \bar w_t$ with $\bar w_t$ the non-negative, non-decreasing EWMA of $w_t$. All statements concern the period up to the first alarm after the onset, and $S^0_t$ and $S^w_t$ are the statistics on the healthy and the worn stream.
 
 \begin{proposition}[RATCHET absorbs no wear]
 \label{prop:noabsorb}
@@ -49,7 +50,7 @@ For the RATCHET reference~\eqref{eq:ratchet} and every $t \ge t_0$,
 \end{equation}
 \end{proposition}
 
-The whole smoothed wear therefore enters the statistic, added to a healthy term that is non-negative on average, because the running minimum $r^0_{t_0}$ lies below the calibration mean. The proof uses only that the reference is a running minimum of a causal linear smoothing that is identical for both streams up to the onset, so it also covers the multi-scale and peer-referenced forms below.
+The whole smoothed wear enters the statistic, on top of a healthy term that is non-negative on average. The proof needs only a running minimum of a causal linear smoothing, so it also covers the forms below.
 
 \begin{corollary}[No masking boundary]
 \label{cor:delay}
@@ -76,35 +77,35 @@ for every $t$, however long the ramp has been running. Detection is certain only
 and below it the worn stream behaves like a healthy stream shifted by the constant $s L/\sigma_{\mathrm{eff}} < h$, so the chance of detection does not grow with the duration of the ramp.
 \end{proposition}
 
-The visible part of the wear is capped at $s\,L$, because a slow ramp is learned at the same rate at which it grows. This is the lagged-reference mechanism of moving-window process monitoring \citep{wang2005mwpca}, and the same reasoning applies to any detector whose notion of normal is re-estimated over a memory of $L$ cycles, which is how we use it for the detectors of Table~\ref{tab:pairs}. RATCHET has no such boundary (Corollary~\ref{cor:delay}). Its price is a larger threshold, since $h$ must also cover the healthy distance between the signal and its running minimum, and hence a longer delay than a frozen reference on fast ramps.
+A slow ramp is learned as fast as it grows, the lagged-reference mechanism of moving-window process monitoring \citep{wang2005mwpca}, and the same reasoning applies to any detector that re-estimates normal over $L$ cycles, as in Table~\ref{tab:pairs}. RATCHET has no such boundary (Corollary~\ref{cor:delay}). Its price is a larger threshold, which must also cover the healthy distance to the running minimum, and so a longer delay than a frozen reference on fast ramps.
 
 \begin{proposition}[The covariate step cannot explain wear away]
 \label{prop:cov}
 Suppose that wear adds $w_t \ge 0$ to the signal and changes the covariate by $\delta_t \ge 0$, as when a worn joint runs warmer or equally warm. With the sign constraint $b \le 0$, the residual~\eqref{eq:cov} of the worn stream exceeds that of the healthy stream by $w_t - b\,\delta_t \ge w_t$.
 \end{proposition}
 
-The covariate step can therefore remove false alarms caused by harmless changes of the covariate, while the wear that remains after it is never smaller than before. Without the sign constraint, a negative slope learned from heating caused by wear could cancel part of the wear.
+The covariate step can remove false alarms from harmless covariate changes but never reduces the wear, which an unconstrained slope learned from heating caused by wear could do.
 
 \begin{proposition}[Dip then rise]
 \label{prop:dip}
 Consider two scenarios with the same noise. In \emph{recovery}, the signal drops by $D$ for a harmless reason and returns at slope $s$. In \emph{wear}, it drops by $D$ for a harmless reason that persists, and wear then raises it at slope $s$ from the bottom. Let $\tau$ be the time at which the mean signal regains its level before the dip. For every monitor that uses only the signal, the probability of an alarm before $\tau$ is the same in both scenarios.
 \end{proposition}
 
-A monitor that detects such wear early must therefore also alarm on harmless recoveries, and a monitor that never alarms on recoveries cannot see the wear before $\tau$. RATCHET takes the first option, which is the safer one for maintenance. The tie can be broken only by information from outside the signal, either a measured covariate (Equation~\ref{eq:cov}) or, for changes shared by all joints, the other joints of the same robot (Proposition~\ref{prop:peer}).
+A monitor that detects such wear early must also alarm on harmless recoveries. RATCHET takes this option, the safer one for maintenance, and only information from outside the signal can break the tie, either a measured covariate (Equation~\ref{eq:cov}) or, for changes shared by all joints, the other joints of the same robot (Proposition~\ref{prop:peer}).
 
 \begin{proposition}[Re-arming after an alarm]
 \label{prop:rearm}
 Let both references be reset to the level $\ell_a = m_a$ after an alarm at time $a$, let the healthy smoothed signal return below a level $\ell_0 < \ell_a$ at some later time, and let wear start after that, with no alarm in between. The frozen reference then raises its next alarm only when $m^w_t > \ell_a + h\,\sigma_{\mathrm{eff}}$, whereas RATCHET raises it as soon as $m^w_t > \ell_0 + h\,\sigma_{\mathrm{eff}}$ or earlier, so that for a ramp of slope $s$ the frozen delay exceeds RATCHET's bound by $(\ell_a - \ell_0)/s$.
 \end{proposition}
 
-A frozen monitor that is reset at each alarm thus adapts upwards every time it alarms, and an excursion that caused a false alarm leaves it less sensitive to later wear. RATCHET is reset to the same level but then follows the healthy signal back down. It raises more repeat alarms while an excursion lasts, but a past false alarm cannot hide future wear.
+A frozen monitor reset at each alarm thus adapts upwards, and a past false alarm leaves it less sensitive to later wear. RATCHET follows the healthy signal back down after the reset, so it raises more repeat alarms during an excursion, but a past false alarm cannot hide future wear.
 
-\paragraph{Remark on false alarms.} If the healthy stream is distributed like the bootstrap streams, the probability of any false alarm over the horizon is at most $\beta$, up to Monte Carlo error. Real healthy streams depart from this in three ways. The calibration mean is estimated from a finite sample, healthy signals can wander more slowly than the bootstrap blocks reproduce, and harmless increases that were not seen in calibration look exactly like wear to RATCHET, as they do to a frozen reference. A running minimum of healthy noise also keeps setting new lows as the stream grows, the extreme-value effect described by \citet{hernandez2026ratchetpollution} for running maxima, which the re-arm bounds. For these reasons we report the observed false-alarm rate on healthy data in every experiment instead of relying on the nominal $\beta$. A floored reference that limits how far $r$ can fall was evaluated as an ablation and is described in Supplementary Section~S3.
+\paragraph{Remark on false alarms.} The bound $\beta$ holds only on streams distributed like the bootstrap streams. Real calibration means are estimated, healthy signals can wander more slowly than the bootstrap blocks, unseen harmless increases look like wear, and a running minimum of noise keeps setting new lows, the extreme-value effect that \citet{hernandez2026ratchetpollution} describe for running maxima. We therefore report the observed false-alarm rate in every experiment.
 
 \subsubsection{Peer reference (RATCHET-P)}
 \label{sec:ratchetp}
 
-Gearbox wear is usually local to one joint, whereas many harmless changes, such as warm-up, payload and speed, act on all joints at once. For a robot with $J \ge 4$ joints, we therefore compare each joint with the others in the same cycle through the peer contrast
+Gearbox wear is usually local to one joint, whereas warm-up, payload and speed act on all joints at once. For $J \ge 4$ joints we therefore compare each joint with the others in the same cycle,
 \begin{equation}
   d_{t,j} = z_{t,j} - \operatorname{med}_{k \ne j} z_{t,k},
   \label{eq:peer}
@@ -116,19 +117,19 @@ and RATCHET-P applies RATCHET to $d_{t,1}, \dots, d_{t,J}$ instead of $z_{t,1}, 
 (i) If a harmless change adds the same amount $c_t$ to every $z_{t,j}$, every $d_{t,j}$ is unchanged, and so are the statistic, the reference and the alarms of RATCHET-P. (ii) If wear adds $w_t \ge 0$ to joint $i$ only, then $d_{t,i}$ increases by exactly $w_t$ and Proposition~\ref{prop:noabsorb} applies to it, while for every other joint $j \ne i$ the change of $d_{t,j}$ is at most the gap between the two order statistics of $\{z_{t,k}\}_{k \ne j}$ that bracket the median. (iii) More generally, if wear raises a set $W$ of joints and joint $i \in W$ has at most $\lfloor (J-2)/2 \rfloor$ worn peers, $d_{t,i}$ keeps the wear of joint $i$ up to a bounded term that does not depend on the wear.
 \end{proposition}
 
-For changes common to all joints, the peer contrast thus resolves the ambiguity of Proposition~\ref{prop:dip} without a dedicated sensor. The cost is the mirror image, since wear that is identical on all joints, in standardised units, is invisible to RATCHET-P, which is why RATCHET-2X keeps both kinds of column.
+For changes common to all joints, the peer contrast resolves the ambiguity of Proposition~\ref{prop:dip} without a sensor. Wear identical on all joints is invisible to it, which is why RATCHET-2X keeps both kinds of column.
 
 \subsubsection{Multi-scale reference (RATCHET-2)}
 \label{sec:ratchet2}
 
-A single smoothing span trades speed against noise, because a short span reacts quickly to an abrupt change but is noisy, while a long span is quiet but lags. RATCHET-2 avoids the trade-off without giving up the one-way reference. It runs three EWMAs of $z_{tj}$, indexed by $c \in \{\mathrm{f}, \mathrm{m}, \mathrm{s}\}$ with spans 5, 25 and 100 cycles, so that $\alpha_c = 2/(n_c+1)$, $\sigma_c = \sqrt{\alpha_c/(2-\alpha_c)}$ and the lag is $\ell_c = (1-\alpha_c)/\alpha_c$. All three are measured against one reference, the running minimum of the slowest channel,
+A short smoothing span reacts quickly but is noisy, and a long span is quiet but lags. RATCHET-2 avoids this trade-off and runs three EWMAs of $z_{tj}$, indexed by $c \in \{\mathrm{f}, \mathrm{m}, \mathrm{s}\}$ with spans 5, 25 and 100 cycles, so that $\alpha_c = 2/(n_c+1)$, $\sigma_c = \sqrt{\alpha_c/(2-\alpha_c)}$ and the lag is $\ell_c = (1-\alpha_c)/\alpha_c$. All three are measured against one reference, the running minimum of the slowest channel,
 \begin{equation}
   r_{tj} = \min\!\left(r_{t'j},\, m^{\mathrm{s}}_{tj}\right), \qquad
   S^{c}_t = \max_j \frac{m^{c}_{tj} - r_{tj}}{\sigma_c}, \qquad
   \text{alarm at } t \iff \max_c \frac{S^c_t}{h_c} > 1 .
   \label{eq:ratchet2}
 \end{equation}
-The thresholds $h_c$ are calibrated jointly on the same bootstrap streams. For a common tail level $\gamma$, $h_c(\gamma)$ is the $(1-\gamma)$ quantile of the stream maxima of $S^c$, and $\gamma$ is the largest value, found by bisection, for which the share of bootstrap streams in which any channel exceeds its threshold is at most $\beta$. The family-wise false-alarm budget is therefore the same as for single-scale RATCHET, spent across three time scales instead of one. After an alarm, the reference and all three channels are reset to the level of the middle channel, $r_j, m^{\mathrm{f}}_j, m^{\mathrm{s}}_j \gets m^{\mathrm{m}}_j$, so that the alarm is acknowledged on every time scale and a rising excursion is not reported again on the following cycles.
+The thresholds are calibrated jointly. For a common tail level $\gamma$, $h_c(\gamma)$ is the $(1-\gamma)$ quantile of the bootstrap maxima of $S^c$, and bisection finds the largest $\gamma$ for which at most a share $\beta$ of bootstrap streams exceed any threshold, so the family-wise budget of single-scale RATCHET is spent across three time scales. After an alarm the reference and all channels are reset to the middle channel, $r_j, m^{\mathrm{f}}_j, m^{\mathrm{s}}_j \gets m^{\mathrm{m}}_j$, so a rising excursion is not reported again on the following cycles.
 
 \begin{proposition}[RATCHET-2 absorbs no wear and is as fast as its best channel]
 \label{prop:ratchet2}
@@ -140,19 +141,19 @@ In the setting of Proposition~\ref{prop:noabsorb}, let $\bar w^c_t$ be the EWMA 
 (iii) A slower channel $c$ therefore alarms first exactly when its noise floor is lower, $h_c\sigma_c < h_{c'}\sigma_{c'}$, and the wear is slower than $s_{cc'} = (h_{c'}\sigma_{c'} - h_c\sigma_c)/(\ell_c - \ell_{c'})$ for a faster channel $c'$.
 \end{proposition}
 
-For slow wear the slow channel, whose noise floor is lowest, sets the delay, and for an abrupt change the fast channel, whose lag of 2 cycles is shortest, sets it. Part (i) holds for every channel, so the extra time scales give up none of the guarantee against absorption. What they can cost is false alarms on real streams that depart from the bootstrap model at short time scales, which the experiments report.
+The slow channel sets the delay for slow wear and the fast channel, with a lag of 2 cycles, for abrupt change. Part (i) holds for every channel, so the extra scales keep the guarantee against absorption, and their possible cost is false alarms on real streams that depart from the bootstrap at short time scales.
 
 \subsubsection{Combined detector (RATCHET-2X)}
 \label{sec:ratchet2x}
 
-RATCHET-2X runs RATCHET-2 on the $2J$ columns $(z_{t,1}, \dots, z_{t,J}, d_{t,1}, \dots, d_{t,J})$, each standardised with its own calibration statistics (Figure~\ref{fig:architecture}). The bootstrap resamples whole calibration rows, which keeps the exact relation between $z$ and $d$ within a cycle, and the joint thresholds spend one family-wise budget $\beta$ across all columns and time scales.
+RATCHET-2X runs RATCHET-2 on the $2J$ columns $(z_{t,1}, \dots, z_{t,J}, d_{t,1}, \dots, d_{t,J})$, each standardised with its own calibration statistics (Figure~\ref{fig:architecture}). The bootstrap resamples whole calibration rows, keeping the relation between $z$ and $d$, and one budget $\beta$ covers all columns and time scales.
 
 \begin{corollary}[RATCHET-2X absorbs neither global nor local wear]
 \label{cor:ratchet2x}
 If wear adds $w_t \ge 0$ to any subset of joints, every column that the wear raises satisfies part (i) of Proposition~\ref{prop:ratchet2}. The raised columns are $z_{t,i}$ for each worn joint and, when the wear is local, $d_{t,i}$ as well. The delay is therefore at most the smaller of the RATCHET-2 delays on the $z$ columns and on the $d$ columns, each at the thresholds of the combined calibration.
 \end{corollary}
 
-Wear common to all joints is invisible to the peer columns but fully visible to the raw columns, and wear on one joint is visible to both, usually more clearly in its peer column, from which the common variation has been removed. The combined detector therefore needs no prior knowledge of whether a fault is local or global. On its own it gives up the common-mode invariance of RATCHET-P, because a harmless change that raises every joint also raises the raw columns, and the attribution below recovers that invariance without a second monitor.
+Common wear is visible to the raw columns and wear on one joint to both, usually more clearly in its peer column, so the detector needs no prior knowledge of whether a fault is local or global. A harmless change that raises every joint also raises the raw columns, and the attribution below recovers the common-mode invariance of RATCHET-P without a second monitor.
 
 \paragraph{Attribution and alarm tiers.} At an alarm at time $t$, RATCHET-2X reports the column
 \begin{equation}
@@ -166,4 +167,4 @@ where $k$ runs over the three time scales, together with the joint $j^\ast_t = c
 (i) Let wear raise joint $i$ only. The raw columns of all other joints then keep their healthy distribution, so an alarm attributed to one of them requires those healthy columns alone to cross their thresholds within the detection delay, with a probability that is at most their false-alarm probability over that interval. (ii) Let a harmless change add the same $c_t$ to every $z_{t,j}$. Up to the first alarm, every peer column, with its smoothed values, reference and statistic, is exactly what it would be without the change, so the probability of a Tier-1 alarm before the first alarm of any tier keeps its healthy value.
 \end{proposition}
 
-Part (ii) holds exactly only up to the first alarm, because a Tier-2 alarm re-arms every column, including the peer columns. Part (i) bounds the risk of naming the wrong joint by a false-alarm probability, which falls as the delay shrinks.
+Part (ii) holds up to the first alarm, since a Tier-2 alarm re-arms every column, and part (i) bounds the risk of naming the wrong joint by a false-alarm probability that falls as the delay shrinks.

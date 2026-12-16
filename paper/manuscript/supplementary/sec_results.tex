@@ -29,3 +29,32 @@ W1-ACAS & $-0.75$ / $-0.20$ & 0.0 / 4.3 & 5 / 0 & 0.0 / 27.6 & -- / 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Values summarised in the main text}
+\label{sec:more-results}
+
+This subsection gives, in the order of Section~\ref{M-sec:results}, the values that the main text summarises.
+
+\paragraph{Masking in existing detectors.} With adaptation, the slow-wear rise of CANDI fell from 0.39 to 0.23. The W1-ACAS run that pooled all tasks into one conformal sequence ranked worn cycles at chance level. On the interleaved 16-operation stream the noisier operations of the second campaign set the scale of the pooled standardisation, which left a frozen slow-wear rise of 0.01 standard deviations, too small for a masking ratio to be read. With labels from the change point of the joint-3 torque, the fine-tuned autoencoder still missed the failure in five of five seeds, and the masking ratios moved with the cut in the expected direction, since a later and shorter slow phase has a larger frozen rise. On the 1200-cycle voraus-AD ramps the AUROC of plain fine-tuning and AdaBN was 0.46 and 0.54 against 0.96 for the frozen model. With task changes all false alarms of the baselines fell on the tasks not seen in training. On the friction indicator of the voraus-AD ramps the fine-tuned autoencoder missed both slowest ramps in all three seeds, while every monitor run directly on the indicator detected every ramp. On NIST, the frozen Isolation Forest rate of 124 false alarms per 1000 cycles fell to 98 with refitting, 62 with recalibrated refitting and 13 with adaptive conformal thresholds, and without the temperature channels a frozen rate of 79 became 90, 23 and 15.
+
+\paragraph{Score suppression.} On ME-AD the raw $D$ on healthy cycles was as large as in the slow phase for fine-tuning, TAAD, M2N2 and MVT-Flow. The healthy-control $D_c$ had medians of 0.09 on ME-AD, 0.11 on voraus-AD, 0.33 on the bearings and 0.38 on NIST. AdaBN was positive in 0 of 4 ME-AD groups.
+
+\paragraph{Boundary model.} The recalibrated boundary of 0.0022 against 0.0013 refers to the fine-tuned autoencoder on the 212-cycle stream. Every missed call of the model for the symmetric reference on the long friction ramps was right.
+
+\paragraph{Single-scale RATCHET.} On the slowest ramp RATCHET detected 10 of 10 streams after 578 cycles, and CUSUM was twice as slow as RATCHET with task changes. With smoothing spans of 10 and 50 cycles and family-wise levels of 0.01 and 0.20, RATCHET detected 60 of 60 ramps and the symmetric reference still missed 10 of 10 at the slowest slope. With the raised score streams, the frozen reference slowed only for Isolation Forest, from 3 to 32 cycles, and RATCHET was faster at six standard deviations for only four of nine detectors, so both predictions failed. At equal false-alarm rates RATCHET was slower than the frozen reference on Isolation Forest, M2N2, MVT-Flow and the VAE, whose scores jump at the wear, and took 116 against 261 cycles on MOMENT without RevIN. On KUKA it matched the frozen reference on the autoencoder (19.7 hours) and was 18\% slower on Isolation Forest (128.8 against 108.9 hours), which failed the 10\% limit. After a six-standard-deviation excursion RATCHET stayed faster than the frozen reference at the other family-wise levels, with 340 against 998 cycles at $\beta = 0.01$ and 275 against 1023 at $\beta = 0.20$, at the slower of the two slopes.
+
+\paragraph{Calibration variants.} On scores RATCHET-2E raised fewer false alarms than RATCHET-2 for all nine detectors. The best pooled scheme raised a false alarm in 0.10 of synthetic healthy streams without autocorrelation, and the second stage of that line was not run.
+
+\paragraph{Matched comparisons on scores.} At the frozen reference's default operating point RATCHET-2 with full re-arm and the frozen reference detected the family-1 failure after 2 and 1 cycles on the autoencoder, the VAE and M2N2, 2 and 2 on CANDI, 25 and 3 on Isolation Forest, 28 and 16 on MVT-Flow and 65 and 261 on MOMENT without RevIN. Of the 26 of 117 operating points at which it was no slower, 5 of 13 were on the autoencoder, 8 on CANDI, 6 on Isolation Forest, 3 each on M2N2 and the VAE, 1 on W1-ACAS and none on MOMENT, MOMENT without RevIN or MVT-Flow. The KUKA protocol was written after the data had been seen.
+
+\paragraph{Peer and floored references.} RATCHET-P detected wear of every joint later than RATCHET because the injected wear was equal in torque units rather than in the units of each standardised indicator. At equal false-alarm rates the floored reference was 25\% faster than the frozen reference on family 1 and 7\% slower on family 2.
+
+\paragraph{Wear-rate estimate.} The ratios of 3.26 and 4.93 compare the estimates at slopes of 0.002 and 0.0005, and the medians increased with the slope in both conditions.
+
+\paragraph{Alarm tiers.} Local synthetic wear raised a Tier-1 alarm in 60 of 60 streams, and the global ramps raised a Tier-2 alarm in 80 of 80. On the benchmark with task changes RATCHET-2X took 196 against 175 cycles.
+
+\paragraph{Rejected single-reference variants.} RATCHET-S raised fewer false alarms than RATCHET for six of nine detectors. RATCHET-D raised 2.77 instead of 1.93 false alarms per 1000 on the KUKA indicators and 8.31 instead of 6.94 on family 1, caught the family-1 fault after 46 cycles instead of 67 and stayed as fast as RATCHET after a harmless dip without task changes.
+
+\paragraph{Floored reference.} On the friction indicators the floor raised no alarm on healthy streams, detected the family-1 fault after 26 cycles and was faster on ramps (176 against 190 cycles). After an excursion it remained about twice as fast as the frozen reference. The prediction that the floor would slow detection after a persistent dip was wrong, since its lower threshold outweighed its higher starting point. On scores the floor changed nothing on the KUKA autoencoder (69 hours against 19.7 for the frozen reference) and was no slower than the frozen reference on five of nine ME-AD scores, against six without the floor. The floor of three standard deviations never bound on family 2.
+
+\paragraph{Reproduction.} The rerun of the 20 RATCHET runs on ME-AD family 1 used an Intel Core i7-13620H processor alone and took 678 seconds.
