@@ -45,7 +45,7 @@ def main() -> int:
                         final_shift_sd=(fin.median() - ref.median()) / sd))
         ax.axvspan(lo, hi, color="#BDBDBD", alpha=0.35, lw=0)
         ax.axvspan(hi, o[o.label == 1].tk.min(), color="#9ECAE1", alpha=0.45, lw=0)
-        ax.axvspan(o[o.label == 1].tk.min(), 1.0, color="#F4A582", alpha=0.6, lw=0)
+        ax.axvspan(o[o.label == 1].tk.min(), 1.0, color="#E3B5CC", alpha=0.6, lw=0)
         ax.plot(o.tk, o.rms, ".", ms=1.2, color="0.55", rasterized=True)
         ax.plot(o.tk, o.rms.rolling(50, center=True, min_periods=10).median(), color="k", lw=1)
         q = o.rms.quantile([0.005, 0.995]).to_numpy()
@@ -59,7 +59,7 @@ def main() -> int:
     from matplotlib.patches import Patch
     fig.legend(handles=[Patch(color="#BDBDBD", alpha=0.35, label="Healthy reference window"),
                         Patch(color="#9ECAE1", alpha=0.45, label="Slow-wear phase"),
-                        Patch(color="#F4A582", alpha=0.6, label="Failure phase")],
+                        Patch(color="#E3B5CC", alpha=0.6, label="Failure phase")],
                loc="upper center", ncol=3, fontsize=8, frameon=False)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     figdir = REPO / "paper" / "figures"

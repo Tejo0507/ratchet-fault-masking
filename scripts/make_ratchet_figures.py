@@ -32,7 +32,7 @@ plt.rcParams.update({
     "mathtext.fontset": "custom", "mathtext.rm": FONT, "mathtext.it": f"{FONT}:italic",
     "mathtext.bf": f"{FONT}:bold", "mathtext.sf": FONT, "mathtext.default": "it",
 })
-C_R, C_F, C_S, C_G = "#D55E00", "#000000", "#0072B2", "#7F7F7F"
+C_R, C_F, C_S, C_G = "#009E73", "#000000", "#0072B2", "#7F7F7F"
 C_MID = "#6F4E9C"
 PH_REF, PH_SLOW, PH_FAIL = "#E8E8E8", "#D6E6F2", "#EBCFE0"
 CAPTIONS: dict[str, str] = {}
@@ -142,7 +142,7 @@ def fig_mechanism() -> None:
         "replayed to record its internal state, with all alarms and alarm columns identical to the stored run). "
         "(a) The joint-3 peer-contrast column: per-cycle indicator (grey), its mid smoother (purple), the frozen "
         "reference (dashed), a two-way reference that follows the slow smoother (blue), and RATCHET's one-way "
-        "reference r (vermilion). The indicator first drifts down (harmless); r follows it down and then holds, "
+        "reference r (green). The indicator first drifts down (harmless); r follows it down and then holds, "
         "while the slow smoother rises with the wear. Upward steps of r are re-arms at alarms. "
         "(b) The gap between the current level and each reference: the two-way gap stays near zero during the "
         f"slow-wear phase (masking), the RATCHET gap grows. Over the slow-wear phase the median gap is "
@@ -322,13 +322,13 @@ def fig_method() -> None:
         ax.text(125, yy, f"EWMA {span}", ha="center", va="center", fontsize=B, zorder=4)
         ax.text(136.5, yy, f"$m^{{{lab}}}_{{tc}}$", ha="left", va="center", fontsize=B, color=col)
 
-    _mbox(ax, 58, YB0, 106, YB1, fc="#EDEDED", ec=C_R, lw=1.2)
+    _mbox(ax, 58, YB0, 106, YB1, fc="#F2F2F2", ec="0.15", lw=1.3)
     head(82, YB1 - 1.4, "One-way reference")
     body(82, 85.3, "$r_{tc} = \\min(r_{t-1,c},\\, m^{s}_{tc})$")
-    ax.text(82, 78.6, "follows falls, holds on rises", ha="center", va="top", fontsize=B, color=C_R,
+    ax.text(82, 78.6, "follows falls, holds on rises", ha="center", va="top", fontsize=B, color="0.2",
             style="italic", zorder=3)
     mx, my, mr = 94, 70, 3.6
-    ax.add_patch(Circle((mx, my), mr, fc="white", ec=C_R, lw=1.0, zorder=4))
+    ax.add_patch(Circle((mx, my), mr, fc="white", ec="0.15", lw=1.0, zorder=4))
     ax.text(mx, my, "min", ha="center", va="center", fontsize=B, fontweight="bold", zorder=5)
     _mbox(ax, 74, 60.5, 84, 66.5, fc="white", ec="0.3", lw=0.8, z=4, r=0.5)
     ax.text(79, 63.5, "$z^{-1}$", ha="center", va="center", fontsize=B, zorder=5)
@@ -434,7 +434,7 @@ def fig_architecture() -> None:
     _panel_box(ax, *P[0][:1], TOP0, P[0][1], TOP1, "1", "Robot signals", "torque $\\tau_j$, speed $\\omega_j$, task $k$")
     _panel_box(ax, P[1][0], TOP0, P[1][1], TOP1, "2", "Joint wear indicators", "friction per joint, peer contrast")
     _panel_box(ax, P[2][0], TOP0, P[2][1], TOP1, "3", "One-way reference", "the RATCHET step",
-               fc="#F2F2F2", ec=C_R)
+               fc="#F2F2F2", ec="0.2")
     _panel_box(ax, P[3][0], TOP0, P[3][1], TOP1, "4", "Calibrated alarm", "names the worn joint")
     for (a0, a1), (b0, b1) in zip(P[:-1], P[1:]):
         _line(ax, [(a1 + 0.3, 64), (b0 - 0.3, 64)], lw=1.2)
@@ -554,7 +554,7 @@ def fig_architecture() -> None:
         "being run. (2) A friction indicator is computed per joint (bars are illustrative); a peer contrast (the joint minus the median "
         "of the others) separates wear on one joint from changes shared by all joints. (3) The key step: a "
         "one-way reference r that can move down but not up. A self-updating reference (blue) follows slow wear "
-        "and hides it; r (vermilion) holds, so the gap between the current level (purple) and r grows with the wear. "
+        "and hides it; r (green) holds, so the gap between the current level (purple) and r grows with the wear. "
         "(4) The gap, in units calibrated per column, raises an alarm at a threshold set for a family-wise "
         "false-alarm rate of 5%; the alarm names a joint (Tier 1) or the whole robot (Tier 2), and re-arms the "
         "reference. Offline, healthy cycles alone give the per-task statistics and the thresholds. The curves in "
@@ -806,7 +806,7 @@ def fig_matched() -> None:
         f"{int(np.median(f2.delay))} vs {int(np.median(f2.frozen_delay))} cycles (family 2). "
         "(b) RATCHET-2 run on the anomaly-score stream of each learned detector instead of on physical indicators "
         "(E31, ME-AD family 1 and, descriptively, the KUKA leak). Each square is one frozen operating point; "
-        "RATCHET's threshold is matched to its false-alarm rate, and the square is vermilion if RATCHET is then no "
+        "RATCHET's threshold is matched to its false-alarm rate, and the square is green if RATCHET is then no "
         "slower than frozen. On ME-AD family 1 this holds at "
         f"{tot} of {9 * 13} operating points over the nine detectors: run on a learned detector's score, RATCHET "
         "rarely beats the same score with a fixed threshold. The gain comes from the physical, per-joint "

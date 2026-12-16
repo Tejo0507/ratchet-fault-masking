@@ -959,7 +959,7 @@ FUNCTION {article}
       "journal" bibinfo.check
       emphasize
       "journal" output.check
-      add.blank
+      volume empty$ { } { add.blank } if$
       format.vol.num.pages output
     }
     { format.article.crossref output.nonnull
