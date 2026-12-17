@@ -30,7 +30,7 @@ def main() -> int:
     st = d[d.split == "stream"]
     lo, hi = me_ad.MID_LO, me_ad.MID_HI
     out = []
-    fig, axes = plt.subplots(2, 4, figsize=(7.2, 4.2), sharex=True)
+    fig, axes = plt.subplots(2, 4, figsize=(180 / 25.4, 105 / 25.4), sharex=True)
     for ax, op in zip(axes.ravel(), F1):
         o = st[st.op == op].sort_values("tk")
         ref = o[o.label == 0].rms
@@ -51,7 +51,7 @@ def main() -> int:
         q = o.rms.quantile([0.005, 0.995]).to_numpy()
         ax.set_ylim(q[0] - 2, q[1] + 2)
         ax.set_title(f"Operation {op}", fontsize=9)
-        ax.tick_params(labelsize=7.5)
+        ax.tick_params(labelsize=8)
     for ax in axes[-1]:
         ax.set_xlabel("Time key", fontsize=8)
     for ax in axes[:, 0]:

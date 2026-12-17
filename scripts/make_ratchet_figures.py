@@ -21,7 +21,7 @@ TRACE = REPO / "results" / "cache_owa" / "trace_me_ad_f1_seed0.npz"
 MM = 1 / 25.4
 W1, W2 = 85 * MM, 180 * MM
 FONT = "Arial"
-FS_TITLE, FS_BODY, FS_TICK, FS_SMALL = 8.5, 8.0, 7.5, 6.5
+FS_TITLE, FS_BODY, FS_TICK, FS_SMALL = 8.5, 8.0, 8.0, 8.0
 plt.rcParams.update({
     "font.family": "sans-serif", "font.sans-serif": [FONT, "Arial", "DejaVu Sans"],
     "font.size": FS_BODY, "axes.labelsize": FS_BODY, "axes.titlesize": FS_TITLE, "xtick.labelsize": FS_TICK,
@@ -47,11 +47,11 @@ def savefig(fig, name: str) -> None:
 
 
 def title(ax, letter: str, text: str, x=0.0) -> None:
-    ax.set_title(f"$\\mathbf{{({letter})}}$  {text}", loc="left", fontsize=FS_TITLE, pad=6, x=x)
+    ax.set_title(f"$\\mathbf{{({letter.upper()})}}$  {text}", loc="left", fontsize=FS_TITLE, pad=6, x=x)
 
 
 def panel(ax, letter: str, x=-0.07, y=1.02) -> None:
-    ax.text(x, y, f"({letter})", transform=ax.transAxes, fontweight="bold", va="bottom", ha="left",
+    ax.text(x, y, f"({letter.upper()})", transform=ax.transAxes, fontweight="bold", va="bottom", ha="left",
             fontsize=FS_TITLE)
 
 
@@ -88,7 +88,7 @@ def fig_mechanism() -> None:
     z, mid, slow, r = tr["z"][m, c], tr["sm"][m, 1, c], tr["sm"][m, 2, c], tr["r"][m, c]
     sc, al, acol = tr["score"][m], tr["alarm"][m] == 1, tr["alarm_col"][m]
 
-    fig, axs = plt.subplots(3, 1, figsize=(W2, 130 * MM), sharex=True,
+    fig, axs = plt.subplots(3, 1, figsize=(W2, 136 * MM), sharex=True,
                             gridspec_kw={"height_ratios": [1.25, 1, 0.9], "hspace": 0.42})
     a, b, d = axs
     for ax in axs:
@@ -129,8 +129,8 @@ def fig_mechanism() -> None:
     a.text(0.9875, 8.2, "failure", ha="center", va="top", fontsize=FS_SMALL, color="0.25", rotation=90)
     h1, l1 = a.get_legend_handles_labels()
     h2, l2 = d.get_legend_handles_labels()
-    fig.legend(h1 + h2, l1 + l2, ncol=4, loc="upper center", frameon=False, bbox_to_anchor=(0.5, 0.995), columnspacing=0.9, handlelength=1.4, fontsize=7.0)
-    fig.subplots_adjust(left=0.08, right=0.98, top=0.87, bottom=0.095)
+    fig.legend(h1 + h2, l1 + l2, ncol=3, loc="upper center", frameon=False, bbox_to_anchor=(0.5, 0.998), columnspacing=1.2, handlelength=1.4, fontsize=8.0)
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.835, bottom=0.095)
     savefig(fig, "mechanism")
 
     sw = (x >= 0.80) & (x < 0.966)
@@ -155,7 +155,7 @@ def fig_mechanism() -> None:
         "files (pink).")
 
 
-def _box(ax, x, y, w, h, title, body=None, fc="#FFFFFF", ec="0.25", lw=0.8, tsize=7.2, bsize=6.4):
+def _box(ax, x, y, w, h, title, body=None, fc="#FFFFFF", ec="0.25", lw=0.8, tsize=8.0, bsize=8.0):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.004,rounding_size=0.012",
                                 fc=fc, ec=ec, lw=lw, zorder=2))
     ax.text(x + w / 2, y + h - 0.018, title, ha="center", va="top", fontsize=tsize, fontweight="bold", zorder=3)
@@ -182,20 +182,20 @@ def _robot(fig, rect):
     for k, (px, py) in enumerate(pts[1:7], start=1):
         worn = k == 3
         ax.add_patch(Circle((px, py), 0.15, fc=C_R if worn else "white", ec="0.2", lw=0.8, zorder=3))
-        ax.text(px + off[k][0], py + off[k][1], f"J{k}", fontsize=7.0, ha="center", va="center", zorder=4,
+        ax.text(px + off[k][0], py + off[k][1], f"J{k}", fontsize=8.0, ha="center", va="center", zorder=4,
                 color=C_R if worn else "0.1", fontweight="bold" if worn else "normal")
     ex = pts[-1]
     ax.plot([ex[0], ex[0] + 0.2, ex[0] + 0.2], [ex[1], ex[1] - 0.1, ex[1] - 0.35], color="0.4", lw=1.3, zorder=2)
     ax.plot([ex[0], ex[0] - 0.05, ex[0] - 0.05], [ex[1], ex[1] - 0.2, ex[1] - 0.42], color="0.4", lw=1.3, zorder=2)
     ax.set_xlim(-0.8, 2.9)
     ax.set_ylim(-0.1, 2.5)
-    ax.text(1.05, -0.12, "worn gearbox: J3", ha="center", va="top", fontsize=7.0, color=C_R)
+    ax.text(1.05, -0.12, "worn gearbox: J3", ha="center", va="top", fontsize=8.0, color=C_R)
 
 
 UR5_PNG = FIG / "ur5_render.png"
 
 
-def _robot_img(fig, rect, png, fs=7.0, wrist=True):
+def _robot_img(fig, rect, png, fs=8.0, wrist=True):
     img = plt.imread(png)
     h, w = img.shape[:2]
     ax = fig.add_axes(rect)
@@ -238,7 +238,7 @@ def _line(ax, pts, color="0.2", lw=0.9, ls="-", head=True, z=4):
 
 def fig_method() -> None:
     W, H = 154, 168
-    fig = plt.figure(figsize=(W * MM, H * MM))
+    fig = plt.figure(figsize=(180 * MM, H * 180 / W * MM))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, W)
     ax.set_ylim(0, H)
@@ -265,7 +265,7 @@ def fig_method() -> None:
     _mbox(ax, 6, 140, 62, 160)
     head(34, 157.4, "Threshold calibration")
     body(34, 153.2, "block bootstrap of the online loop\ngives one threshold $h_c$ per column\n"
-         "for a family-wise level $\\beta$ = 0.05")
+         "for a nominal family-wise level $\\beta$ = 0.05")
     cx, cy = 77, 150
     ax.add_patch(plt.Rectangle((cx - 8, cy - 5.5), 16, 11, fc="white", ec="none", zorder=2))
     ax.add_patch(matplotlib.patches.Ellipse((cx, cy + 5.5), 16, 3.2, fc="white", ec="0.3", lw=0.7, zorder=3))
@@ -362,7 +362,7 @@ def fig_method() -> None:
 
     _mbox(ax, 66, YC0, 108, YC1)
     head(87, YC1 - 2.6, "Alarm output")
-    ax.text(87, 41.2, "$c^* = \\arg\\max_c S_{tc}/h_c$\njoint $j$ = $c^*$ mod 6", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.8)
+    ax.text(87, 41.2, "$c^* = \\arg\\max_c S_{tc}/h_c$\njoint $j = ((c^* - 1)\\ \\mathrm{mod}\\ 6) + 1$", ha="center", va="top", fontsize=B, zorder=3, linespacing=1.8)
     _cells(ax, 69, 25.0, [PEER], w=2.8, h=2.8)
     ax.text(73.5, 26.4, "peer: Tier 1, joint $j$", fontsize=B, va="center")
     _cells(ax, 69, 19.5, [RAW], w=2.8, h=2.8)
@@ -401,7 +401,7 @@ def _panel_box(ax, x0, y0, x1, y1, num, title, sub=None, fc="#F7F7F7", ec="0.6",
     head = f"{num}. {title}" if num else title
     ax.text(x0 + 3, y1 - 4.2, head, ha="left", va="center", fontsize=8.5, fontweight="bold", zorder=3)
     if sub:
-        ax.text(x0 + 3, y1 - 8.3, sub, ha="left", va="center", fontsize=6.8, color="0.35", zorder=3)
+        ax.text(x0 + 3, y1 - 8.3, sub, ha="left", va="center", fontsize=8.0, color="0.35", zorder=3)
 
 
 def fig_architecture() -> None:
@@ -438,38 +438,38 @@ def fig_architecture() -> None:
     if KR16_PNG.exists():
         r2 = sub_ax(20.5, 50, 39.5, 85)
         r2.imshow(plt.imread(KR16_PNG)); r2.axis("off")
-    ax.text(12, 48.2, "UR5", ha="center", va="top", fontsize=7.0)
-    ax.text(29.5, 48.2, "KUKA KR16", ha="center", va="top", fontsize=7.0)
-    ax.text(21, 39.5, "six joints, one value\nper joint and cycle", ha="center", va="center", fontsize=6.8,
+    ax.text(12, 48.2, "UR5", ha="center", va="top", fontsize=8.0)
+    ax.text(29.5, 48.2, "KUKA KR16", ha="center", va="top", fontsize=8.0)
+    ax.text(21, 39.5, "six joints, one value\nper joint and cycle", ha="center", va="center", fontsize=8.0,
             color="0.3", linespacing=1.15)
 
     hb = [1.0, 1.15, 2.05, 0.95, 0.85, 1.1]
     bx0, by0, bw, sy = 49.5, 62.5, 4.3, 6.2
     med = float(np.median([v for j, v in enumerate(hb) if j != 2]))
-    ax.text(48, 84.5, "friction indicator $h_j$ (rises with wear)", fontsize=6.8, va="center")
+    ax.text(48, 84.5, "indicator $h_j$ rises with wear", fontsize=8.0, va="center")
     for j, v in enumerate(hb):
         worn = j == 2
         ax.add_patch(plt.Rectangle((bx0 + j * bw + 0.5, by0), bw - 1.0, v * sy, fc=C_R if worn else "#BDBDBD",
                                    ec="none", zorder=3))
-        ax.text(bx0 + j * bw + bw / 2, by0 - 1.4, f"J{j + 1}", ha="center", va="top", fontsize=6.5,
+        ax.text(bx0 + j * bw + bw / 2, by0 - 1.4, f"J{j + 1}", ha="center", va="top", fontsize=8.0,
                 color=C_R if worn else "0.3", fontweight="bold" if worn else "normal")
     ax.plot([bx0, bx0 + 6 * bw], [by0, by0], color="0.4", lw=0.5, zorder=3)
     ax.plot([bx0, bx0 + 6 * bw], [by0 + med * sy] * 2, color="0.2", lw=0.6, ls=(0, (2, 1.2)), zorder=4)
-    ax.text(bx0 + 6 * bw + 0.8, by0 + med * sy, "median of\nthe others", fontsize=6.5, va="center",
+    ax.text(bx0 + 6 * bw + 0.8, by0 + med * sy, "median of\nthe others", fontsize=8.0, va="center",
             color="0.25", linespacing=1.05)
     xa = bx0 + 2 * bw + bw / 2
     ax.add_patch(FancyArrowPatch((xa + 3.0, by0 + med * sy), (xa + 3.0, by0 + hb[2] * sy), arrowstyle="<|-|>",
                                  mutation_scale=4.5, color="0.1", lw=0.6, zorder=5))
-    ax.text(xa + 3.8, by0 + (med + hb[2]) / 2 * sy, "$d_3$", fontsize=7.0, va="center", zorder=5)
-    ax.text(67, 55.0, "$d_j = z_j - \\mathrm{median}_{i\\neq j}\\, z_i$", ha="center", va="center", fontsize=7.0)
-    ax.text(67, 51.2, "a change in all joints cancels in $d$", ha="center", va="center", fontsize=6.5,
+    ax.text(xa + 3.8, by0 + (med + hb[2]) / 2 * sy, "$d_3$", fontsize=8.0, va="center", zorder=5)
+    ax.text(67, 55.0, "$d_j = z_j - \\mathrm{median}_{i\\neq j}\\, z_i$", ha="center", va="center", fontsize=8.0)
+    ax.text(67, 51.2, "a change in all joints cancels in $d$", ha="center", va="center", fontsize=8.0,
             color="0.35", style="italic")
-    ax.text(48, 46.6, "12 columns per cycle:", fontsize=6.8, va="center")
+    ax.text(48, 46.6, "12 columns per cycle:", fontsize=8.0, va="center")
     for i in range(12):
         ax.add_patch(plt.Rectangle((51 + i * 2.95, 38.0), 2.95, 2.9, fc="#BDBDBD" if i < 6 else "#C6DBEF",
                                    ec="0.35", lw=0.35, zorder=3))
-    ax.text(51 + 3 * 2.95, 41.6, "raw $h$", ha="center", va="bottom", fontsize=6.5, color="0.3")
-    ax.text(51 + 9 * 2.95, 41.6, "peer $d$", ha="center", va="bottom", fontsize=6.5, color="0.3")
+    ax.text(51 + 3 * 2.95, 41.6, "raw $h$", ha="center", va="bottom", fontsize=8.0, color="0.3")
+    ax.text(51 + 9 * 2.95, 41.6, "peer $d$", ha="center", va="bottom", fontsize=8.0, color="0.3")
     c3 = cols.index(8)
     mid, slow, r = tr["sm"][m, 1, c3], tr["sm"][m, 2, c3], tr["r"][m, c3]
     p3 = sub_ax(97, 46, 135, 81)
@@ -482,17 +482,17 @@ def fig_architecture() -> None:
     p3.set_xticks([]); p3.set_yticks([])
     for s in p3.spines.values():
         s.set_visible(True); s.set_linewidth(0.4); s.set_color("0.5")
-    p3.text(0.885, 0.45, "slow wear", ha="center", va="top", fontsize=6.5, color="0.3")
-    p3.text(0.47, -0.55, "level", color=C_MID, fontsize=6.8, va="center")
+    p3.text(0.885, 0.45, "slow wear", ha="center", va="top", fontsize=8.0, color="0.3")
+    p3.text(0.475, 0.5, "level", color=C_MID, fontsize=8.0, va="center")
     p3.annotate("self-updating reference\nfollows the wear", (0.93, slow[np.searchsorted(x, 0.93)]),
-                (0.66, 0.15), fontsize=6.5, color=C_S, ha="center", va="top", linespacing=1.1,
+                (0.66, 0.15), fontsize=8.0, color=C_S, ha="center", va="top", linespacing=1.1,
                 arrowprops=dict(arrowstyle="-", color=C_S, lw=0.5))
     p3.annotate("one-way reference $r$\nholds, so the gap grows", (0.84, r[np.searchsorted(x, 0.84)]),
-                (0.62, -3.35), fontsize=6.5, color=C_R, ha="center", va="center", linespacing=1.1,
+                (0.62, -3.35), fontsize=8.0, color=C_R, ha="center", va="center", linespacing=1.1,
                 arrowprops=dict(arrowstyle="-", color=C_R, lw=0.5))
-    ax.text(115.5, 40.6, "$r_t = \\min(r_{t-1},\\, m^{s}_t)$", ha="center", va="center", fontsize=7.5,
+    ax.text(115.5, 40.6, "$r_t = \\min(r_{t-1},\\, m^{s}_t)$", ha="center", va="center", fontsize=8.0,
             color=C_R)
-    ax.text(115.5, 36.3, "follows falls, holds on rises", ha="center", va="center", fontsize=6.8,
+    ax.text(115.5, 36.3, "follows falls, holds on rises", ha="center", va="center", fontsize=8.0,
             color="0.35", style="italic")
 
     sc, al, acol = tr["score"][m], tr["alarm"][m] == 1, tr["alarm_col"][m]
@@ -505,40 +505,40 @@ def fig_architecture() -> None:
     p4.set_xticks([]); p4.set_yticks([])
     for s in p4.spines.values():
         s.set_visible(True); s.set_linewidth(0.4); s.set_color("0.5")
-    p4.text(0.46, 1.04, "threshold", fontsize=6.5, va="bottom", color="0.2")
-    p4.text(0.955, 1.55, "alarms on J3", fontsize=6.5, va="center", ha="right", color=C_R)
-    ax.text(160, 56.5, "alarm names a joint", ha="center", va="center", fontsize=6.8)
+    p4.text(0.46, 1.04, "threshold", fontsize=8.0, va="bottom", color="0.2")
+    p4.text(0.955, 1.55, "alarms on J3", fontsize=8.0, va="center", ha="right", color=C_R)
+    ax.text(160, 56.5, "alarm names a joint", ha="center", va="center", fontsize=8.0)
     for j in range(6):
         cx = 147.5 + j * 5.0
         worn = j == 2
         ax.add_patch(Circle((cx, 51), 1.9, fc=C_R if worn else "white", ec=C_R if worn else "0.45", lw=0.6,
                             zorder=3))
-        ax.text(cx, 51, f"{j + 1}", ha="center", va="center", fontsize=6.5, color="white" if worn else "0.3",
+        ax.text(cx, 51, f"{j + 1}", ha="center", va="center", fontsize=8.0, color="white" if worn else "0.3",
                 fontweight="bold" if worn else "normal", zorder=4)
-    ax.text(160, 45.0, "peer column: one joint (Tier 1)\nraw column: whole robot (Tier 2)",
-            ha="center", va="center", fontsize=6.5, color="0.3", linespacing=1.2)
-    ax.text(160, 38.2, "family-wise false-alarm\nrate 5 %", ha="center", va="center", fontsize=6.5,
+    ax.text(160, 45.0, "peer: one joint (Tier 1)\nraw: whole robot (Tier 2)",
+            ha="center", va="center", fontsize=8.0, color="0.3", linespacing=1.2)
+    ax.text(160, 38.2, "nominal family-wise\nlevel 5 %", ha="center", va="center", fontsize=8.0,
             color="0.3", linespacing=1.2)
 
     RE = dict(color=C_R, lw=0.9, ls=(0, (3, 1.5)))
     _line(ax, [(150, TOP0), (150, 31.2), (124, 31.2), (124, TOP0 - 0.2)], **RE)
-    ax.text(137, 30.7, "re-arm on alarm", ha="center", va="top", fontsize=6.8, color=C_R)
+    ax.text(137, 30.7, "re-arm on alarm", ha="center", va="top", fontsize=8.0, color=C_R)
 
     _panel_box(ax, 45, 3, 178, 26, None, "Offline calibration", None, fc="white", ec="0.55", ls=(0, (4, 2)))
-    ax.text(100, 21.8, "healthy cycles only, once", fontsize=6.8, color="0.4", style="italic", va="center")
+    ax.text(100, 21.8, "healthy cycles only, once", fontsize=8.0, color="0.4", style="italic", va="center")
     _mbox(ax, 50, 6, 98, 18, fc="#F7F7F7", ec="0.5", lw=0.6)
-    ax.text(74, 12, "per-task mean and sd of every column\n($\\mu_k$, $\\sigma_k$): makes tasks comparable",
-            ha="center", va="center", fontsize=6.8, linespacing=1.25)
+    ax.text(74, 12, "per-task mean and sd per column\n($\\mu_k$, $\\sigma_k$) make tasks comparable",
+            ha="center", va="center", fontsize=8.0, linespacing=1.25)
     _mbox(ax, 120, 6, 175, 18, fc="#F7F7F7", ec="0.5", lw=0.6)
     ax.text(147.5, 12, "block bootstrap of the whole loop\nthreshold $h_c$ per column",
-            ha="center", va="center", fontsize=6.8, linespacing=1.25)
+            ha="center", va="center", fontsize=8.0, linespacing=1.25)
     CAL = dict(color="0.45", lw=0.7, ls=(0, (2.5, 1.5)))
     _line(ax, [(74, 18), (74, TOP0 - 0.2)], **CAL)
     _line(ax, [(166, 18), (166, TOP0 - 0.2)], **CAL)
 
     _panel_box(ax, 2, 3, 40, 26, None, "Evidence", None, fc="white", ec="0.55")
-    ax.text(5, 18.6, "real wear: gearbox campaigns\n(ME-AD), KUKA KR16 wear test\n"
-                     "no fault: NIST UR5\nsynthetic wear: voraus-AD", fontsize=6.8, va="top", linespacing=1.3,
+    ax.text(5, 18.6, "real wear: ME-AD gearbox,\nKUKA KR16 oil leak\n"
+                     "no fault: NIST UR5\nsynthetic wear: voraus-AD", fontsize=8.0, va="top", linespacing=1.3,
             color="0.2")
 
     savefig(fig, "architecture")
@@ -560,11 +560,11 @@ def fig_architecture() -> None:
 MASK_ROWS = [
     ("E1f1_mid", "ae", "finetune", "AE, fine-tune"),
     ("E1f1_mid", "ae", "adabn", "AE, AdaBN"),
-    ("E1f1_mid", "ae", "conformal_adaptive", "AE, adaptive threshold"),
+    ("E1f1_mid", "ae", "conformal_adaptive", "AE, rolling quantile"),
     ("E1f1_mid", "vae", "finetune", "VAE, fine-tune"),
     ("E1f1_mid", "vae", "adabn", "VAE, AdaBN"),
     ("E1f1_mid", "iforest", "finetune", "Isolation Forest, refit"),
-    ("E1f1_mid", "iforest", "conformal_adaptive", "Isolation Forest, adaptive threshold"),
+    ("E1f1_mid", "iforest", "conformal_adaptive", "Isolation Forest, rolling quantile"),
     ("E1f1_mvtflow", "mvtflow", "finetune", "MVT-Flow, fine-tune"),
     ("E1f1_moment", "moment", "finetune_head", "MOMENT, head fine-tune"),
     ("E1f1_moment", "moment", "finetune_online", "MOMENT, online fine-tune"),
@@ -611,9 +611,9 @@ def fig_masking() -> None:
     for yi, r in zip(y, rows):
         worse = r["miss_a"] > r["miss_f"]
         b.text(1.03, yi, f"{r['miss_f']} → {r['miss_a']}", transform=b.get_yaxis_transform(), va="center",
-               fontsize=7.5, color=C_S if worse else "0.35", fontweight="bold" if worse else "normal")
-    b.text(1.03, n - 0.35, "failures missed\n(of 5 seeds)", transform=b.get_yaxis_transform(),
-           va="bottom", fontsize=7.0)
+               fontsize=8.0, color=C_S if worse else "0.35", fontweight="bold" if worse else "normal")
+    b.text(1.03, n - 0.35, "missed\nfailures\n(of 5)", transform=b.get_yaxis_transform(),
+           va="bottom", fontsize=8.0)
     from matplotlib.lines import Line2D
     fig.legend([Line2D([], [], marker="o", color=C_F, ls=""), Line2D([], [], marker="s", color=C_S, ls="")],
                ["same detector, never updated", "same detector, self-updating (median; dots = seeds)"],
@@ -675,7 +675,7 @@ def fig_benchmarks() -> None:
         a.plot([lr, hr], [yi - 0.14] * 2, color=C_R, lw=1.0)
         a.plot(mf, yi + 0.14, "o", color=C_F, ms=4.5)
         a.plot(mr, yi - 0.14, "s", color=C_R, ms=4.5)
-        a.text(1.02, yi, f"{dr}/{nr}", transform=a.get_yaxis_transform(), va="center", fontsize=7.5, color="0.3")
+        a.text(1.02, yi, f"{dr}/{nr}", transform=a.get_yaxis_transform(), va="center", fontsize=8.0, color="0.3")
         txt.append((lab, mr, mf))
     a.set_yticks(y, [t[0] for t in BENCH])
     a.tick_params(axis="y", length=0)
@@ -683,7 +683,7 @@ def fig_benchmarks() -> None:
     a.set_xlim(0, 500)
     a.grid(axis="x", color="0.92", lw=0.5)
     a.set_axisbelow(True)
-    a.text(1.02, len(BENCH) - 0.45, "detected /\nstreams", transform=a.get_yaxis_transform(), fontsize=7.0, va="bottom")
+    a.text(1.02, len(BENCH) - 0.45, "detected /\nstreams", transform=a.get_yaxis_transform(), fontsize=8.0, va="bottom")
     from matplotlib.lines import Line2D
     a.legend([Line2D([], [], marker="o", color=C_F), Line2D([], [], marker="s", color=C_R)],
              ["frozen (never updated)", "RATCHET-2X (median, 95% CI)"], loc="upper left", bbox_to_anchor=(-0.55, -0.25), ncol=2, frameon=False)
@@ -699,7 +699,7 @@ def fig_benchmarks() -> None:
     b.set_xlabel("Wear speed (healthy SD per cycle)")
     b.set_ylabel("Median delay (cycles)")
     b.legend([Line2D([], [], color=C_F, lw=1.2), Line2D([], [], color=C_R, lw=1.2), Line2D([], [], color="0.4", ls="-", marker="o", ms=3), Line2D([], [], color="0.4", ls="--", marker="^", ms=3)],
-             ["frozen", "RATCHET-2X", "no task changes", "task changes"], frameon=False, fontsize=7.0, loc="upper right")
+             ["frozen", "RATCHET-2X", "no task changes", "task changes"], frameon=False, fontsize=8.0, loc="lower left", borderaxespad=0.2, handlelength=1.6)
     from matplotlib.ticker import ScalarFormatter, NullFormatter
     b.yaxis.set_major_formatter(ScalarFormatter()); b.yaxis.set_minor_formatter(NullFormatter())
     b.set_yticks([50, 100, 200, 400])
@@ -743,14 +743,14 @@ def fig_matched() -> None:
         a.scatter(i - 0.18 + (d.seed - 2) * 0.05, d.frozen_delay, s=12, color=C_F, zorder=2, marker="o")
         a.scatter(i + 0.18 + (d.seed - 2) * 0.05, d.delay, s=12, color=C_R, zorder=2, marker="s")
         a.text(i, (100 if fam == "f1" else 115), f"median\n{int(np.median(d.delay))} vs {int(np.median(d.frozen_delay))}",
-               ha="center", va="bottom", fontsize=7.5)
+               ha="center", va="bottom", fontsize=8.0)
     a.set_xticks([0, 1], [l for _, l in fams])
     a.set_xlim(-0.6, 1.6)
     a.set_ylim(0, 260)
     a.set_ylabel("Detection delay (cycles)")
     from matplotlib.lines import Line2D
     a.legend([Line2D([], [], marker="o", color=C_F, ls=""), Line2D([], [], marker="s", color=C_R, ls="")],
-             ["frozen", "RATCHET-2X"], frameon=False, loc="lower right", fontsize=7.5)
+             ["frozen", "RATCHET-2X"], frameon=False, loc="upper left", fontsize=8.0)
     title(a, "a", "Real wear, equal false alarms", x=-0.42)
 
     order = [("E1f1", k) for k in ["ae", "vae", "iforest", "mvtflow", "moment", "moment_norevin", "candi", "m2n2",
@@ -769,10 +769,10 @@ def fig_matched() -> None:
                 fc, ec = C_F, C_F
             b.scatter(xi, yi, s=22, marker="s", facecolor=fc, edgecolor=ec, lw=0.6)
         wins.append(int(c.win.sum()))
-        b.text(13.2, yi, f"{wins[-1]}/13", va="center", fontsize=7.5)
+        b.text(13.2, yi, f"{wins[-1]}/13", va="center", fontsize=8.0)
         labs.append(f"{DET_NAME[det]}" + (" (KUKA)" if g == "E4" else ""))
     cs = sorted(cur.c_frozen.unique())
-    b.set_xticks(range(13), [f"{v:g}" for v in cs], fontsize=6.2)
+    b.set_xticks(range(13), [f"{v:g}" for v in cs], fontsize=8.0, rotation=90)
     b.set_yticks(y, labs)
     b.tick_params(axis="y", length=0)
     b.set_xlim(-0.7, 14.4)
@@ -781,11 +781,11 @@ def fig_matched() -> None:
         b.spines[s].set_visible(False)
     b.legend([Line2D([], [], marker="s", color=C_R, ls=""), Line2D([], [], marker="s", color=C_F, ls=""),
               Line2D([], [], marker="s", mfc="white", mec="0.6", ls="")],
-             ["RATCHET no slower", "RATCHET slower", "false-alarm rates not matchable"],
-             frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(-0.55, -0.31), fontsize=7.0, handletextpad=0.2,
+             ["RATCHET no slower", "RATCHET slower", "rates not matchable"],
+             frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(-0.45, -0.36), fontsize=8.0, handletextpad=0.2,
              columnspacing=1.0)
     title(b, "b", "On learned-detector scores, RATCHET rarely wins", x=-0.55)
-    fig.subplots_adjust(left=0.11, right=0.96, top=0.86, bottom=0.32)
+    fig.subplots_adjust(left=0.11, right=0.96, top=0.86, bottom=0.36)
     savefig(fig, "matched")
     f1 = mp[mp.family == "f1"]
     f2 = mp[mp.family == "f2"]
@@ -838,13 +838,13 @@ def fig_localisation() -> None:
     for i in range(6):
         for jj in range(6):
             if conf[i, jj]:
-                a.text(jj, i, f"{conf[i, jj]}", ha="center", va="center", fontsize=7.5,
+                a.text(jj, i, f"{conf[i, jj]}", ha="center", va="center", fontsize=8.0,
                        color="white" if conf[i, jj] > 6 else "black")
     a.set_xticks(range(6), [f"J{i}" for i in range(1, 7)])
     a.set_yticks(range(6), [f"J{i}" for i in range(1, 7)])
     a.set_xlabel("Joint named by the alarm")
     a.set_ylabel("Worn joint")
-    a.set_title(f"$\\bf{{(a)}}$  One worn joint: named in {np.trace(conf)}/{conf.sum()}", loc="left", x=-0.3,
+    a.set_title(f"$\\bf{{(A)}}$  One worn joint: named in {np.trace(conf)}/{conf.sum()}", loc="left", x=-0.3,
                 fontsize=8.0)
 
 
@@ -856,7 +856,7 @@ def fig_localisation() -> None:
             b.add_patch(plt.Rectangle((jj - 0.45, i - 0.45), 0.9, 0.9, fc="#E3E3E3" if isw else "white",
                                       ec=C_R if isw else "0.85", lw=0.6))
             if multi[i, jj]:
-                b.text(jj, i, f"{multi[i, jj]}", ha="center", va="center", fontsize=7.5,
+                b.text(jj, i, f"{multi[i, jj]}", ha="center", va="center", fontsize=8.0,
                        color=C_R if isw else "black", fontweight="bold" if isw else "normal")
     b.set_xlim(-0.6, 5.6)
     b.set_ylim(len(sets) - 0.4, -0.6)
@@ -868,16 +868,16 @@ def fig_localisation() -> None:
     b.set_xlabel("Joint named by the alarm")
     b.set_ylabel("Worn joints")
     n_ok = sum(multi[i, list(worn[i])].sum() for i in range(len(sets)))
-    b.set_title(f"$\\bf{{(b)}}$  2-3 worn joints (shaded): one named in {n_ok}/{multi.sum()}", loc="left", x=-0.35, fontsize=8.0)
+    b.set_title(f"$\\bf{{(B)}}$  2-3 worn joints (shaded): one named in {n_ok}/{multi.sum()}", loc="left", x=-0.35, fontsize=8.0)
 
 
     c.bar([0, 1], [g_raw, g_peer], color=["0.55", C_R], width=0.6)
     for x_, v in ((0, g_raw), (1, g_peer)):
-        c.text(x_, v + 1.5, str(v), ha="center", fontsize=7.5)
+        c.text(x_, v + 1.5, str(v), ha="center", fontsize=8.0)
     c.set_xticks([0, 1], ["whole robot\n(raw)", "one joint\n(peer)"])
     c.set_ylabel(f"Streams (of {g_n})")
     c.set_ylim(0, g_n * 1.12)
-    c.set_title(f"$\\bf{{(c)}}$  Wear on all joints", loc="left", x=-0.6, fontsize=8.0)
+    c.set_title(f"$\\bf{{(C)}}$  Wear on all joints", loc="left", x=-0.6, fontsize=8.0)
 
     savefig(fig, "localisation")
     CAPTIONS["localisation"] = (

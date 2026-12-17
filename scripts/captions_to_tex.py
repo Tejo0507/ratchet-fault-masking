@@ -5,7 +5,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CAPTIONS = REPO / "paper" / "figures" / "RATCHET_CAPTIONS.md"
-WIDTH = {"method_block": "0.88\\textwidth"}
+WIDTH = {}
 MAIN = ["architecture", "method_block", "masking", "mechanism", "benchmarks", "matched", "localisation"]
 SUPP = []
 
