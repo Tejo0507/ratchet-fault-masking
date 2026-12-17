@@ -4,7 +4,7 @@
 
 **Measuring, predicting and preventing it, with RATCHET-2X**
 
-[![Tests](https://github.com/Tejo0507/fault-masking/actions/workflows/tests.yml/badge.svg)](https://github.com/Tejo0507/fault-masking/actions/workflows/tests.yml)
+[![Tests](https://github.com/Tejo0507/ratchet-fault-masking/actions/workflows/tests.yml/badge.svg)](https://github.com/Tejo0507/ratchet-fault-masking/actions/workflows/tests.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Paper](https://img.shields.io/badge/paper-Frontiers%20in%20Robotics%20and%20AI-lightgrey.svg)](#citation)
@@ -69,8 +69,8 @@ The code is in [`src/fmask/oneway.py`](src/fmask/oneway.py).
 Python 3.11 or newer. Install PyTorch for your platform from [pytorch.org](https://pytorch.org/get-started/locally/), then:
 
 ```bash
-git clone https://github.com/Tejo0507/fault-masking.git
-cd fault-masking
+git clone https://github.com/Tejo0507/ratchet-fault-masking.git
+cd ratchet-fault-masking
 pip install -r requirements.txt
 pip install -e .
 ```
@@ -188,6 +188,6 @@ We thank the authors of ME-AD, the KUKA KR16 wear test, voraus-AD, the NIST UR5 
 
 ## Contact
 
-T. Grace Shalini (corresponding author), gracesht@srmist.edu.in. For questions about the code, please [open an issue](https://github.com/Tejo0507/fault-masking/issues).
+T. Grace Shalini (corresponding author), gracesht@srmist.edu.in. For questions about the code, please [open an issue](https://github.com/Tejo0507/ratchet-fault-masking/issues).
 
 Department of Computational Intelligence and Department of Computing Technologies, School of Computing, SRM Institute of Science and Technology, Kattankulathur, Tamil Nadu, India.

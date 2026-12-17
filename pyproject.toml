@@ -36,8 +36,8 @@ dependencies = [
 test = ["pytest==9.2.0"]
 
 [project.urls]
-Homepage = "https://github.com/Tejo0507/fault-masking"
-Issues = "https://github.com/Tejo0507/fault-masking/issues"
+Homepage = "https://github.com/Tejo0507/ratchet-fault-masking"
+Issues = "https://github.com/Tejo0507/ratchet-fault-masking/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
