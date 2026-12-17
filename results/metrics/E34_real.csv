@@ -1,0 +1,20 @@
+monitor,dataset,runs,fa_per_1000,detected,median_delay
+"CUSUM (E4, k 0.5, raw)",kuka,5,17.82,5/5,0.0
+CUSUM-12,kuka,0,,,
+CUSUM-12-k0.25,kuka,0,,,
+CUSUM-k0.25,kuka,5,10.68,5/5,4.9316666666668425
+RATCHET-2 (KUKA has no peer columns),kuka,5,2.57,5/5,7.397500000000036
+"CUSUM (E4, k 0.5, raw)",me_ad_f1,5,10.68,5/5,242.0
+CUSUM-12,me_ad_f1,5,61.99,5/5,19.0
+CUSUM-12-k0.25,me_ad_f1,5,32.32,5/5,39.0
+CUSUM-k0.25,me_ad_f1,5,6.65,5/5,342.0
+RATCHET-2X,me_ad_f1,5,20.73,5/5,18.0
+CUSUM-12,me_ad_f2,5,26.29,5/5,50.0
+CUSUM-12-k0.25,me_ad_f2,5,13.85,5/5,60.0
+CUSUM-k0.25,me_ad_f2,5,12.6,5/5,204.0
+RATCHET-2X,me_ad_f2,5,6.09,5/5,70.0
+"CUSUM (E4, k 0.5, raw)",nist,3,0.0,,
+CUSUM-12,nist,5,0.0,,
+CUSUM-12-k0.25,nist,5,0.0,,
+CUSUM-k0.25,nist,5,0.0,,
+RATCHET-2X,nist,5,0.0,,

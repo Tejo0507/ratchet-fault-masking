@@ -13,9 +13,10 @@ from e30_eval import collect
 VARIANTS = {"CUSUM-12": "E34_cusum12", "CUSUM-k0.25": "E34_cusumk025", "CUSUM-12-k0.25": "E34_cusum12k025"}
 REAL = ["me_ad_f1", "me_ad_f2", "kuka", "nist"]
 REFS = {
-    "RATCHET-2X": {"me_ad_f1": ("E29_meadf1_sweep", "ratchet2_aug_ra_c1"),
-                   "me_ad_f2": ("E29_meadf2_sweep", "ratchet2_aug_ra_c1"),
-                   "kuka": ("E4_kuka_owa", "ratchet2"), "nist": ("E24_nist", "ratchet2_aug")},
+    "RATCHET-2X": {"me_ad_f1": ("E29_meadf1_sweep", "ratchet2_aug_c1"),
+                   "me_ad_f2": ("E29_meadf2_sweep", "ratchet2_aug_c1"),
+                   "nist": ("E24_nist", "ratchet2_aug")},
+    "RATCHET-2 (KUKA has no peer columns)": {"kuka": ("E4_kuka_owa", "ratchet2")},
     "CUSUM (E4, k 0.5, raw)": {"me_ad_f1": ("E1f1_owa_repro", "cusum"), "kuka": ("E4_kuka_owa", "cusum"),
                                "nist": ("E3_owa_nist", "cusum")},
 }
@@ -68,18 +69,18 @@ def main():
             x[key + ["delay", "detected", "pre_alarms"]], on=key, suffixes=("_c", "_x"))
         p["dc"], p["dx"] = inf(p.delay_c), inf(p.delay_x)
         p["ratio"] = p.dx / p.dc
-        cells = p.groupby(["cond", "slope"]).agg(n=("stream", "size"), variant=("dc", "median"),
+        cells = p.groupby(["cond", "slope"]).agg(n=("stream", "size"), cusum=("dc", "median"),
                                                   ratchet2x=("dx", "median"), ratio=("ratio", "median"),
                                                   variant_detected=("detected_c", "sum")).reset_index()
         cells.insert(0, "variant", name)
         allcells.append(cells)
         print(f"\n{name} vs RATCHET-2X (full re-arm), median delay and median paired ratio, 20 fresh streams")
-        print(cells.round(3).to_string(index=False))
+        print(cells.round({"ratio": 3}).to_string(index=False))
         c1 = int(p.detected_c.sum()) == len(p) == 160
         tk = p[p.cond == "tasks"]
         pv = wilcoxon(tk.dx, tk.dc, alternative="less").pvalue
         tkc = cells[cells.cond == "tasks"]
-        lower = bool((tkc.ratchet2x < tkc.variant).all())
+        lower = bool((tkc.ratchet2x < tkc.cusum).all())
         c2 = pv < 0.05 and lower
         r3 = p[p.cond == "notask"].ratio.median()
         c3 = r3 <= 1.1
