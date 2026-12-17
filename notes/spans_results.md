@@ -1,6 +1,6 @@
 # E21 results: RATCHET-2X span sensitivity
 
-Protocol: `notes/spans_protocol.md` (6d7e9f1), fixed before the runs. Evaluation: `scripts/e21_eval.py`. No tracebacks.
+Protocol: `notes/spans_protocol.md` (bc587c2), fixed before the runs. Evaluation: `scripts/e21_eval.py`. No tracebacks.
 
 | spans | ramps det / median | local det / median | excursion det / median | slope-0 alarms | ME-AD f1 det / delay / FA | ME-AD f2 det / delay / FA |
 |---|---|---|---|---|---|---|

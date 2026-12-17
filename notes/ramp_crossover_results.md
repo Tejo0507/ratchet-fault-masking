@@ -1,6 +1,6 @@
 # E30 results: plain ramps on 20 fresh streams (seeds 10-29)
 
-Protocol: `notes/ramp_crossover_protocol.md` (243e60f), committed before the runs. Runner: `tools/run_e30.sh` (60 jobs, no tracebacks). Evaluation: `scripts/e30_eval.py` → `results/metrics/E30_cells.csv`.
+Protocol: `notes/ramp_crossover_protocol.md` (c54f96c), committed before the runs. Runner: `tools/run_e30.sh` (60 jobs, no tracebacks). Evaluation: `scripts/e30_eval.py` → `results/metrics/E30_cells.csv`.
 
 E29 adopted full re-arm, so the hypotheses apply to it as well. Its delays are identical to RATCHET-2X's on every run here: no pre-onset alarms occur, so by A0 nothing differs.
 

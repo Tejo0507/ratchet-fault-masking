@@ -1,11 +1,11 @@
 # Bearing results: does the masking model predict real wear? (NASA IMS)
 
-Protocol: `notes/bearing_protocol.md`. Predictions: `notes/bearing_prediction.md`, committed in 331fc64 before any adaptive run on real wear. That note and its two CSVs (`bearing_prediction1_runs.csv`, `bearing_prediction2.csv`) were not changed afterwards. Their SHA-256 hashes still match after scoring.
+Protocol: `notes/bearing_protocol.md`. Predictions: `notes/bearing_prediction.md`, committed in 8623d35 before any adaptive run on real wear. That note and its two CSVs (`bearing_prediction1_runs.csv`, `bearing_prediction2.csv`) were not changed afterwards. Their SHA-256 hashes still match after scoring.
 
 Every table here is printed by `python -I scripts/bearing_test.py score`. `... results-check` confirms that every table line in this note is reproduced. Scoring reads the saved prediction CSVs; it does not recompute them.
 
 **What exactly was frozen.**
-- Commit 331fc64 (12 Dec 2026, 22:49 IST) contains `bearing_prediction.md`, with the group-level calls of both predictions, and the scripts.
+- Commit 8623d35 (12 Dec 2026, 22:49 IST) contains `bearing_prediction.md`, with the group-level calls of both predictions, and the scripts.
 - The two prediction CSVs live under `results/`, which git ignores (results are shared via Drive). Instead, their SHA-256 hashes were recorded right after that commit, outside the repo. Before scoring, the agent confirmed they match; after scoring, a separate re-check (sha256sum -c) confirmed it again.
 - The hashes:
   - `bearing_prediction2.csv` 9a5e2494…77bf

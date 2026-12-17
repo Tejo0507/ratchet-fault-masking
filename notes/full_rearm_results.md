@@ -1,6 +1,6 @@
 # E29 results: full re-arm (all smoothers acknowledge an alarm)
 
-Protocol: `notes/full_rearm_protocol.md` (85874b2), committed before the runs. Runner: `tools/run_e29.sh` (110 voraus jobs plus the ME-AD and score sweeps, no tracebacks). Evaluation: `scripts/e29_eval.py` → `results/metrics/E29_matched_phys.csv`, `E29_matched_scores.csv`.
+Protocol: `notes/full_rearm_protocol.md` (7c149a6), committed before the runs. Runner: `tools/run_e29.sh` (110 voraus jobs plus the ME-AD and score sweeps, no tracebacks). Evaluation: `scripts/e29_eval.py` → `results/metrics/E29_matched_phys.csv`, `E29_matched_scores.csv`.
 
 ## Decision
 

@@ -1,6 +1,6 @@
 # E16 results: RATCHET-2X (joint signals and peer contrasts in one RATCHET-2)
 
-Protocol: `notes/ratchet2x_protocol.md` (d9c794c), fixed before the runs. Runner: `tools/run_e16.sh` (no tracebacks). Evaluation: `scripts/e16_eval.py`.
+Protocol: `notes/ratchet2x_protocol.md` (70f0779), fixed before the runs. Runner: `tools/run_e16.sh` (no tracebacks). Evaluation: `scripts/e16_eval.py`.
 
 ## Decision
 

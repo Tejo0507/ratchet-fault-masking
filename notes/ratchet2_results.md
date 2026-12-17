@@ -1,6 +1,6 @@
 # E14 results: RATCHET-2 (multi-scale one-way reference, joint familywise thresholds)
 
-Protocol: `notes/ratchet2_protocol.md` (3ab19fb; matched-false-alarm addendum e6bef64), fixed before the runs. Runner: `tools/run_e14.sh` (logs in `D:\Robot_Anomaly_Detection\logs_e14`, no tracebacks). Evaluation: `scripts/e14_eval.py`.
+Protocol: `notes/ratchet2_protocol.md` (bfd2c0d; matched-false-alarm addendum ea9fd40), fixed before the runs. Runner: `tools/run_e14.sh` (logs in `D:\Robot_Anomaly_Detection\logs_e14`, no tracebacks). Evaluation: `scripts/e14_eval.py`.
 
 ## Decision (rule fixed before the runs)
 

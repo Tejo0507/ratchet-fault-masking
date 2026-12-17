@@ -1,6 +1,6 @@
 # E13 results: RATCHET and RATCHET-P on ME-AD family 2 (second independent real stream)
 
-Protocol: `notes/family2_protocol.md`, committed (251429d) before the runs. Runs: `run_owa.py --dataset me_ad_f2` (folder `E13_meadf2_owa`) and `--peer` (folder `E13_meadf2_peer`). Evaluation: `scripts/e13_eval.py` → `results/metrics/E13_per_run.csv`.
+Protocol: `notes/family2_protocol.md`, committed (0eed81c) before the runs. Runs: `run_owa.py --dataset me_ad_f2` (folder `E13_meadf2_owa`) and `--peer` (folder `E13_meadf2_peer`). Evaluation: `scripts/e13_eval.py` → `results/metrics/E13_per_run.csv`.
 
 The stream is campaign B, ops 2000-3100: 12,506 cycles, 400 final-phase (label 1) cycles. These are 8 operations that none of the earlier RATCHET results used, on the same robot and the same joint-3 gearbox. Seeds 0-4.
 

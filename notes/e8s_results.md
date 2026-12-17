@@ -1,6 +1,6 @@
 # E8S results: an injected excursion in real ME-AD detector scores, before the real wear
 
-Protocol: `notes/e8s_protocol.md`, commit 965efca (14 Dec 2026, 06:42), before the runs.
+Protocol: `notes/e8s_protocol.md`, commit 5fa7aca (14 Dec 2026, 06:42), before the runs.
 Evaluation: `python scripts/e8s_eval.py`. 9 detectors x 5 seeds x {RATCHET, frozen} x X in {3, 6};
 180 jobs, no errors.
 

@@ -1,6 +1,6 @@
 # E5CS results: Cox-Stuart trend test (CATS) vs RATCHET
 
-Protocol: `notes/coxstuart_protocol.md` (commit 81e2127, before the runs). Runs on 14 Dec 2026,
+Protocol: `notes/coxstuart_protocol.md` (commit 36e5700, before the runs). Runs on 14 Dec 2026,
 CPU. Evaluation: `python scripts/e5cs_eval.py` -> `results/metrics/E5CS_{e2lf,kuka}_per_run.csv`.
 RATCHET is the one-way monitor (`oneway` in code).
 

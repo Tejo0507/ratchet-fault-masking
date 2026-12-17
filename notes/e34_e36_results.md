@@ -1,6 +1,6 @@
 # E34-E36 results
 
-Protocols: `notes/e34_cusum_variants_protocol.md`, `notes/e35_ratchet_p_matched_protocol.md`, `notes/e36_long_horizon_protocol.md`, committed before any run (commit e36a233). Evaluation scripts committed before any result was read (878d7c1). Evaluation: `scripts/e34_eval.py`, `scripts/e35_eval.py`, `scripts/e36_eval.py`. All runs on CPU.
+Protocols: `notes/e34_cusum_variants_protocol.md`, `notes/e35_ratchet_p_matched_protocol.md`, `notes/e36_long_horizon_protocol.md`, committed before any run (commit 6334c8c). Evaluation scripts committed before any result was read (118789d). Evaluation: `scripts/e34_eval.py`, `scripts/e35_eval.py`, `scripts/e36_eval.py`. All runs on CPU.
 
 ## Deviations
 

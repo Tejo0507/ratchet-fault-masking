@@ -1,6 +1,6 @@
 # E9 results: the main conclusions do not depend on the smoothing span
 
-Protocol: `notes/e9_span_protocol.md`, commit 1d19072 (14 Dec 2026), before the runs.
+Protocol: `notes/e9_span_protocol.md`, commit 25ccbc7 (14 Dec 2026), before the runs.
 Evaluation: `python scripts/e9_eval.py`.
 
 All runs use 10 independent block-bootstrap streams per cell. Delays are medians [95% bootstrap

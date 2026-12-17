@@ -1,6 +1,6 @@
 # Results: RATCHET-S and E7 (harmless dip, then wear)
 
-Protocol: `notes/ratchet_s_protocol.md`, commit e46334c (14 Dec 2026 04:14), before every run here.
+Protocol: `notes/ratchet_s_protocol.md`, commit ef8bb37 (14 Dec 2026 04:14), before every run here.
 Evaluation: `python scripts/score_owa_eval.py && python scripts/ratchet_s_eval.py`, which writes
 `results/metrics/E7_per_run.csv`. All runs on CPU; no errors.
 
