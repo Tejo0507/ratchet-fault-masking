@@ -1,39 +1,39 @@
 \begin{table}[p]
 \centering
-\caption{Register of the experiment notes. For each note, the commit that added its protocol, written before the runs, and the commit that added its results, with the date. A dash means that the note has no separate protocol, as for the early masking runs, or no separate results note. All commits are in the project repository under the tag \texttt{results-freeze-2026-12-15}.}
+\caption{Register of the experiment notes. For each note, the experiment code used in the main text, the commit that added its protocol, written before the runs, and the commit that added its results, with the date. Notes without a code belong to the masking study of Section~\ref{M-sec:masking-protocol} or to the earlier monitors of Section~\ref{sec:earlier}. In the protocol column a dash means that the note had no protocol, which holds for the first masking runs, the runs of the published detectors and the first friction ramps (E2F, E2LF). In the results column a dash means that the results are in the paired note of the next row. All commits are in the history of the project repository.}
 \label{tab:register}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}lll@{\hspace{6pt}}lll@{}}
+\begin{tabular}{@{}llll@{\hspace{6pt}}llll@{}}
 \toprule
-Note & Protocol & Results & Note & Protocol & Results \\
+Note & Exp. & Protocol & Results & Note & Exp. & Protocol & Results \\
 \midrule
-baselines & -- & \texttt{520a682} 2026-12-12 & matched\_fa\_floor & \texttt{e42e24b} 2026-12-15 & \texttt{363efe6} 2026-12-15 \\
-bearing & \texttt{331fc64} 2026-12-12 & \texttt{ddc04af} 2026-12-12 & matched\_fa\_physics & \texttt{fa7d5f1} 2026-12-14 & \texttt{937868b} 2026-12-14 \\
-candi\_e1 & -- & \texttt{0711412} 2026-12-13 & moment\_e1 & -- & \texttt{94d629d} 2026-12-14 \\
-coxstuart & \texttt{81e2127} 2026-12-14 & \texttt{053569e} 2026-12-14 & mvtflow\_e1 & -- & \texttt{83c203f} 2026-12-12 \\
-e1 & \texttt{f5a40a5} 2026-12-11 & \texttt{5eb6a3a} 2026-12-12 & nist\_ratchet2x & \texttt{25bfd69} 2026-12-15 & \texttt{3d19dbe} 2026-12-15 \\
-e10\_beta & \texttt{02a3da8} 2026-12-14 & \texttt{3184927} 2026-12-14 & operating\_curve & \texttt{c1a98c6} 2026-12-15 & \texttt{1b50bbf} 2026-12-15 \\
-e2 & -- & \texttt{bb05f9c} 2026-12-12 & partial\_wear & \texttt{8bd3966} 2026-12-15 & \texttt{7600550} 2026-12-15 \\
-e2f & -- & \texttt{d34219d} 2026-12-13 & pooled\_calib & \texttt{c722b41} 2026-12-14 & \texttt{80495b4} 2026-12-14 \\
-e2l & -- & \texttt{73b652a} 2026-12-12 & ramp\_crossover & \texttt{243e60f} 2026-12-15 & \texttt{5ac18a7} 2026-12-15 \\
-e2lf & -- & \texttt{d34219d} 2026-12-13 & ratchet2 & \texttt{3ab19fb} 2026-12-14 & \texttt{cf1f877} 2026-12-14 \\
-e3 & -- & \texttt{be5c703} 2026-12-12 & ratchet2e & \texttt{a32c8ce} 2026-12-14 & \texttt{fb0ba3c} 2026-12-14 \\
-e8 & -- & \texttt{1b7497d} 2026-12-14 & ratchet2x & \texttt{d9c794c} 2026-12-14 & \texttt{c0bae53} 2026-12-14 \\
-e8\_bump & \texttt{74923ba} 2026-12-14 & -- & ratchet\_d & \texttt{559ec42} 2026-12-14 & \texttt{e81b4f8} 2026-12-14 \\
-e8s & \texttt{965efca} 2026-12-14 & \texttt{f9020dc} 2026-12-14 & ratchet\_p & \texttt{5bef68a} 2026-12-14 & \texttt{5c1bed9} 2026-12-14 \\
-e9\_span & \texttt{1d19072} 2026-12-14 & \texttt{fed7e12} 2026-12-14 & ratchet\_s & \texttt{e46334c} 2026-12-14 & \texttt{fd207d1} 2026-12-14 \\
-family2 & \texttt{251429d} 2026-12-14 & \texttt{eeb8cd1} 2026-12-14 & replicated & -- & \texttt{93b2c82} 2026-12-14 \\
-floor\_scores & \texttt{e5fc503} 2026-12-15 & \texttt{71a17a9} 2026-12-15 & replicated\_streams & \texttt{d18bab3} 2026-12-14 & -- \\
-floored\_ratchet & \texttt{9266694} 2026-12-15 & \texttt{165cd8c} 2026-12-15 & score\_owa & \texttt{85bbf15} 2026-12-14 & \texttt{053569e} 2026-12-14 \\
-full\_rearm & \texttt{85874b2} 2026-12-15 & \texttt{3bdedbf} 2026-12-15 & shewhart\_floor & \texttt{3f4a6e8} 2026-12-15 & \texttt{deaa1dd} 2026-12-15 \\
-guard\_v2 & -- & \texttt{af6a9d8} 2026-12-12 & spans & \texttt{6d7e9f1} 2026-12-15 & \texttt{da7091a} 2026-12-15 \\
-kuka & \texttt{4063cae} 2026-12-13 & \texttt{d34219d} 2026-12-13 & two\_level & -- & \texttt{73b652a} 2026-12-12 \\
-kuka\_temp & \texttt{4b3fc4c} 2026-12-13 & \texttt{2a1a1a5} 2026-12-13 & two\_tier & \texttt{516e476} 2026-12-15 & \texttt{c1968ae} 2026-12-15 \\
-localisation & \texttt{9187422} 2026-12-14 & \texttt{a68926a} 2026-12-15 & w1acas\_e1 & -- & \texttt{a370bdb} 2026-12-13 \\
-m2n2\_e1 & -- & \texttt{cc3fb9b} 2026-12-12 & wear\_rate & \texttt{3520303} 2026-12-15 & \texttt{66b4634} 2026-12-15 \\
-matched\_fa & \texttt{0a9f941} 2026-12-14 & \texttt{33d7d2d} 2026-12-14 & wear\_rate2 & \texttt{712d8ca} 2026-12-15 & \texttt{7cdf651} 2026-12-15 \\
-e33\_cusum & \texttt{752d080} 2026-12-17 & \texttt{eacb2e9} 2026-12-17 & & & \\
+baselines & & -- & \texttt{520a682} 2026-12-12 & matched\_fa\_floor & E27 & \texttt{e42e24b} 2026-12-15 & \texttt{363efe6} 2026-12-15 \\
+bearing & & \texttt{331fc64} 2026-12-12 & \texttt{ddc04af} 2026-12-12 & matched\_fa\_physics & E17 & \texttt{fa7d5f1} 2026-12-14 & \texttt{937868b} 2026-12-14 \\
+candi\_e1 & & -- & \texttt{0711412} 2026-12-13 & moment\_e1 & & -- & \texttt{94d629d} 2026-12-14 \\
+coxstuart & E5CS & \texttt{81e2127} 2026-12-14 & \texttt{053569e} 2026-12-14 & mvtflow\_e1 & & -- & \texttt{83c203f} 2026-12-12 \\
+e1 & & \texttt{f5a40a5} 2026-12-11 & \texttt{5eb6a3a} 2026-12-12 & nist\_ratchet2x & E24 & \texttt{25bfd69} 2026-12-15 & \texttt{3d19dbe} 2026-12-15 \\
+e10\_beta & E10 & \texttt{02a3da8} 2026-12-14 & \texttt{3184927} 2026-12-14 & operating\_curve & E31 & \texttt{c1a98c6} 2026-12-15 & \texttt{1b50bbf} 2026-12-15 \\
+e2 & & -- & \texttt{bb05f9c} 2026-12-12 & partial\_wear & E20 & \texttt{8bd3966} 2026-12-15 & \texttt{7600550} 2026-12-15 \\
+e2f & E2F & -- & \texttt{d34219d} 2026-12-13 & pooled\_calib & E18 & \texttt{c722b41} 2026-12-14 & \texttt{80495b4} 2026-12-14 \\
+e2l & & -- & \texttt{73b652a} 2026-12-12 & ramp\_crossover & E30 & \texttt{243e60f} 2026-12-15 & \texttt{5ac18a7} 2026-12-15 \\
+e2lf & E2LF & -- & \texttt{d34219d} 2026-12-13 & ratchet2 & E14 & \texttt{3ab19fb} 2026-12-14 & \texttt{cf1f877} 2026-12-14 \\
+e3 & & -- & \texttt{be5c703} 2026-12-12 & ratchet2e & E15 & \texttt{a32c8ce} 2026-12-14 & \texttt{fb0ba3c} 2026-12-14 \\
+e8\_bump & E8 & \texttt{74923ba} 2026-12-14 & -- & ratchet2x & E16 & \texttt{d9c794c} 2026-12-14 & \texttt{c0bae53} 2026-12-14 \\
+e8 & E8 & -- & \texttt{1b7497d} 2026-12-14 & ratchet\_d & E7 & \texttt{559ec42} 2026-12-14 & \texttt{e81b4f8} 2026-12-14 \\
+e8s & E8S & \texttt{965efca} 2026-12-14 & \texttt{f9020dc} 2026-12-14 & ratchet\_p & E12 & \texttt{5bef68a} 2026-12-14 & \texttt{5c1bed9} 2026-12-14 \\
+e9\_span & E9 & \texttt{1d19072} 2026-12-14 & \texttt{fed7e12} 2026-12-14 & ratchet\_s & E7 & \texttt{e46334c} 2026-12-14 & \texttt{fd207d1} 2026-12-14 \\
+family2 & E13 & \texttt{251429d} 2026-12-14 & \texttt{eeb8cd1} 2026-12-14 & replicated\_streams & E2LFR, E7R & \texttt{d18bab3} 2026-12-14 & -- \\
+floor\_scores & E28 & \texttt{e5fc503} 2026-12-15 & \texttt{71a17a9} 2026-12-15 & replicated & E2LFR, E7R & -- & \texttt{93b2c82} 2026-12-14 \\
+floored\_ratchet & E26 & \texttt{9266694} 2026-12-15 & \texttt{165cd8c} 2026-12-15 & score\_owa & E6S & \texttt{85bbf15} 2026-12-14 & \texttt{053569e} 2026-12-14 \\
+full\_rearm & E29 & \texttt{85874b2} 2026-12-15 & \texttt{3bdedbf} 2026-12-15 & shewhart\_floor & E32 & \texttt{3f4a6e8} 2026-12-15 & \texttt{deaa1dd} 2026-12-15 \\
+guard\_v2 & & -- & \texttt{af6a9d8} 2026-12-12 & spans & E21 & \texttt{6d7e9f1} 2026-12-15 & \texttt{da7091a} 2026-12-15 \\
+kuka & E4 & \texttt{4063cae} 2026-12-13 & \texttt{d34219d} 2026-12-13 & two\_level & & -- & \texttt{73b652a} 2026-12-12 \\
+kuka\_temp & E4T & \texttt{4b3fc4c} 2026-12-13 & \texttt{2a1a1a5} 2026-12-13 & two\_tier & E22 & \texttt{516e476} 2026-12-15 & \texttt{c1968ae} 2026-12-15 \\
+localisation & E19 & \texttt{9187422} 2026-12-14 & \texttt{a68926a} 2026-12-15 & w1acas\_e1 & & -- & \texttt{a370bdb} 2026-12-13 \\
+m2n2\_e1 & & -- & \texttt{cc3fb9b} 2026-12-12 & wear\_rate & E23 & \texttt{3520303} 2026-12-15 & \texttt{66b4634} 2026-12-15 \\
+matched\_fa & E11 & \texttt{0a9f941} 2026-12-14 & \texttt{33d7d2d} 2026-12-14 & wear\_rate2 & E25 & \texttt{712d8ca} 2026-12-15 & \texttt{7cdf651} 2026-12-15 \\
+e33\_cusum & E33 & \texttt{752d080} 2026-12-17 & \texttt{eacb2e9} 2026-12-17 & & & & \\
 \bottomrule
 \end{tabular}
 \end{table}

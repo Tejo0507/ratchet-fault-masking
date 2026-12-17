@@ -1,7 +1,7 @@
 \subsection{The RATCHET detector}
 \label{sec:ratchet}
 
-Following the asymmetry described in the Introduction, the RATCHET reference follows the signal downwards, absorbing harmless decreases, but never upwards, so the third term of Equation~\eqref{eq:decomp} stays at zero. Each result is followed by its proof, and Supplementary Section~S2.2 writes out the steps in more detail.
+Following the asymmetry described in the Introduction, the RATCHET reference follows the signal downwards, absorbing harmless decreases, but never upwards, so the third term of Equation~\eqref{eq:decomp} can never exceed the fall of the healthy stream's own running minimum after the onset, whatever the wear does. Each result is followed by its proof, and Supplementary Section~S2.2 writes out the steps in more detail.
 
 \subsubsection{Single-scale monitor}
 \label{sec:ratchet-def}
@@ -41,7 +41,7 @@ where $\bar c_k$ is the mean covariate of task $k$ in the fitting cycles.
 
 As in Section~\ref{sec:problem}, for one task and signal the worn stream is $z^w_t = z^0_t + w_t$, with wear $w_t \ge 0$ that is zero up to $t_0$ and non-decreasing afterwards. Equation~\eqref{eq:ewma} is linear, so $m^w_t = m^0_t + \bar w_t$ with $\bar w_t$ the non-negative, non-decreasing EWMA of $w_t$. All statements concern the period up to the first alarm after the onset, and $S^0_t$ and $S^w_t$ are the statistics on the healthy and the worn stream.
 
-\begin{proposition}[RATCHET absorbs no wear]
+\begin{proposition}[RATCHET absorbs no more than the healthy fall]
 \label{prop:noabsorb}
 For the RATCHET reference~\eqref{eq:ratchet} and every $t \ge t_0$ up to the first alarm after the onset,
 \begin{equation}
@@ -59,13 +59,13 @@ Let $r_{\mathrm{in}}$ be the level of the last reset before $t_0$, or the calibr
 where $u$ runs over the cycles since that reset and the inequality keeps only $u \le t_0$, where $\bar w_u = 0$. Adding $m^w_t = m^0_t + \bar w_t$ gives Equation~\eqref{eq:noabsorb}.
 \end{proof}
 
-The whole smoothed wear enters the statistic, on top of a healthy term that is non-negative on average. The proof uses neither the sign nor the monotonicity of the wear after $t_0$, so the bound also holds when the indicator falls back for a while. It uses only a running minimum of a causal linear smoothing, so it also covers the forms below.
+The whole smoothed wear enters the statistic, on top of a healthy term that is non-negative on average. Since $m^w_u \ge m^0_u$ for every $u$, also $r^w_t \ge r^0_t$, so the absorbed wear of Equation~\eqref{eq:decomp} satisfies $0 \le r^w_t - r^0_t \le r^0_{t_0} - r^0_t$. It is bounded by how far the healthy running minimum falls after the onset, a quantity of the healthy stream alone that does not depend on the size or speed of the wear, whereas for a symmetric reference it grows with the wear (Proposition~\ref{prop:symmetric}). The proof uses neither the sign nor the monotonicity of the wear after $t_0$, so the bound also holds when the indicator falls back for a while. It uses only a running minimum of a causal linear smoothing, so it also covers the forms below.
 
-The limit to the first alarm is where re-arming enters. A re-arm at time $a$ restarts the reference from the smoothed level $m^w_a = m^0_a + \bar w_a$, so the wear accumulated up to that alarm becomes the new baseline. That wear has already been reported. Until the next alarm the running minimum keeps $r^w_t \le m^w_a$, so $m^w_t - r^w_t \ge (m^0_t - m^0_a) + (\bar w_t - \bar w_a)$ and every further increase of the wear enters the statistic in full.
+The limit to the first alarm is where re-arming enters. A re-arm at time $a$ restarts the reference from the smoothed level $m^w_a = m^0_a + \bar w_a$, so the wear accumulated up to that alarm becomes the new baseline. If the alarm named this column, that wear has been reported. RATCHET-2X re-arms every column of the task at any alarm, however, so an alarm on another column also moves the wear accumulated so far into the baseline, and so does the burn-in of a task first seen after the onset. Until the next alarm the running minimum keeps $r^w_t \le m^w_a$, so $m^w_t - r^w_t \ge (m^0_t - m^0_a) + (\bar w_t - \bar w_a)$ and every further increase of the wear enters the statistic in full.
 
 \begin{corollary}[No masking boundary]
 \label{cor:delay}
-Assume that the healthy smoothed signal has bounded variance. (i) If $\bar w_t \to \infty$, the probability that RATCHET has raised no alarm by time $t$ tends to zero, whatever the speed of the wear. (ii) For a ramp $w_t = s\,(t - t_0)$ with $s > 0$, the delay along the mean path is about
+Assume that the healthy smoothed signal has bounded mean and variance. (i) If $\bar w_t \to \infty$, the probability that RATCHET has raised no alarm by time $t$ tends to zero, whatever the speed of the wear. (ii) For a ramp $w_t = s\,(t - t_0)$ with $s > 0$, the delay along the mean path is about
 \begin{equation}
   \tau \approx \ell + \frac{h\,\sigma_{\mathrm{eff}} - \Delta}{s},
   \qquad \ell = \frac{1-\alpha}{\alpha} = 12, \qquad \Delta = -\mathbb{E}\, r^0_{t_0} \ge 0 .
@@ -74,7 +74,7 @@ Assume that the healthy smoothed signal has bounded variance. (i) If $\bar w_t \
 \end{corollary}
 
 \begin{proof}
-(i) By Proposition~\ref{prop:noabsorb}, no alarm by $t$ requires $m^0_t - r^0_{t_0} \le h\,\sigma_{\mathrm{eff}} - \bar w_t$, whose probability tends to zero as $\bar w_t \to \infty$ by Chebyshev's inequality, since the left side has bounded variance. (ii) For a ramp, the EWMA recursion gives $\bar w_{t_0+\tau} = s\,[\tau - \ell\,(1 - (1-\alpha)^\tau)] \ge s\,(\tau - \ell)$, so an alarm is certain once $s\,(\tau - \ell)$ exceeds $h\,\sigma_{\mathrm{eff}} - (m^0_{t_0+\tau} - r^0_{t_0})$. Replacing this healthy term by its mean $\Delta$ gives Equation~\eqref{eq:delay}. Without an alarm before the onset the reference starts at zero and never rises, so $\Delta \ge 0$.
+(i) By Proposition~\ref{prop:noabsorb}, no alarm by $t$ requires $m^0_t - r^0_{t_0} \le h\,\sigma_{\mathrm{eff}} - \bar w_t$, whose probability tends to zero as $\bar w_t \to \infty$ by Chebyshev's inequality, since the left side has bounded mean and variance. (ii) For a ramp, the EWMA recursion gives $\bar w_{t_0+\tau} = s\,[\tau - \ell\,(1 - (1-\alpha)^\tau)] \ge s\,(\tau - \ell)$, so an alarm is certain once $s\,(\tau - \ell)$ exceeds $h\,\sigma_{\mathrm{eff}} - (m^0_{t_0+\tau} - r^0_{t_0})$. Replacing this healthy term by its mean $\Delta$ gives Equation~\eqref{eq:delay}. Without an alarm before the onset the reference starts at zero and never rises, so $\Delta \ge 0$.
 \end{proof}
 
 \begin{proposition}[A symmetric reference has a masking boundary]
@@ -84,12 +84,12 @@ For the symmetric reference with memory $L$ and a ramp of slope $s$, after the i
   S^w_t \;=\; S^0_t + \frac{s\,L}{\sigma_{\mathrm{eff}}} + o(1)
   \label{eq:symgap}
 \end{equation}
-for every $t$, however long the ramp has been running. Detection is certain only above the boundary
+for every $t$, however long the ramp has been running. Detection becomes certain as the ramp continues only above the boundary
 \begin{equation}
   s^\ast = \frac{h\,\sigma_{\mathrm{eff}}}{L},
   \label{eq:boundary}
 \end{equation}
-and below it the worn stream behaves like a healthy stream shifted by the constant $s L/\sigma_{\mathrm{eff}} < h$, so the chance of detection does not grow with the duration of the ramp.
+and below it the worn stream behaves like a healthy stream shifted by the constant $s L/\sigma_{\mathrm{eff}} < h$, so its alarm probability per cycle stops growing as the ramp continues.
 \end{proposition}
 
 \begin{proof}
@@ -118,7 +118,7 @@ Consider two scenarios with the same noise. In \emph{recovery}, the signal drops
 Up to $\tau$ the two scenarios have the same mean path and the same noise, so the signal values $(x_1, \dots, x_\tau)$ have the same joint distribution in both. Every alarm decision before $\tau$ is a function of these values and therefore has the same probability.
 \end{proof}
 
-A monitor that detects such wear early must therefore also alarm on harmless recoveries. Only information from outside the signal can break the tie, either a measured covariate (Equation~\ref{eq:cov}) or, for changes shared by all joints, the other joints of the same robot (Proposition~\ref{prop:peer}).
+A monitor that detects such wear before $\tau$ must therefore alarm on harmless recoveries with the same probability, and one that stays silent on recoveries, such as the frozen reference, detects such wear only after $\tau$. Only information from outside the signal can break the tie, either a measured covariate (Equation~\ref{eq:cov}) or, for changes shared by all joints, the other joints of the same robot (Proposition~\ref{prop:peer}).
 
 \begin{proposition}[Re-arming after an alarm]
 \label{prop:rearm}
@@ -145,14 +145,14 @@ and RATCHET-P applies RATCHET to $d_{t,1}, \dots, d_{t,J}$ instead of $z_{t,1}, 
 
 \begin{proposition}[Peer contrast]
 \label{prop:peer}
-(i) If a harmless change adds the same amount $c_t$ to every $z_{t,j}$, every $d_{t,j}$ is unchanged, and so are the statistic, the reference and the alarms of RATCHET-P. (ii) If wear adds $w_t \ge 0$ to joint $i$ only, then $d_{t,i}$ increases by exactly $w_t$ and Proposition~\ref{prop:noabsorb} applies to it, while for every other joint $j \ne i$ the change of $d_{t,j}$ is at most the gap between the two order statistics of $\{z_{t,k}\}_{k \ne j}$ that bracket the median. (iii) More generally, if wear raises a set $W$ of joints and joint $i \in W$ has at most $\lfloor (J-2)/2 \rfloor$ worn peers, $d_{t,i}$ keeps the wear of joint $i$ up to a bounded term that does not depend on the wear.
+(i) If a harmless change adds the same amount $c_t$ to every $z_{t,j}$, every $d_{t,j}$ is unchanged, and so are the statistic, the reference and the alarms of RATCHET-P. (ii) If wear adds $w_t \ge 0$ to joint $i$ only, then $d_{t,i}$ increases by exactly $w_t$ and Proposition~\ref{prop:noabsorb} applies to it, while for every other joint $j \ne i$ the change of $d_{t,j}$ is at most the gap between the two order statistics of $\{z_{t,k}\}_{k \ne j}$ that bracket the median. (iii) More generally, if wear raises a set $W$ of joints and joint $i \in W$ has at most $\lfloor (J-2)/2 \rfloor$ worn peers (two for $J = 6$), $d_{t,i}$ keeps the wear of joint $i$ up to a bounded term that does not depend on the wear.
 \end{proposition}
 
 \begin{proof}
 (i) A common shift moves the median of the peers equally, so $c_t$ cancels in Equation~\eqref{eq:peer}. (ii) Joint $i$ is left out of its own median, so $d_{t,i}$ rises by exactly $w_t$. For $j \ne i$, raising one of the $J-1 \ge 3$ peer values moves their median at most to the next order statistic. (iii) More than half of the $J-1$ peers of joint $i$ are unworn, so however far the worn peers rise, the median stays within the range of the unworn values, which does not depend on the wear.
 \end{proof}
 
-For changes common to all joints, the peer contrast resolves the ambiguity of Proposition~\ref{prop:dip} without a sensor. Wear identical on all joints is invisible to it, which is why RATCHET-2X keeps both kinds of column.
+For changes common to all joints, the peer contrast resolves the ambiguity of Proposition~\ref{prop:dip} without a sensor. Wear identical on all joints is invisible to it, which is why RATCHET-2X keeps both kinds of column. Part (i) needs the same shift on every joint in standardised units, which real changes of payload, speed or temperature meet only approximately, and a non-uniform return raised RATCHET-P alarms in 3 of 10 synthetic streams (Section~\ref{sec:res-mechanism}).
 
 \subsubsection{Multi-scale reference (RATCHET-2)}
 \label{sec:ratchet2}
@@ -166,7 +166,7 @@ To avoid choosing between a quick but noisy span and a quiet but lagging one, RA
 \end{equation}
 The thresholds are calibrated jointly. For a common tail level $\gamma$, $h_c(\gamma)$ is the $(1-\gamma)$ quantile of the bootstrap maxima of $S^c$, and bisection finds the largest $\gamma$ for which at most a share $\beta$ of bootstrap streams exceed any threshold, so the family-wise budget of single-scale RATCHET is spent across three time scales. After an alarm the reference and all channels are reset to the middle channel, $r_j, m^{\mathrm{f}}_j, m^{\mathrm{s}}_j \gets m^{\mathrm{m}}_j$, so a rising excursion is not reported again on the following cycles.
 
-\begin{proposition}[RATCHET-2 absorbs no wear and is as fast as its best channel]
+\begin{proposition}[RATCHET-2 keeps the wear and is as fast as its best channel]
 \label{prop:ratchet2}
 In the setting of Proposition~\ref{prop:noabsorb}, let $\bar w^c_t$ be the EWMA of $w_t$ with weight $\alpha_c$. (i) For every channel $c$ and every $t \ge t_0$ up to the first alarm after the onset, $m^{c,w}_t - r^w_t \ge (m^{c,0}_t - r^0_{t_0}) + \bar w^c_t$. (ii) For a ramp $w_t = s\,(t-t_0)$, the delay along the mean path is about
 \begin{equation}
@@ -189,7 +189,7 @@ RATCHET-2X runs RATCHET-2 on the $2J$ columns $(z_{t,1}, \dots, z_{t,J}, d_{t,1}
 
 \input{sections/figures/fig_method_block}
 
-\begin{corollary}[RATCHET-2X absorbs neither global nor local wear]
+\begin{corollary}[RATCHET-2X keeps global and local wear]
 \label{cor:ratchet2x}
 If wear adds $w_t \ge 0$ to any subset of joints, every column that the wear raises satisfies part (i) of Proposition~\ref{prop:ratchet2}. The raised columns are $z_{t,i}$ for each worn joint and, when the wear is local, $d_{t,i}$ as well. The delay is therefore at most the smaller of the RATCHET-2 delays on the $z$ columns and on the $d$ columns, each at the thresholds of the combined calibration.
 \end{corollary}
@@ -205,7 +205,7 @@ The detector therefore needs no prior knowledge of whether a fault is local or g
   c^\ast_t = \arg\max_{c} \max_{k} \frac{m^{(k)}_{t,c} - r_{t,c}}{\sigma_k h_k},
   \label{eq:attrib}
 \end{equation}
-where $k$ runs over the three time scales, together with the joint $j^\ast_t = c^\ast_t \bmod J$ and a tier. The alarm is a Tier-1 (joint) alarm if $c^\ast_t$ is a peer column and a Tier-2 (robot) alarm if it is a raw column. The tiers do not change detection, because an alarm in either tier counts as an alarm.
+where $k$ runs over the three time scales, together with the joint $j^\ast_t = ((c^\ast_t - 1) \bmod J) + 1$ and a tier. The alarm is a Tier-1 (joint) alarm if $c^\ast_t$ is a peer column and a Tier-2 (robot) alarm if it is a raw column. The tiers do not change detection, because an alarm in either tier counts as an alarm.
 
 \begin{proposition}[Localisation and common-mode immunity of Tier 1]
 \label{prop:tiers}

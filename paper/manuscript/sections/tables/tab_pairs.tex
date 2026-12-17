@@ -1,6 +1,6 @@
 \begin{table}[tbp]
 \centering
-\caption{The 13 pairs of a self-updating detector and the same detector without updates, run on ME-AD family 1 with five seeds each. Window and period are in stream cycles.}
+\caption{The 13 pairs of a self-updating detector and the same detector without updates, run on ME-AD family 1 with five seeds each. Window and period are in stream cycles. The strategies update all weights (fine-tuning, refit), normalisation statistics (batch-norm re-estimation), added layers or a head (MOMENT, CANDI), the scoring (M2N2, W1-ACAS) or the threshold only, and the MOMENT head fine-tuned on healthy cycles adapts once before the stream rather than during it.}
 \label{tab:pairs}
 \small
 \renewcommand{\arraystretch}{1.35}
@@ -10,11 +10,11 @@ Detector & Updating strategy & Update rule \\
 \midrule
 Autoencoder & fine-tuning & all weights, every 20 on the latest 100 \\
 Autoencoder & batch-norm re-estimation \citep{li2018adabn} & statistics, every 10 on the latest 50 \\
-Autoencoder & adaptive conformal threshold \citep{gibbs2021adaptive} & threshold = largest of the last 100 scores \\
+Autoencoder & rolling-quantile threshold, after \citet{gibbs2021adaptive} & threshold = largest of the last 100 scores \\
 Variational autoencoder & fine-tuning & as for the autoencoder \\
 Variational autoencoder & batch-norm re-estimation & as for the autoencoder \\
 Isolation Forest \citep{liu2008isolation} & refit on a sliding window \citep{ding2013iforestasd} & forest, every 20 on the latest 100 \\
-Isolation Forest & adaptive conformal threshold & as for the autoencoder \\
+Isolation Forest & rolling-quantile threshold & as for the autoencoder \\
 MVT-Flow \citep{brockmann2024voraus} & fine-tuning & all weights, every 20 on the latest 100 \\
 MOMENT \citep{goswami2024moment} & head fine-tuned on healthy cycles & head, once before the stream \\
 MOMENT & online head updates & head, every 20 on the latest 100 \\

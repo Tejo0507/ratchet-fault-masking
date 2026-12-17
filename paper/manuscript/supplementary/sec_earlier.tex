@@ -28,7 +28,7 @@ Monitor & Delay & Missed & False alarms & AUROC \\
 Frozen threshold & $1 \pm 1$ & 0/5 & $76.9 \pm 24.3$ & $0.85 \pm 0.04$ \\
 Fine-tuning & -- & 5/5 & $0.4 \pm 0.0$ & $0.85 \pm 0.02$ \\
 Fine-tuning, recalibrated & $1 \pm 1$ & 0/5 & $10.2 \pm 1.6$ & $0.85 \pm 0.02$ \\
-Adaptive conformal threshold & $32 \pm 84$ & 0/5 & $11.6 \pm 0.6$ & $0.85 \pm 0.04$ \\
+Rolling-quantile threshold & $32 \pm 84$ & 0/5 & $11.6 \pm 0.6$ & $0.85 \pm 0.04$ \\
 EWMA chart, limit from stream head & $0 \pm 0$ & 0/5 & $969.9 \pm 19.5$ & $1.00 \pm 0.00$ \\
 EWMA chart, limit from reference window & $0 \pm 0$ & 0/5 & $10.2 \pm 0.0$ & $1.00 \pm 0.00$ \\
 Threshold re-check, alarm-free scores, $N = 100$ & $0 \pm 0$ & 0/5 & $999.8 \pm 0.3$ & $0.85 \pm 0.04$ \\
@@ -52,7 +52,7 @@ Monitor & Delay & False alarms & AUROC & Final alarm \\
 Frozen threshold & $131 \pm 43$ & $181.1 \pm 9.0$ & $0.50 \pm 0.00$ & 0.075 \\
 Fine-tuning & $183 \pm 11$ & $1.0 \pm 0.4$ & $0.56 \pm 0.01$ & 0.009 \\
 Fine-tuning, recalibrated & $142 \pm 0$ & $90.7 \pm 19.2$ & $0.56 \pm 0.01$ & 0.091 \\
-Adaptive conformal threshold & $94 \pm 9$ & $10.2 \pm 0.2$ & $0.50 \pm 0.00$ & 0.011 \\
+Rolling-quantile threshold & $94 \pm 9$ & $10.2 \pm 0.2$ & $0.50 \pm 0.00$ & 0.011 \\
 Anchor guard & $225 \pm 30$ & $0.3 \pm 0.6$ & $0.56 \pm 0.04$ & 0.012 \\
 Guard with pooled e-detector & $52 \pm 9$ & $29.6 \pm 3.8$ & $0.47 \pm 0.04$ & 0.029 \\
 Two-level rule & $167 \pm 44$ & $3.2 \pm 6.6$ & $0.56 \pm 0.04$ & 0.124 \\
