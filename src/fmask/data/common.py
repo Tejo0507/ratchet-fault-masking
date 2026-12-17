@@ -13,7 +13,7 @@ DEFAULT_L = 256
 
 
 def data_root() -> Path:
-    return Path(os.environ.get("FMASK_DATA", r"D:\Robot_Anomaly_Detection\data"))
+    return Path(os.environ.get("FMASK_DATA") or Path(__file__).resolve().parents[3] / "data")
 
 
 def cache_root() -> Path:

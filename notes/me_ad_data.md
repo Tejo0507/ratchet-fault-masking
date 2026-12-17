@@ -131,7 +131,7 @@ expert labels with no peeking, and the stream has negatives and positives. Use
 labels ~95% physically healthy cycles as faulty.
 
 ## Cache
-- Location: `D:\Robot_Anomaly_Detection\cache\me_ad\` (env `FMASK_MEAD_CACHE`), 3.8 GB:
+- Location: `<data_root>/../cache/me_ad/` (env `FMASK_MEAD_CACHE`), 3.8 GB:
   `<op>.npy` (raw float32, 36 cols, uncleaned, mmap-loaded), `<op>_index.parquet`,
   `summary.parquet`.
 - Build: `python -m fmask.data.me_ad build` (~3 min, 4 processes).

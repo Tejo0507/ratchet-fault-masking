@@ -20,7 +20,7 @@ So I used the fallback, NASA IMS.
 | file | `IMS.zip`, 1,061,902,801 bytes, SHA-256 `6cb42c263b0281c725abf99f4b9fcf49915c949f31dbd2333877dc2e06ce9ec2` |
 | contents | `1st_test.rar` (366,567,310 B), `2nd_test.rar` (85,581,092 B), `3rd_test.rar` (609,047,134 B), `Readme Document for IMS Bearing Data.pdf` (400,443 B) |
 | licence / terms | data.nasa.gov metadata: licence `https://www.usa.gov/government-works` (U.S. Government Works), CKAN licence field "other-license-specified". The readme asks users to cite Qiu, Lee, Lin, "Wavelet filter-based weak signature detection method and its application on roller bearing prognostics", J. Sound Vib. 289 (2006) 1066–1090. |
-| local copy | `D:\Robot_Anomaly_Detection\data\bearing_raw\nasa_ims\` (outside the repo, not committed): `IMS.zip`, `zip_out\IMS\` (archive contents), `extracted\{1st_test, 2nd_test, 4th_test\txt}` (RAR contents, 9,464 ASCII files, 6.2 GB) |
+| local copy | `$FMASK_DATA/bearing_raw/nasa_ims/` (outside the repo, not committed): `IMS.zip`, `zip_out\IMS\` (archive contents), `extracted\{1st_test, 2nd_test, 4th_test\txt}` (RAR contents, 9,464 ASCII files, 6.2 GB) |
 
 Handling: the archives were unpacked with the Windows `tar.exe` (libarchive). Nothing shipped with the data was executed. Only the ASCII snapshot files are parsed, with `pandas.read_csv` (C engine), in `python -I`. Parsed features are cached as `.npz` (no pickle) in `D:\Robot_Anomaly_Detection\.cache\fmask\bearing_ims\`.
 

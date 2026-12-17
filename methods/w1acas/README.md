@@ -5,7 +5,7 @@ fault-masking cycle stream. W1-ACAS = a frozen, zero-shot time-series foundation
 model forecaster (IBM TTM-R2) + conformal p-values whose calibration weights are
 re-learned online so that recent p-values look Uniform[0,1] (Wasserstein-1 objective).
 
-Files: `w1acas_cycle.py` (method), `run_w1acas.py` (CLI, writes SPEC.md CSVs).
+Files: `w1acas_cycle.py` (method), `run_w1acas.py` (CLI, writes docs/data_format.md CSVs).
 
 ## What the method does here, in plain English
 
@@ -64,7 +64,7 @@ Files: `w1acas_cycle.py` (method), `run_w1acas.py` (CLI, writes SPEC.md CSVs).
   one long series. Here the conformal stream runs over cycles, and the forecaster runs
   inside each cycle. Per-sample p-values within a cycle are not computed (see point 3).
   `align_forecast` is therefore not needed: the score of each horizon is already a cycle mean.
-- The calibration prefix is the SPEC.md `calib` split. Training cycles are used only for
+- The calibration prefix is the docs/data_format.md `calib` split. Training cycles are used only for
   the scaler, because TTM is zero-shot. alpha = 0.01 needs more than 100 calibration
   cycles per conformal sequence. Use `--alpha 0.05` (more than 20) if a task has fewer.
 - (h, f) pairs whose calibration scores are constant (channels that never move) are
@@ -96,9 +96,9 @@ Files: `w1acas_cycle.py` (method), `run_w1acas.py` (CLI, writes SPEC.md CSVs).
 
 ## Run
 ```
-set HF_HOME=D:\Robot_Anomaly_Detection\.cache\hf
-D:\Robot_Anomaly_Detection\.venv\Scripts\python.exe methods\w1acas\run_w1acas.py --dataset voraus ^
+export HF_HOME=<cache folder>
+python methods/w1acas/run_w1acas.py --dataset voraus \
     --experiment smoke_voraus/slope0.005 --ramp-slope 0.005 --ramp-onset 100
-python scripts\compute_metrics.py --experiment smoke_voraus/slope0.005
+python scripts/compute_metrics.py --experiment smoke_voraus/slope0.005
 ```
 (`results/metrics/smoke_voraus/` must exist for the nested experiment name.)

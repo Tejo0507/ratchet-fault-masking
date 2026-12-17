@@ -27,7 +27,7 @@ So a single alarm (for example "delay 8" for finetune/adabn at slopes ≤ 0.002)
 | every 40 | 0.005 | frozen / finetune / adabn / guard / guard_gap | 60 / 60 / 60 / 0 / 0 | 217 / 232 / 232 / 9 / 8 | 0 / 0 / 0 / 28 / 42 |
 
 What these checks show about the code (only):
-* The pipeline runs end to end and writes SPEC CSVs. Frozen, finetune and adabn behave as expected on a pure ramp with no task changes: at slopes ≤ 0.002, finetune and adabn raise no more alarms than in the healthy run, while frozen keeps alarming.
+* The pipeline runs end to end and writes docs/data_format.md CSVs. Frozen, finetune and adabn behave as expected on a pure ramp with no task changes: at slopes ≤ 0.002, finetune and adabn raise no more alarms than in the healthy run, while frozen keeps alarming.
 * The guard (snapshot signal) raised no false alarms in any of the 10 runs before onset, and none in the two healthy runs (0 alarms after onset). It ignored the simulated task steps and alarmed on every ramp.
 * The literal R−U gap variant (guard_gap) never alarms without task changes, as expected from its design (U updates only at task changes). This is why the default guard monitors per-task frozen snapshots; see the `strategies/guard.py` docstring.
 * The simulated task changes (time-warp + offsets) are NOT absorbed by AdaBN or by fine-tuning (60/60 false alarms in foreign-task cycles before onset). Their fixed calibration threshold also stays inapplicable. So with these task settings, the "after onset" counts of the baselines mean nothing.

@@ -30,7 +30,7 @@ The pattern was read off these numbers. E30 tests it on **new, independent strea
   - frozen (no augment), output `E30_frozen/seed<k>`;
   - RATCHET-2X (`ratchet2 --augment`), output `E30_X/seed<k>`;
   - RATCHET-2X with full re-arm (`--r2-rearm all`, E29), output `E30_Xra/seed<k>`. Reported, and used in the hypotheses only if E29 adopts it.
-- **Runner.** `tools/run_e30.sh`. **Evaluation.** `scripts/e30_eval.py`.
+- **Runner.** `runners/run_e30.sh`. **Evaluation.** `scripts/e30_eval.py`.
 - **Pairing.** Runs are paired by (stream seed, condition, slope). A missed run counts as an infinite delay.
 
 ## Hypotheses (for RATCHET-2X; repeated for the full re-arm variant if E29 adopts it)

@@ -9,7 +9,7 @@ A reviewer will ask: "Instead of a self-updating detector or our guard, why not 
 **1. frozen + EWMA (`frozen_ewma`).**
 - e_t = λ x_t + (1 − λ) e_{t−1}, λ = 0.2 (textbook default), e_0 = 0.
 - x_t = frozen score standardised per task_id with the mean and std of that task's calibration cycles. The EWMA runs separately per task_id, because the ops/tasks are interleaved (as for the guard). A task without calibration cycles uses the pooled calibration statistics.
-- Control limit = 99th percentile of e_t over the calibration cycles (alpha = 0.01, the SPEC threshold convention). The CSV score is e_t.
+- Control limit = 99th percentile of e_t over the calibration cycles (alpha = 0.01, the docs/data_format.md threshold convention). The CSV score is e_t.
 - **Calibration cycles (never any fault data).** The real calibration split (ME-AD files 20-44, voraus calib, NIST rep 2) is not in the score CSVs, so we used the healthy cycles that come first in each stream:
   - **E1 (ME-AD):** the healthy stream head, i.e. the 25 files per op that `load_split(n_stream_healthy=25)` moved from the calibration pool to the start of the stream (label 0 under `dataset`, label −1 under `dataset_mid`, time key < 0.04). They come before monitoring and lie outside every metric window. This is the closest thing to "calibration" in the CSVs.
   - **E1, sensitivity (`frozen_ewma_refcal`):** calibrate on the label-0 reference window itself (time key 0.50-0.80). This is what "the label-0 reference window" in the brief means. Its FA/1000 ref is then in-sample (≈10 by construction).
@@ -22,7 +22,7 @@ A reviewer will ask: "Instead of a self-updating detector or our guard, why not 
 - **Extra variant, also not tuned (`frozen_recheckall100`):** the same re-check every 100 cycles, but on all of the most recent 100 scores (alarmed ones included). This is the version that can follow a drift upwards, i.e. that can mask. It is the periodic cousin of the existing `conformal_adaptive` (window 100, updated every cycle), which we show next to it.
 
 **Files and metrics.**
-- Score CSVs in SPEC format, method `baseline`: `results/csv/E1f1_baselines`, `E1_baselines` (all 16 ops), `E2_baselines/<set>`, `E2L_baselines/<set>`, `E2Z_baselines/`, `E2LZ_baselines/`, `E3_baselines_nist`, `E3_baselines_nist_notemp`. Each folder has a copy of the source `labels.csv` and `baseline/<det>/frozen` (the frozen CSV copied verbatim, only the method column renamed) as the masking reference.
+- Score CSVs in docs/data_format.md format, method `baseline`: `results/csv/E1f1_baselines`, `E1_baselines` (all 16 ops), `E2_baselines/<set>`, `E2L_baselines/<set>`, `E2Z_baselines/`, `E2LZ_baselines/`, `E3_baselines_nist`, `E3_baselines_nist_notemp`. Each folder has a copy of the source `labels.csv` and `baseline/<det>/frozen` (the frozen CSV copied verbatim, only the method column renamed) as the masking reference.
 - Metrics with exactly the flags of each experiment: E1 `compute_metrics.py --ref label0 --slow-time 0.80 1.01` (as `run_e1.py`), E2/E2L `--ref label0` (as `run_e2.py`), E3 `run_e3.run_metrics` / `summarise`. Outputs: `results/metrics/E1f1_baselines_*`, `E1_baselines_*`, `E2_baselines/`, `E2L_baselines/`, `E2*_baselines_per_run.csv`, `E3_baselines_nist*_*`, `baselines_zero_drift_per_run.csv`, and the comparison tables `baselines_comparison_{E1f1,E1all16,E2,E2L,E3_nist,E3_nist_notemp}.csv`.
 - Comparison rows (frozen, conformal_adaptive, finetune, taad, finetune_recal, guard, guard_v2) come from the existing per-run metrics files, aggregated the same way.
 

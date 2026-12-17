@@ -16,14 +16,13 @@ downloaded first.
 
 | file | venv | job |
 |---|---|---|
-| `run_moment.py` | `.venv` | loads the dataset via `fmask`, adds the optional ramp, scales, resamples, calls the worker, writes SPEC CSVs |
+| `run_moment.py` | `.venv` | loads the dataset via `fmask`, adds the optional ramp, scales, resamples, calls the worker, writes CSVs in the docs/data_format.md format |
 | `moment_worker.py` | `.venv-moment` | loads MOMENT, fine-tunes the head if asked, returns per-cycle errors (.npz) |
-| `run_smoke.ps1` | - | voraus-AD smoke test (slopes 0.001 / 0.005, onset 100) + metrics |
 
 The two-process design is needed because `momentfm` pins numpy 1.25 and
 transformers 4.33, which clash with the main venv. The data travels as one
 .npz file (train / calib / stream arrays) in `.cache\tmp`; scores come back as
-another .npz. `HF_HOME` defaults to `D:\Robot_Anomaly_Detection\.cache\hf`, and
+another .npz. `HF_HOME` sets the Hugging Face cache folder, and
 the hub is put offline when the weights are already cached.
 
 ## From a robot cycle to a score
@@ -46,7 +45,7 @@ the hub is put offline when the weights are already cached.
    uses the worst channel instead). The per-channel errors are kept in the
    worker output for diagnosis.
 6. **Alarm.** Score above the 99th percentile of the calibration-cycle scores
-   (SPEC section 3), computed once from the model as first fitted.
+   (docs/data_format.md, section 3), computed once from the model as first fitted.
 
 The dataset is picked by name (`--dataset voraus|nist|me_ad`, with
 `--dataset-kwargs` as JSON) through `fmask.stream.load_dataset`, so ME-AD
@@ -101,13 +100,12 @@ is caused by the normalisation, not by adaptation.
 ## Output
 
 `results/csv/<experiment>/moment__<detector>__<strategy>__seed<k>.csv` with the
-SPEC columns, `labels.csv`, and `moment_perf.txt` (stream runtime per 1000
+The columns of docs/data_format.md, `labels.csv`, and `moment_perf.txt` (stream runtime per 1000
 cycles and peak GPU memory per run; .txt so the metrics script ignores it).
 
 ## Usage
 
 ```
-D:\Robot_Anomaly_Detection\.venv\Scripts\python.exe methods\moment\run_moment.py `
+python methods/moment/run_moment.py \
     --dataset me_ad --experiment e1_me_ad_moment --seeds 0 1 2 3 4
-powershell -File methods\moment\run_smoke.ps1
 ```

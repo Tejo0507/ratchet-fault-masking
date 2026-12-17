@@ -1,10 +1,10 @@
-D:\Robot_Anomaly_Detection\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
+<site-packages>\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
   diff_b_a = b - a
-D:\Robot_Anomaly_Detection\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
+<site-packages>\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
   diff_b_a = b - a
-D:\Robot_Anomaly_Detection\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
+<site-packages>\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
   diff_b_a = b - a
-D:\Robot_Anomaly_Detection\.venv\Lib\site-packages\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
+<site-packages>\numpy\lib\_function_base_impl.py:4596: RuntimeWarning: invalid value encountered in subtract
   diff_b_a = b - a
 
 ===== span 10 =====

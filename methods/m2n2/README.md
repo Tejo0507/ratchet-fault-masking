@@ -49,9 +49,9 @@ normal.
    - `tau_w`: the 99th percentile of the calibration time-step scores. It is
      used only to choose which points are new normals for the update. The
      original uses a quantile of train scores (`q95` by default), so we use
-     the calibration data instead, as `SPEC.md` asks.
+     the calibration data instead, as `docs/data_format.md` asks.
    - `tau_c`: the 99th percentile of the calibration **cycle** scores. It
-     sets the alarm (`SPEC.md` convention; M2N2 has no rule of its own).
+     sets the alarm (`docs/data_format.md` convention; M2N2 has no rule of its own).
      Both thresholds stay fixed. M2N2 adapts the model, not the threshold.
 4. **Stream.** The detrender state carries on from the end of calibration. In
    the default `--unit window` mode, each window of each cycle runs the

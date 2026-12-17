@@ -3,9 +3,9 @@ WAIT_FOR="$1"
 if [ -n "$WAIT_FOR" ]; then
   until grep -q ALLDONE "$WAIT_FOR" 2>/dev/null; do sleep 60; done
 fi
-cd /d/Robot_Anomaly_Detection/fault-masking || exit 1
-P=/d/Robot_Anomaly_Detection/.venv/Scripts/python.exe
-L=/d/Robot_Anomaly_Detection/logs_e8
+cd "$(dirname "$0")/.." || exit 1
+P=${PYTHON:-python}
+L=${LOG_DIR:-logs}/logs_e8
 mkdir -p "$L"
 M5="oneway oneway_slow oneway_db frozen symmetric"
 job() {

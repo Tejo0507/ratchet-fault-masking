@@ -39,7 +39,7 @@ The f1 diagnosis above was read before this protocol, so the f1 false-alarm resu
 - the voraus benchmarks;
 - the detector scores.
 
-## Runs (runner `tools/run_e32.sh`)
+## Runs (runner `runners/run_e32.sh`)
 
 - **Voraus, 10 streams.** E2LFR, E2LFRZ, E7R_dip2, E8_bump6, E12_local_j1-j6, E12_return, with `ratchet2 --augment --r2-rearm all --r2-floor-z 3` and E16 settings. Outputs `E32_<exp>/seed<k>`.
 - **ME-AD f1 and f2.** `run_owa.py --modes ratchet2 --augment --r2-rearm all --r2-floor-z 3 --scales <E17 grid>`. Outputs `E32_meadf1_sweep` and `E32_meadf2_sweep`.

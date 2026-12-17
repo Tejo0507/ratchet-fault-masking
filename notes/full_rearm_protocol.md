@@ -35,7 +35,7 @@ The diagnosis was made on ME-AD f1, so f1 is not a held-out test of the false-al
 
 ## Runs
 
-- **Voraus, replicated, 10 streams:** E2LFR, E2LFRZ, E7R_dip2, E8_bump6, E12_local_j1-j6, E12_return. Mode `ratchet2 --augment --r2-rearm all`, settings as in E16. Outputs `E29_<exp>/seed<k>`. Runner `tools/run_e29.sh`.
+- **Voraus, replicated, 10 streams:** E2LFR, E2LFRZ, E7R_dip2, E8_bump6, E12_local_j1-j6, E12_return. Mode `ratchet2 --augment --r2-rearm all`, settings as in E16. Outputs `E29_<exp>/seed<k>`. Runner `runners/run_e29.sh`.
 - **ME-AD f1 and f2 physics:** `run_owa.py --modes ratchet2 --augment --r2-rearm all --scales <E17 grid>`, outputs `E29_meadf1_sweep` and `E29_meadf2_sweep`. The c = 1 run is the default operating point. E17's grid is used: 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0, 5.0.
 - **Detector scores (ME-AD 9 detectors, KUKA AE and iForest):** `run_matched_fa.py --modes ratchet2_ra --out E29_sweep.csv`. This is RATCHET-2 on one score column, with E11's grid, compared with E14's RATCHET-2 and E11's frozen.
 

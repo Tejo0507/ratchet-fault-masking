@@ -8,8 +8,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MS = REPO / "paper" / "manuscript"
-TEX_BIN = Path(os.environ.get("TINYTEX_BIN", r"D:\tools\TinyTeX\bin\windows"))
-ENV = {**os.environ, "PATH": str(TEX_BIN) + os.pathsep + os.environ["PATH"]}
+TEX_BIN = os.environ.get("TEX_BIN") or os.environ.get("TINYTEX_BIN")
+ENV = {**os.environ, "PATH": TEX_BIN + os.pathsep + os.environ["PATH"]} if TEX_BIN else dict(os.environ)
 
 
 def run(cmd, cwd):

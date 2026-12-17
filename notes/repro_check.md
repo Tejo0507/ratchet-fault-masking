@@ -2,9 +2,9 @@
 
 Reference run on Tejo's laptop, commit db1e5ce:
 `python scripts/run_owa.py --dataset me_ad_f1 --modes oneway frozen symmetric cusum --seeds 0 1 2 3 4 --out E1f1_owa_repro`
-20 CSVs. SHA-256 list: `D:\Robot_Anomaly_Detection\repro_local_sha256.txt` (local, not in git).
+20 CSVs. SHA-256 list: kept locally, not in git.
 
-Second machine (Varshini's laptop, worktree D:\fmask\fm-repro at db1e5ce): tests 76 passed, 1 skipped.
+Second machine (Varshini's laptop, separate worktree at db1e5ce): tests 76 passed, 1 skipped.
 The voraus data is not on that laptop, so the ME-AD run was requested instead.
 
 **Result: all 20 CSVs are byte-identical (SHA-256) on the two machines.**

@@ -21,7 +21,7 @@ RES = REPO / "results"
 MET = RES / "metrics"
 FIG = REPO / "paper" / "figures"
 TAB = REPO / "paper" / "tables"
-CACHE = Path(os.environ.get("FMASK_MEAD_CACHE", "D:/Robot_Anomaly_Detection/cache/me_ad"))
+CACHE = Path(os.environ.get("FMASK_MEAD_CACHE", REPO / "cache" / "me_ad"))
 
 MM = 1 / 25.4
 W1, W2 = 85 * MM, 180 * MM

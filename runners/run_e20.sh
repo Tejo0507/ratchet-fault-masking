@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-cd /d/Robot_Anomaly_Detection/fault-masking || exit 1
-P=/d/Robot_Anomaly_Detection/.venv/Scripts/python.exe
-L=/d/Robot_Anomaly_Detection/logs_e20
+cd "$(dirname "$0")/.." || exit 1
+P=${PYTHON:-python}
+L=${LOG_DIR:-logs}/logs_e20
 mkdir -p "$L"
 job() {
   set=$1; k=$2; v=$3

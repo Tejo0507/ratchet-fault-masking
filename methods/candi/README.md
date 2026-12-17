@@ -37,13 +37,13 @@ Files:
 - **Order within a step.** One stream step is one cycle. CANDI's batch of 256 consecutive windows becomes the cycle's roughly 100 windows. The cycle is scored first, and the alarm is decided first. Only then are its windows curated and buffered, and an update runs if a buffer is full. This keeps the stream causal, as in the official loop.
 - **Two thresholds:**
   - **Window threshold `tau`** (curation only): CANDI's own rule, the `(100 - anomaly_ratio)` = 95th percentile of window scores. We compute it on the calibration windows, as in the main repo. TSB-AD uses training windows.
-  - **Cycle alarm threshold:** the SPEC rule, the 99th percentile of calibration cycle scores. It is fixed for the whole stream. CANDI also keeps its threshold fixed.
+  - **Cycle alarm threshold:** the docs/data_format.md rule, the 99th percentile of calibration cycle scores. It is fixed for the whole stream. CANDI also keeps its threshold fixed.
 - **Training.** AdamW at 1e-3, batch 256, at most 50 epochs. Early stopping (patience 5) uses the last 20 % of the training cycles, as TSB-AD's `valid_size=0.2` does. The calibration cycles are not used for training. They play the role of CANDI's validation set (reference sets and thresholds).
 - **Strategies:**
   - `candi`: the full method.
   - `candi_static`: the same trained backbone, with no SANA and no adaptation. It isolates the effect of adaptation.
 - **Per-task option.** `--per-task` gives each `task_id` its own scaler, backbone, SANA, references and thresholds (for ME-AD's 7 tasks).
-- **Output.** CSVs follow SPEC.md, with `method=candi` and `detector=mlp`. The seed controls the AE initialisation, the minibatch order, the SANA initialisation and the reference subsampling.
+- **Output.** CSVs follow docs/data_format.md, with `method=candi` and `detector=mlp`. The seed controls the AE initialisation, the minibatch order, the SANA initialisation and the reference subsampling.
 
 ## Hyper-parameters
 

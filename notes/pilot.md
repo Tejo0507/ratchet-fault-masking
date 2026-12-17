@@ -13,7 +13,7 @@ A gearbox in the robot slowly loses its grease and wears. Some anomaly detectors
   - The windows were left as they are: W = 100 for finetune and 50 for adabn. Both are much larger than the 8 tasks, so every window contains every task.
 - **Guard problem (please read).** The library `guard` needs task segments longer than its K = 10 adaptation cycles. Here every segment is 1 cycle long. So U never adapts, no per-task baseline ever forms, and it **never alarms** (missed, AUROC 0.5).
   - I added `guard_demux` in the pilot script only. It runs the unchanged guard algorithm separately on each task's own sub-stream, with the same parameters. The table reports this version.
-  - Recommendation: the core agent should move this into `guard.py`.
+  - Recommendation: move this into `guard.py`.
 - **Phases.** These were defined from the time axis and file numbers before looking at any scores:
   - quiet = time key < 0.80, after the head;
   - slow = time key ≥ 0.80 but before the final 50 files;

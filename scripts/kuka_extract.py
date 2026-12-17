@@ -23,7 +23,7 @@ FEAT_NAMES = ["rms", "kurt", "crest"] + [f"bp{lo}_{hi}" for lo, hi in BANDS]
 
 
 def data_root() -> Path:
-    return Path(os.environ.get("FMASK_DATA", r"D:\Robot_Anomaly_Detection\data")) / "kuka_awt"
+    return Path(os.environ.get("FMASK_DATA") or Path(__file__).resolve().parents[1] / "data") / "kuka_awt"
 
 
 def list_files() -> list[dict]:
