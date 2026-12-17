@@ -22,13 +22,11 @@ keywords:
   - condition monitoring
   - predictive maintenance
 authors:
-  - given-names: Tejo Sridhar
-    family-names: M V S
+  - family-names: Tejo Sridhar M V S
     email: tm1872@srmist.edu.in
     orcid: "https://orcid.org/0009-0007-5023-1092"
     affiliation: "Department of Computational Intelligence, School of Computing, SRM Institute of Science and Technology"
-  - given-names: Jayavarshini
-    family-names: D
+  - family-names: Jayavarshini D
     email: jd2460@srmist.edu.in
     orcid: "https://orcid.org/0009-0004-0303-6647"
     affiliation: "Department of Computing Technologies, School of Computing, SRM Institute of Science and Technology"
