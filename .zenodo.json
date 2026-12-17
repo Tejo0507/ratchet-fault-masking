@@ -5,8 +5,8 @@
   "creators": [
     {"name": "Tejo Sridhar M V S", "affiliation": "SRM Institute of Science and Technology", "orcid": "0009-0007-5023-1092"},
     {"name": "Jayavarshini D", "affiliation": "SRM Institute of Science and Technology", "orcid": "0009-0004-0303-6647"},
-    {"name": "Prabhas, CH. Lakshmi", "affiliation": "SRM Institute of Science and Technology", "orcid": "0009-0007-5384-3959"},
-    {"name": "Shalini, T. Grace", "affiliation": "SRM Institute of Science and Technology", "orcid": "0000-0002-0016-3702"}
+    {"name": "CH. Lakshmi Prabhas", "affiliation": "SRM Institute of Science and Technology", "orcid": "0009-0007-5384-3959"},
+    {"name": "T. Grace Shalini", "affiliation": "SRM Institute of Science and Technology", "orcid": "0000-0002-0016-3702"}
   ],
   "keywords": [
     "fault masking",
