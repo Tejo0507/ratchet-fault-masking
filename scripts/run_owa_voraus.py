@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--span", type=int, default=None, help="sensitivity runs: EWMA smoothing span (default 25)")
     ap.add_argument("--r2-floor", type=float, default=None, help="E26: reference floor c (slow-EWMA sd units)")
     ap.add_argument("--r2-floor-z", type=float, default=None, help="E32: reference floor in calibration-sd units")
+    ap.add_argument("--cusum-k", type=float, default=0.5, help="E34: CUSUM allowance k (default 0.5)")
+    ap.add_argument("--fit-horizon", type=int, default=None, help="E36: bootstrap horizon of the thresholds (default: stream length)")
     ap.add_argument("--r2-rearm", choices=["slow", "all"], default="slow",
                     help="E29: restart the slow smoother (default) or all smoothers at the mid level after an alarm")
     ap.add_argument("--r2-spans", type=int, nargs=3, default=None,
@@ -127,8 +129,9 @@ def main():
                     if a.r2_floor is not None:
                         mon.r2_floor = a.r2_floor
                     mon.r2_rearm = a.r2_rearm
+                    mon.cusum_k = a.cusum_k
                     mon.r2_floor_z = a.r2_floor_z
-                    mon.fit(hf, t_fit, len(hs), t)
+                    mon.fit(hf, t_fit, a.fit_horizon or len(hs), t)
                     s, al = mon.run(hs, t)
                     if mode == "oneway_db":
                         print(f"{name} {mode} seed{seed}: thr {mon.threshold:.2f} db {mon.db_delta:.3f} "
