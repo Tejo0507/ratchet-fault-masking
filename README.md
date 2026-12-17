@@ -7,6 +7,7 @@
 [![Tests](https://github.com/Tejo0507/ratchet-fault-masking/actions/workflows/tests.yml/badge.svg)](https://github.com/Tejo0507/ratchet-fault-masking/actions/workflows/tests.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25341342.svg)](https://doi.org/10.5281/zenodo.25341342)
 [![Paper](https://img.shields.io/badge/paper-Frontiers%20in%20Robotics%20and%20AI-lightgrey.svg)](#citation)
 
 [Paper](#citation) · [Quick start](#quick-start) · [Results](#main-results) · [Reproduce](docs/REPRODUCING.md) · [Cite](#citation)
@@ -169,6 +170,18 @@ If you use this code or the results, please cite:
   journal = {Frontiers in Robotics and AI},
   year    = {2026},
   note    = {Submitted}
+}
+```
+
+To cite the code itself, use the Zenodo archive. The DOI below always points to the latest version; each release also has its own DOI on the Zenodo page.
+
+```bibtex
+@software{tejosridhar2026code,
+  title   = {Self-Adapting Machine Learning Anomaly Detectors in Industrial Robots: Measuring, Predicting and Preventing Fault Masking (code and experiment records)},
+  author  = {{Tejo Sridhar M V S} and {Jayavarshini D} and {CH. Lakshmi Prabhas} and {T. Grace Shalini}},
+  year    = {2026},
+  publisher = {Zenodo},
+  doi     = {10.5281/zenodo.25341342}
 }
 ```
 

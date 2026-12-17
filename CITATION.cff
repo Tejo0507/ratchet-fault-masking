@@ -6,6 +6,7 @@ version: 1.0.0
 date-released: 2026-12-18
 license: MIT
 repository-code: "https://github.com/Tejo0507/ratchet-fault-masking"
+doi: 10.5281/zenodo.25341342
 abstract: >-
   Code, experiment protocols and result notes for a study of fault masking in
   self-updating anomaly detectors for industrial robots, and for RATCHET-2X, a
