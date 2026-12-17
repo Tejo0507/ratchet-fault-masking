@@ -1,0 +1,24 @@
+{
+  "title": "Self-Adapting Machine Learning Anomaly Detectors in Industrial Robots: Measuring, Predicting and Preventing Fault Masking (code and experiment records)",
+  "upload_type": "software",
+  "description": "<p>Code, experiment protocols and result notes for a study of fault masking in self-updating anomaly detectors for industrial robots. A detector that keeps adapting in service can come to accept a worn gearbox as normal. The repository measures this on public run-to-failure robot recordings, predicts it from the memory of each update rule, and provides RATCHET-2X, a detector whose reference follows harmless changes downwards but never upwards. Each experiment from E4 onwards has a protocol committed before its runs.</p>",
+  "creators": [
+    {"name": "M V S, Tejo Sridhar", "affiliation": "SRM Institute of Science and Technology", "orcid": "0009-0007-5023-1092"},
+    {"name": "D, Jayavarshini", "affiliation": "SRM Institute of Science and Technology", "orcid": "0009-0004-0303-6647"},
+    {"name": "Prabhas, CH. Lakshmi", "affiliation": "SRM Institute of Science and Technology", "orcid": "0009-0007-5384-3959"},
+    {"name": "Shalini, T. Grace", "affiliation": "SRM Institute of Science and Technology", "orcid": "0000-0002-0016-3702"}
+  ],
+  "keywords": [
+    "fault masking",
+    "anomaly detection",
+    "test-time adaptation",
+    "concept drift",
+    "industrial robots",
+    "gearbox wear",
+    "condition monitoring",
+    "predictive maintenance"
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng"
+}

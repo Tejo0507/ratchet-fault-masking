@@ -1,109 +1,193 @@
-# Self-Updating Machine Learning Anomaly Detection for Industrial Robot Health Monitoring and the Risk of Missing Gradual Wear
+<div align="center">
 
-Code for a research study on a simple question: **when an anomaly detector keeps updating itself while a robot is running, does it learn slow wear as "normal" and stop warning about it?**
+# Fault masking in self-adapting anomaly detectors for industrial robots
 
-## About the project
+**Measuring, predicting and preventing it, with RATCHET-2X**
 
-Industrial robots wear out over time. A common example is a joint gearbox that slowly loses lubricant and wears, so the motor has to push harder until the joint fails. Anomaly detectors learn what a healthy robot looks like and raise an alarm when new recordings look different.
+[![Tests](https://github.com/Tejo0507/fault-masking/actions/workflows/tests.yml/badge.svg)](https://github.com/Tejo0507/fault-masking/actions/workflows/tests.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Paper](https://img.shields.io/badge/paper-Frontiers%20in%20Robotics%20and%20AI-lightgrey.svg)](#citation)
 
-Robots in factories often switch tasks, and each switch can look "unusual" to a detector. To avoid false alarms, recent detectors keep updating themselves during use, through test-time adaptation or alarm thresholds that adjust on their own. These methods reduce false alarms, but they may also absorb a fault that develops slowly, so the alarm comes late or never. Several papers name this risk, but none has measured it on real robot wear. The ME-AD dataset, released in 2026, makes this testable for the first time.
+[Paper](#citation) · [Quick start](#quick-start) · [Results](#main-results) · [Reproduce](docs/REPRODUCING.md) · [Cite](#citation)
 
-This study:
+</div>
 
-1. **Measures the risk.** It compares detectors that never update with detectors that do, on real gradual gearbox wear (ME-AD).
-2. **Checks how speed matters.** It adds slow drifts of known speed to healthy robot data (voraus-AD) to see how quickly wear must grow before an updating detector misses it.
-3. **Checks the other side.** It tests whether updating still helps where it should, on robot data with harmless condition changes and no fault (NIST UR5).
-4. **Tests published methods.** It runs five recent methods (CANDI, M2N2, W1-ACAS, MVT-Flow and MOMENT) under the same protocol.
-5. **Proposes a safeguard.** The **anchor guard** keeps frozen reference copies of the detector for each task and raises an alarm when their scores climb steadily over many cycles. It uses CUSUM and Mann–Kendall trend tests for this.
+Anomaly detectors for industrial robots are often allowed to keep adapting while the robot works, because a fixed detector raises false alarms whenever the task, payload or temperature changes. Gearbox wear is much slower than these harmless changes, so a detector that keeps learning can come to accept a worn gearbox as normal. We call this **fault masking**.
 
-Results are reported as detection delay, missed detections, false alarms per 1,000 cycles, AUROC and AUPRC, over 5 random seeds with 95% confidence intervals.
+This repository holds the code, experiment protocols and result notes for the paper *Self-Adapting Machine Learning Anomaly Detectors in Industrial Robots: Measuring, Predicting and Preventing Fault Masking*. It has three parts:
 
-> Work in progress. Results and the full reproduction guide will be added with the paper.
+1. **Measure.** We run 13 self-updating detectors, including recent test-time adaptation methods, next to identical copies that never update, on a public run-to-failure recording of a robot gearbox.
+2. **Predict.** A simple model of each update rule's memory says, before any new runs, which slow wear a detector will miss.
+3. **Prevent.** **RATCHET-2X** is a detector whose reference can follow harmless changes downwards but never upwards, because wear can only increase friction.
 
-## Layout
+<p align="center">
+  <img src="paper/figures/ratchet_architecture.png" width="900" alt="RATCHET-2X pipeline: robot signals, per-joint friction indicators and peer contrasts, the one-way reference, and a calibrated alarm that names the worn joint.">
+</p>
 
-```
-src/fmask/          library: data loaders, detectors, updating strategies, anchor guard, metrics
-methods/<name>/     adaptations of published methods (CANDI, M2N2, W1-ACAS, MVT-Flow, MOMENT)
-scripts/            entry points (streaming runs, experiments, metrics, figures)
-tests/              unit tests (pytest)
-notes/              experiment protocols and run notes
-SPEC.md             shared data and output formats
-COLLABORATION.md    how the work is split and how to contribute
-```
+## How RATCHET-2X works
 
-## Setup
+For every joint and every robot cycle, RATCHET-2X fits a friction model to the motor torque and joint speed, giving one friction value per joint that rises as the gearbox wears. It then compares each joint with the median of the other joints, so a change that affects the whole robot cancels out and wear on one joint stands out.
 
-Python 3.11. Install PyTorch for your platform (https://pytorch.org), then:
+Each signal is checked against a **one-way reference**, the running minimum of a slow moving average:
 
 ```
+r_t = min(r_{t-1}, m_t)
+```
+
+The reference follows falls in friction (warm-up, a lighter payload, a new task) but holds when friction rises. Between alarms it can absorb no more wear than the healthy signal declines, and the paper proves this bound. Fast, medium and slow smoothers run against the same reference, so both quick and slow wear are seen. The alarm threshold for every signal is set once, from healthy cycles only, by a block bootstrap of the whole monitoring loop. When an alarm fires, it says which joint raised it.
+
+The code is in [`src/fmask/oneway.py`](src/fmask/oneway.py).
+
+## Main results
+
+<p align="center">
+  <img src="paper/figures/ratchet_masking.png" width="820" alt="For 13 detector pairs on real gearbox wear, the self-updating copy often lowers the anomaly score and flags far fewer cycles than the copy that never updates.">
+</p>
+
+**Self-updating detectors mask slow wear.**
+- In 8 of the 13 pairs, updating at least halved the alarms during slow gearbox wear.
+- Three fine-tuned detectors (AE, VAE and MVT-Flow) missed the final failure in every seed, while their fixed copies caught it.
+- Masking also appeared during a lubricant leak on a second robot (KUKA KR16).
+
+**Masking can be predicted.** Before new runs, the memory model of each update rule predicted which slow wear would be missed, and it was right in all 60 test groups.
+
+**RATCHET-2X prevents it.**
+
+| Test | Result |
+|---|---|
+| Masking | never masked wear in any test where it was run |
+| Localisation | named the failed joint in both gearbox failures, and the worn joint in all 110 synthetic cases of local wear |
+| Harmless changes (NIST UR5: payload, speed, cold start) | no false alarms |
+| Same false-alarm rate as a fixed reference | both gearbox failures detected at least as early; synthetic wear detected earlier after harmless changes and when only some joints wore |
+| Lubricant leak (KUKA KR16, single-scale RATCHET) | detected in every seed, 33 hours before a Cox–Stuart trend test used for gear monitoring |
+
+**Where it helps least.** The advantage is smallest when tasks change very often. At its default threshold, RATCHET-2X raises more false alarms than a fixed reference, which is why we compare the two at equal false-alarm rates. Every experiment, including the ones where RATCHET lost, is reported in the paper and in [`notes/`](notes).
+
+## Quick start
+
+Python 3.11 or newer. Install PyTorch for your platform from [pytorch.org](https://pytorch.org/get-started/locally/), then:
+
+```bash
+git clone https://github.com/Tejo0507/fault-masking.git
+cd fault-masking
 pip install -r requirements.txt
 pip install -e .
+```
+
+Run RATCHET-2X on a synthetic six-joint robot. The stream has a harmless drop in friction on every joint, then slow wear on joint 3:
+
+```bash
+python examples/quickstart.py
+```
+
+```
+false alarms before the wear starts: 0
+wear detected 269 cycles after it started
+alarm raised by the peer contrast of joint 3
+self-updating reference: 0 alarms before the wear, wear missed
+fixed reference: 0 alarms before the wear, wear missed
+```
+
+To use RATCHET-2X on your own robot, compute one wear indicator per joint and cycle (for example with `fmask.oneway.robot_friction_indicators`), then:
+
+```python
+import numpy as np
+from fmask.oneway import OneWayMonitor, PeerContrast
+
+peers = PeerContrast().fit(h_cal, task_cal)
+x_cal = np.hstack([h_cal, peers.transform(h_cal, task_cal)])
+x_new = np.hstack([h_new, peers.transform(h_new, task_new)])
+
+monitor = OneWayMonitor(mode="ratchet2", r2_rearm="all")
+monitor.fit(x_cal, task_cal, horizon=len(x_new), task_stream=task_new)
+score, alarm = monitor.run(x_new, task_new)
+```
+
+Here `h_cal` holds indicators from healthy cycles, with shape `(cycles, joints)`, and `task_cal` holds the task id of each cycle. After `run`, `monitor.alarm_col` gives the signal that raised each alarm.
+
+Run the tests (about 4 minutes on a laptop CPU):
+
+```bash
 python -m pytest -q
 ```
 
-The datasets are public and are not stored here. Set `FMASK_DATA` to the folder that contains `me_ad/`, `voraus_ad/` and `nist/`.
+## Data
 
-| Dataset | What it is used for | Source |
-|---|---|---|
-| ME-AD (Progressive Robotics Anomaly Detection Dataset) | real gradual gearbox wear | https://zenodo.org/records/20817531 |
-| voraus-AD | healthy data with added drifts of known speed | https://github.com/vorausrobotik/voraus-ad-dataset |
-| NIST UR5 degradation data | harmless condition changes, no fault | https://doi.org/10.18434/M31962 |
+The datasets are public and are not stored here. Download them into `data/` (or set `FMASK_DATA` to another folder) with this layout:
 
-## Reproducing the results
+| Dataset | Robot and change | Used for | Folder | Source |
+|---|---|---|---|---|
+| ME-AD | Mitsubishi RV-7FM, real gearbox wear | masking study, real wear | `data/me_ad/extracted/ME-AD/CSV/` | [Zenodo](https://doi.org/10.5281/zenodo.20817531) |
+| KUKA KR16 wear test | KUKA KR16, real lubricant leak | masking, real wear | `data/kuka_awt/` | [University of Sheffield](https://doi.org/10.15131/shef.data.27368490), fetched by `scripts/kuka_extract.py` |
+| voraus-AD | six-axis cobot, injected friction wear | benchmarks, boundary test | `data/voraus_ad/voraus-ad-dataset-100hz.parquet` | [voraus robotik](https://github.com/vorausrobotik/voraus-ad-dataset) |
+| NIST UR5 degradation | UR5, payload, speed and cold start | false alarms | `data/nist/` | [NIST](https://doi.org/10.18434/M31962) |
+| IMS bearings | test rig, real bearing wear | score suppression | `data/bearing_raw/nasa_ims/extracted/` | [NASA Prognostics Data Repository](https://ti.arc.nasa.gov/tech/dash/groups/pcoe/prognostic-data-repository/) |
 
-All runs use seeds 0–4. Every runner is resumable: it skips finished jobs, so you can stop and restart it. `clear-locks` removes stale locks after a crash. Choose the device with `FMASK_DEVICE=cuda` or `FMASK_DEVICE=cpu`.
+The ME-AD loader reads only the raw CSV files and never loads the pickle files shipped with the dataset. Build its cache once (about 4 GB):
 
-**1. Build the ME-AD cache.** This needs about 4 GB. It reads the raw CSVs only; no pickle files are loaded.
-
-```
-python -c "from fmask.data.me_ad import build_cache; build_cache()"
-```
-
-The cache goes to `FMASK_MEAD_CACHE`, which defaults to `cache/me_ad` next to the data folder.
-
-**2. E1: real gearbox wear (ME-AD).**
-
-```
-python scripts/run_e1.py plan
-python scripts/run_e1.py run        # start once per worker; 2 workers fit a 6 GB GPU
-python scripts/run_e1.py metrics
-python scripts/run_e1.py report
+```bash
+python -m fmask.data.me_ad build
 ```
 
-Use `--streams f1` for the family-1 stream alone. Use `--strategies guard_v2 --out E1_guardv2` for the guard variant.
+## Reproducing the paper
 
-**3. E2: drift speed (voraus-AD).**
+Every number in the paper comes from scripts in this repository. [`docs/REPRODUCING.md`](docs/REPRODUCING.md) maps each experiment (E1 to E36) to its protocol, the command that runs it, the script that evaluates it and the note that reports it.
 
-```
-python scripts/run_e2.py plan && python scripts/run_e2.py run && python scripts/run_e2.py metrics && python scripts/run_e2.py report
-```
+Each experiment from E4 onwards followed a protocol committed to this repository before its runs. Table S1 of the Supplementary Material lists the commit of each protocol and of its results, so anyone can check the order with `git show <commit>`.
 
-**4. E3: harmless condition changes (NIST UR5).**
+## Repository layout
 
 ```
-python scripts/run_e3.py plan --set nist && python scripts/run_e3.py run --set nist && python scripts/run_e3.py metrics --set nist && python scripts/run_e3.py report --set nist
+src/fmask/             library
+  oneway.py            RATCHET, RATCHET-P, RATCHET-2 and RATCHET-2X, plus CUSUM and Cox–Stuart baselines
+  detectors/           autoencoder, variational autoencoder, isolation forest
+  strategies/          fine-tuning, AdaBN, test-time adaptation, conformal and guard strategies
+  data/                loaders for ME-AD, KUKA, voraus-AD and NIST
+  stream.py            streaming runner that writes one score CSV per run
+  metrics.py           detection delay, missed failures, false alarms, AUROC, AUPRC
+methods/               adaptations of published methods: CANDI, M2N2, W1-ACAS, MVT-Flow, MOMENT
+scripts/               experiment runners, evaluations, figures and tables
+runners/               shell scripts that launch the batches of E8 to E32
+notes/                 protocol and results note for every experiment
+paper/                 manuscript source, figures and tables
+examples/              quickstart.py
+tests/                 unit tests (pytest)
+docs/                  data formats and the reproduction guide
 ```
 
-Repeat with `--set nist_notemp` to leave out the joint-temperature channels.
+The score CSV format shared by every method is described in [`docs/data_format.md`](docs/data_format.md).
 
-**5. Figures and tables.**
+## Citation
 
+If you use this code or the results, please cite:
+
+```bibtex
+@article{tejosridhar2026faultmasking,
+  title   = {Self-Adapting Machine Learning Anomaly Detectors in Industrial Robots: Measuring, Predicting and Preventing Fault Masking},
+  author  = {{Tejo Sridhar M V S} and {Jayavarshini D} and {CH. Lakshmi Prabhas} and {T. Grace Shalini}},
+  journal = {Frontiers in Robotics and AI},
+  year    = {2026},
+  note    = {Submitted}
+}
 ```
-python scripts/make_figures.py          # writes paper/figures and paper/tables
-python scripts/make_figures.py --check  # recomputes every number and compares it with the summaries
-```
 
-Approximate times on a laptop (Intel Core i5-13420H, RTX 4050 6 GB):
+GitHub's "Cite this repository" button gives the same information from [`CITATION.cff`](CITATION.cff).
 
-| Experiment | Time |
-|---|---|
-| E1 | about 6 h on CPU, faster on GPU |
-| E2 | about 75 min on 4 CPU workers |
-| E3 | about 3 min on GPU |
+## License
 
-Results and their write-ups are in `notes/e1_results.md`, `notes/e2_results.md`, `notes/e3_results.md` and `notes/guard_v2_results.md`.
+The code is released under the [MIT License](LICENSE). The notes, figures and manuscript text are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Licence notes
+Two folders keep the licences of their upstream code:
+- [`methods/candi/`](methods/candi) follows the original CANDI licence, which allows non-commercial use only ([`LICENSE_CANDI`](methods/candi/LICENSE_CANDI)).
+- [`methods/mvtflow/`](methods/mvtflow) contains a port of the voraus-AD MVT-Flow model under its MIT licence ([`LICENSE_voraus-ad_MIT.txt`](methods/mvtflow/LICENSE_voraus-ad_MIT.txt)).
 
-The CANDI adaptation in `methods/candi/` follows the original authors' non-commercial licence (see `methods/candi/LICENSE_CANDI`).
+## Acknowledgements
+
+We thank the authors of ME-AD, the KUKA KR16 wear test, voraus-AD, the NIST UR5 degradation data and the IMS bearing data for releasing their recordings, and the authors of CANDI, M2N2, W1-ACAS, MVT-Flow and MOMENT for describing or releasing their methods. The UR5 and KUKA KR16 drawings in the figures are rendered from the open ROS description packages of Universal Robots (BSD-3-Clause) and ROS-Industrial (BSD).
+
+## Contact
+
+T. Grace Shalini (corresponding author), gracesht@srmist.edu.in. For questions about the code, please [open an issue](https://github.com/Tejo0507/fault-masking/issues).
+
+Department of Computational Intelligence and Department of Computing Technologies, School of Computing, SRM Institute of Science and Technology, Kattankulathur, Tamil Nadu, India.

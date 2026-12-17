@@ -22,5 +22,6 @@ jobs:
           grep -v '^torch' requirements.txt > /tmp/req.txt
           pip install -r /tmp/req.txt
       - name: Run tests
-        run: |
-          python -m pytest -q || [ $? -eq 5 ]
+        run: python -m pytest -q
+      - name: Run the quickstart example
+        run: PYTHONPATH=src python examples/quickstart.py
