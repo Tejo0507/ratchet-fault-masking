@@ -1,6 +1,6 @@
 # E32 results: 3-sigma reference floor with full re-arm
 
-Protocol: `notes/shewhart_floor_protocol.md` (92918bd), committed before the runs. Runner: `runners/run_e32.sh` (110 voraus jobs plus the ME-AD and score sweeps, no tracebacks). Evaluation: `scripts/e32_eval.py` → `results/metrics/E32_matched_phys.csv`.
+Protocol: `notes/shewhart_floor_protocol.md` (e1851f5), committed before the runs. Runner: `runners/run_e32.sh` (110 voraus jobs plus the ME-AD and score sweeps, no tracebacks). Evaluation: `scripts/e32_eval.py` → `results/metrics/E32_matched_phys.csv`.
 
 ## Decision (by the fixed rule)
 

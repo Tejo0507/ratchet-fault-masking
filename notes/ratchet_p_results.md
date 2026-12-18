@@ -1,6 +1,6 @@
 # E12 results: RATCHET-P (peer-referenced one-way monitor)
 
-Protocol: `notes/ratchet_p_protocol.md`, committed (d11fd05) before any run. Code and tests committed in 0dfa037 before the runs. Runner: `runners/run_e12.sh` (outside the repo). Evaluation: `scripts/e12_eval.py` → `results/metrics/E12_per_run.csv`.
+Protocol: `notes/ratchet_p_protocol.md`, committed (ad659d9) before any run. Code and tests committed in 91812c6 before the runs. Runner: `runners/run_e12.sh` (outside the repo). Evaluation: `scripts/e12_eval.py` → `results/metrics/E12_per_run.csv`.
 
 **Fix during the runs.** The NIST run failed the first time: one NIST joint indicator is always missing, and others miss 5-17% of cycles, which the first version of `PeerContrast` did not handle. The fix keeps the monitor's own column rule (columns more than half finite in calibration) and uses a NaN-aware median. With no missing values (voraus, ME-AD) the output is mathematically identical, so only NIST was re-run.
 

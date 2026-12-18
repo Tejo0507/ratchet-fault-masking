@@ -1,6 +1,6 @@
 # E18 results: pooled-dynamics calibration (stage 1 only; the stop rule fired)
 
-Protocol: `notes/pooled_calib_protocol.md` (3d576be), fixed before any run. Script: `scripts/e18_select_calib.py` → `results/metrics/E18_calib_select.csv`.
+Protocol: `notes/pooled_calib_protocol.md` (616fa31), fixed before any run. Script: `scripts/e18_select_calib.py` → `results/metrics/E18_calib_select.csv`.
 
 Healthy streams with any false alarm (synthetic: 8 tasks × 45 calibration cycles, 1000-cycle stream, RATCHET-2, 40 seeds):
 

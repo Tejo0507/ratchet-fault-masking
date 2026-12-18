@@ -1,6 +1,6 @@
 # E31 results: matched false alarms at every operating point (detector scores)
 
-Protocol: `notes/operating_curve_protocol.md` (286fe48), committed before the analysis. Script: `scripts/e31_eval.py` → `results/metrics/E31_curve.csv`. A point counts as a loss if any seed is unmatched, which is the strict reading of the protocol.
+Protocol: `notes/operating_curve_protocol.md` (8dd4dfa), committed before the analysis. Script: `scripts/e31_eval.py` → `results/metrics/E31_curve.csv`. A point counts as a loss if any seed is unmatched, which is the strict reading of the protocol.
 
 ## Verdict
 

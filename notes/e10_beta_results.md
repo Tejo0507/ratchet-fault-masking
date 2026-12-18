@@ -1,6 +1,6 @@
 # E10 results: the main conclusions do not depend on the false-alarm level beta
 
-Protocol: `notes/e10_beta_protocol.md`, commit 730e18f (14 Dec 2026), before the runs.
+Protocol: `notes/e10_beta_protocol.md`, commit 07922f4 (14 Dec 2026), before the runs.
 Evaluation: `python scripts/e10_eval.py`. 10 independent streams per cell.
 
 ## Outcomes: all hold at beta = 0.01 and beta = 0.20 (beta = 0.05 = the main runs)

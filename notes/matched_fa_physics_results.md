@@ -1,6 +1,6 @@
 # E17 results: matched false alarms on real ME-AD physics
 
-Protocol: `notes/matched_fa_physics_protocol.md` (af090ac), fixed before the runs. Evaluation: `scripts/e17_eval.py` → `results/metrics/E17_matched.csv`. All runs completed without error.
+Protocol: `notes/matched_fa_physics_protocol.md` (50c9b40), fixed before the runs. Evaluation: `scripts/e17_eval.py` → `results/metrics/E17_matched.csv`. All runs completed without error.
 
 Point A: frozen at its own threshold against each monitor at its smallest threshold scale c whose false-alarm rate per 1000 label-0 cycles is at most frozen's, matched per seed. Every seed matched (5/5) for every monitor.
 

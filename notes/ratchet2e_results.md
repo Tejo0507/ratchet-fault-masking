@@ -1,6 +1,6 @@
 # E15 results: RATCHET-2E (estimation-aware sieve-bootstrap calibration)
 
-Protocol: `notes/ratchet2e_protocol.md`. The calibration was chosen on synthetic data in two disclosed rounds; the sieve (C4) was selected and fixed (a6bb8ca) before these runs. Runner: `runners/run_e15.sh` (no tracebacks). Evaluation: `scripts/e15_eval.py`.
+Protocol: `notes/ratchet2e_protocol.md`. The calibration was chosen on synthetic data in two disclosed rounds; the sieve (C4) was selected and fixed (3df9259) before these runs. Runner: `runners/run_e15.sh` (no tracebacks). Evaluation: `scripts/e15_eval.py`.
 
 ## Decision
 

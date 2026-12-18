@@ -1,6 +1,6 @@
 # Results: RATCHET-D (one-way reference with a calibrated deadband)
 
-Protocol: `notes/ratchet_d_protocol.md`, commit ab5f989 (14 Dec 2026, 04:53), before the runs.
+Protocol: `notes/ratchet_d_protocol.md`, commit dcbd2c4 (14 Dec 2026, 04:53), before the runs.
 Evaluation: `python scripts/score_owa_eval.py && python scripts/ratchet_d_eval.py`.
 Single-stream ramp and dip runs (see the replicated runs for the primary version).
 

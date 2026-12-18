@@ -1,6 +1,6 @@
 # E19 results: RATCHET-2X localises the worn joint and labels the wear local or global
 
-Protocol: `notes/localisation_protocol.md` (6209222), fixed before the runs. Evaluation: `scripts/e19_eval.py` → `results/metrics/E19_attribution_*.csv`. In every run, E19's alarms are identical to E16's (asserted), so attribution adds information without changing detection.
+Protocol: `notes/localisation_protocol.md` (6d556ee), fixed before the runs. Evaluation: `scripts/e19_eval.py` → `results/metrics/E19_attribution_*.csv`. In every run, E19's alarms are identical to E16's (asserted), so attribution adds information without changing detection.
 
 ## Hypotheses (first alarm after onset)
 

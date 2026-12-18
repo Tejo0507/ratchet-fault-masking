@@ -1,6 +1,6 @@
 # E33 results: CUSUM against RATCHET-2X on the fresh E30 streams
 
-Protocol: notes/e33_cusum_protocol.md (committed in 599301c before any run). Runs: `E33_cusum/seed10-29`, 698 s on the CPU. Evaluation: `python scripts/e33_eval.py`, metrics in `results/metrics/E33_cells.csv`. RATCHET-2X is the full re-arm version (`E30_Xra`); the frozen reference (`E30_frozen`) is shown for context.
+Protocol: notes/e33_cusum_protocol.md (committed in 30c6378 before any run). Runs: `E33_cusum/seed10-29`, 698 s on the CPU. Evaluation: `python scripts/e33_eval.py`, metrics in `results/metrics/E33_cells.csv`. RATCHET-2X is the full re-arm version (`E30_Xra`); the frozen reference (`E30_frozen`) is shown for context.
 
 ## Median delay in cycles (20 paired streams per cell)
 

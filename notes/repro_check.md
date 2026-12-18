@@ -1,10 +1,10 @@
 # Reproduction check: RATCHET on ME-AD family 1 (14 Dec 2026)
 
-Reference run on Tejo's laptop, commit db1e5ce:
+Reference run on Tejo's laptop, commit 6ff20d2:
 `python scripts/run_owa.py --dataset me_ad_f1 --modes oneway frozen symmetric cusum --seeds 0 1 2 3 4 --out E1f1_owa_repro`
 20 CSVs. SHA-256 list: kept locally, not in git.
 
-Second machine (Varshini's laptop, separate worktree at db1e5ce): tests 76 passed, 1 skipped.
+Second machine (Varshini's laptop, separate worktree at 6ff20d2): tests 76 passed, 1 skipped.
 The voraus data is not on that laptop, so the ME-AD run was requested instead.
 
 **Result: all 20 CSVs are byte-identical (SHA-256) on the two machines.**
@@ -17,7 +17,7 @@ The voraus data is not on that laptop, so the ME-AD run was requested instead.
 ## Finding: the old `E1f1_owa` folder is stale
 
 `results/csv/E1f1_owa` (1 seed, written 13 Dec 01:29) was made with prototype code before the first
-commit of the monitor (92e24bc, 13 Dec 02:14).
+commit of the monitor (e06ea83, 13 Dec 02:14).
 - `oneway` and `frozen`: byte-identical to the new run.
 - `symmetric` and `cusum`: differ (symmetric 231 vs 118 alarms, cusum 349 vs 154).
 

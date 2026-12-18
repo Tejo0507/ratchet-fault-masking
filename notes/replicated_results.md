@@ -1,6 +1,6 @@
 # Results: ramps and dips on 10 independent healthy streams (E2LFR, E2LFRZ, E7R)
 
-Protocol: `notes/replicated_streams_protocol.md`, commit 1668908 (14 Dec 2026, 04:56), before the
+Protocol: `notes/replicated_streams_protocol.md`, commit d9ff8e7 (14 Dec 2026, 04:56), before the
 runs. Evaluation: `python scripts/replicated_eval.py`, which writes
 `results/metrics/{E2LFR,E7R}_per_run.csv`. 50 jobs, no errors.
 

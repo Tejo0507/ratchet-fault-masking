@@ -1,6 +1,6 @@
 # E11 results: RATCHET vs frozen at matched false-alarm rates
 
-Protocol: `notes/matched_fa_protocol.md`, committed (970ee14) before the runs. Sweep: `scripts/run_matched_fa.py` → `results/metrics/E11_sweep.csv` (1,430 runs). Evaluation: `scripts/e11_eval.py` → `E11_matched.csv`, `E11_curves.csv`.
+Protocol: `notes/matched_fa_protocol.md`, committed (d9270ab) before the runs. Sweep: `scripts/run_matched_fa.py` → `results/metrics/E11_sweep.csv` (1,430 runs). Evaluation: `scripts/e11_eval.py` → `E11_matched.csv`, `E11_curves.csv`.
 
 Check: at c = 1 the sweep reproduces the E6S alarms exactly (ME-AD AE seed 0: 17.66 false alarms per 1000, delay 2).
 

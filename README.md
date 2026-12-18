@@ -137,6 +137,8 @@ Every number in the paper comes from scripts in this repository. [`docs/REPRODUC
 
 Each experiment from E4 onwards followed a protocol committed to this repository before its runs. Table S1 of the Supplementary Material lists the commit of each protocol and of its results, so anyone can check the order with `git show <commit>`.
 
+The per-run outputs behind the tables and figures (about 4 GB of score CSVs, labels and metrics) are archived on Zenodo at [doi:10.5281/zenodo.25384580](https://doi.org/10.5281/zenodo.25384580). Unzip all of its archives into the root of this repository to recreate `results/` and rebuild the tables and figures without rerunning the experiments.
+
 ## Repository layout
 
 ```
@@ -182,6 +184,18 @@ To cite the code itself, use the Zenodo archive. The DOI below always points to 
   year    = {2026},
   publisher = {Zenodo},
   doi     = {10.5281/zenodo.25341342}
+}
+```
+
+To cite the per-run results, use the Zenodo dataset:
+
+```bibtex
+@dataset{tejosridhar2026data,
+  title   = {Per-run results for "Self-Adapting Machine Learning Anomaly Detectors in Industrial Robots: Measuring, Predicting and Preventing Fault Masking"},
+  author  = {{Tejo Sridhar M V S} and {Jayavarshini D} and {CH. Lakshmi Prabhas} and {T. Grace Shalini}},
+  year    = {2026},
+  publisher = {Zenodo},
+  doi     = {10.5281/zenodo.25384580}
 }
 ```
 

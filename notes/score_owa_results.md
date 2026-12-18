@@ -1,6 +1,6 @@
 # E6S results: RATCHET on any frozen detector's anomaly score
 
-Protocol: `notes/score_owa_protocol.md` (commit 61d3eaf, before the full run). Run on 14 Dec 2026,
+Protocol: `notes/score_owa_protocol.md` (commit fff7d3e, before the full run). Run on 14 Dec 2026,
 CPU, 275 jobs, 0 failures. Evaluation: `python scripts/score_owa_eval.py` ->
 `results/metrics/E6S_{e1f1,kuka}_per_run.csv`. "Own threshold" = the detector's own fixed alarm
 threshold (99th percentile of its calibration scores), on the same cycles.

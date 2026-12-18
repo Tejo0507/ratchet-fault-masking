@@ -1,6 +1,6 @@
 # E8 results: a harmless temporary excursion, then wear
 
-Protocol: `notes/e8_bump_protocol.md`, commit ee67639 (14 Dec 2026), before the runs.
+Protocol: `notes/e8_bump_protocol.md`, commit dd1e409 (14 Dec 2026), before the runs.
 Evaluation: `python scripts/e8_eval.py`, which writes `results/metrics/E8_per_run.csv`.
 
 Each cell has 10 independent block-bootstrap healthy streams:
